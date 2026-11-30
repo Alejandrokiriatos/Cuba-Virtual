@@ -45,6 +45,11 @@ Para comprobar el registro y sus reglas, desde la raíz:
 ## Estado del proyecto
 El repositorio contiene la estructura y el primer sistema de control geográfico. Todavía no contiene un mapa jugable ni un servidor desplegado. La siguiente etapa es completar el inventario municipal nacional, investigar Boyeros como municipio piloto y después preparar su primera zona con datos verificables.
 
-## Prueba visual de Wajay
+## Pruebas visuales de Wajay
 
-Se inició una prueba cartográfica de validación del Consejo Popular Wajay, dentro de Boyeros. Está guardada en `prototypes/wajay-validation/` y su expediente preliminar en `data/geography/research/CU-PROV-LA-HABANA/CU-MUN-BOYEROS/CU-CP-WAJAY.json`. La demo usa MapLibre GL JS con cartografía vectorial OpenFreeMap basada en OpenStreetMap y una vista 3D inclinada. Las huellas de edificios se muestran solo donde estén mapeadas; las alturas se extruyen solo cuando el dato existe. **No es todavía una zona jugable ni un paquete offline**. No se inventan límites, manzanas o huellas de edificios. El trabajo sigue en investigación y no está aprobado para implementación de juego.
+Se han separado dos pruebas para no confundir precisión cartográfica con apariencia de videojuego:
+
+- [Visor cartográfico](prototypes/wajay-validation/prototype/): muestra cartografía vectorial OSM inclinada y sirve como referencia.
+- [Escena geométrica 3D](prototypes/wajay-validation/geometry/): dibuja calles, huellas de edificios extruidas, tejados y zonas verdes como geometría propia de videojuego, sin usar el mapa cartográfico como fondo.
+
+La escena geométrica es una prueba visual online, no un juego ni una reconstrucción aprobada. Las calles y huellas dependen de la cobertura OSM; alturas y vegetación no documentadas se aproximan solo para la presentación. El expediente de Wajay continúa en investigación y la aprobación geográfica exige una auditoría posterior contra fuentes verificadas.
