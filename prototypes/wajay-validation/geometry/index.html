@@ -160,8 +160,8 @@ function parseHeight(tags,id){
 }
 function buildingColor(tags,id){
  var k=tags.building||"yes",r=hash(id)%6;
- var homes=["#e6a45d","#df8372","#8fc4a2","#e2c078","#d6a0c7","#87b8ce","#d49b71","#c8d2a0","#edc89d","#c78a82"];
- var shops=["#e7a94e","#d86e67","#5e9e97","#d5bf60","#7296bd","#b47ca6"];
+ var homes=["#f0a05b","#e87568","#70b58c","#e8c05c","#ba83b8","#64a9ca","#cf855c","#a8c77a","#efc18b","#bd6f70"];
+ var shops=["#f0a52f","#d85c56","#3f9488","#c7a936","#557fae","#a86e9e"];
  var civic=["#c6b58c","#92b8a7","#e2c89d","#86a0b2"];
  var industry=["#aebdb7","#b8b7ad","#9eafa8"];
  var arr=(k==="industrial"||k==="warehouse")?industry:((k==="commercial"||k==="retail")?shops:((k==="public"||k==="civic"||k==="government")?civic:homes));
@@ -194,7 +194,7 @@ function addBuilding(points,tags,id){
  // Una parte de las viviendas de huella rectangular recibe cubierta inclinada de teja.
  var ringForRoof=points.slice();
  if(ringForRoof.length>4&&Math.abs(ringForRoof[0].x-ringForRoof[ringForRoof.length-1].x)<.02&&Math.abs(ringForRoof[0].z-ringForRoof[ringForRoof.length-1].z)<.02)ringForRoof.pop();
- if(ringForRoof.length===4&&["yes","house","residential","detached","semidetached_house"].indexOf(tags.building||"yes")>=0&&hash(id+"gable")%4===0){
+ if(ringForRoof.length===4&&["yes","house","residential","detached","semidetached_house"].indexOf(tags.building||"yes")>=0&&hash(id+"gable")%3===0){
   var longestEdge=null;
   for(var ri=0;ri<4;ri++){var ra=ringForRoof[ri],rb=ringForRoof[(ri+1)%4],rdx=rb.x-ra.x,rdz=rb.z-ra.z,rlen=Math.sqrt(rdx*rdx+rdz*rdz);if(!longestEdge||rlen>longestEdge.len)longestEdge={dx:rdx,dz:rdz,len:rlen};}
   if(longestEdge&&longestEdge.len>4){
@@ -203,7 +203,7 @@ function addBuilding(points,tags,id){
    var rectArea=(maxU-minU)*(maxV-minV),polyArea=0;
    for(var ra2=0;ra2<4;ra2++){var p1=ringForRoof[ra2],p2=ringForRoof[(ra2+1)%4];polyArea+=p1.x*p2.z-p2.x*p1.z;}
    if(rectArea>1&&Math.abs(polyArea)*.5/rectArea>.82){
-    var u0=minU-.18,u1=maxU+.18,v0=minV-.18,v1=maxV+.18,vm=(v0+v1)*.5,ry=.12+height+.12,ridge=1.05;
+    var u0=minU-.18,u1=maxU+.18,v0=minV-.18,v1=maxV+.18,vm=(v0+v1)*.5,ry=.12+height+.30,ridge=1.32;
     function roofPoint(u,v,y){return [ux*u+vx*v,y,uz*u+vz*v];}
     var A=roofPoint(u0,v0,ry),B=roofPoint(u1,v0,ry),C=roofPoint(u1,v1,ry),D=roofPoint(u0,v1,ry),R1=roofPoint(u0,vm,ry+ridge),R2=roofPoint(u1,vm,ry+ridge);
     var rg=new THREE.BufferGeometry(),rv=[];
@@ -232,8 +232,8 @@ function addBuilding(points,tags,id){
   if(len<3)continue;
   if(!longest||len>longest.len)longest={a:a,b:b,dx:dx,dz:dz,len:len};
   var tx=dx/len,tz=dz/len,nx=(dz/len)*orientation,nz=(-dx/len)*orientation;
-  var cols=Math.min(3,Math.max(1,Math.floor(len/4.5)));
-  var floors=Math.min(3,Math.max(1,Math.floor((height-.5)/3.1)));
+  var cols=Math.min(3,Math.max(1,Math.floor(len/3.8)));
+  var floors=Math.min(3,Math.max(1,Math.floor((height-.35)/2.9)));
   for(var fl=0;fl<floors;fl++){
    for(var col=0;col<cols;col++){
     var t=(col+1)/(cols+1),cx=a.x+dx*t,cz=a.z+dz*t;
@@ -253,10 +253,10 @@ function addBuilding(points,tags,id){
  if(longest&&["yes","house","residential","apartments","detached","semidetached_house"].indexOf(kind)>=0&&random01(id+"balcony")>.48&&height>4.2){
   var btx=longest.dx/longest.len,btz=longest.dz/longest.len;
   var bnx=(longest.dz/longest.len)*orientation,bnz=(-longest.dx/longest.len)*orientation;
-  var balcony=new THREE.Mesh(new THREE.BoxGeometry(2.25,.16,.72),material("#b8a98f"));
+  var balcony=new THREE.Mesh(new THREE.BoxGeometry(2.45,.20,.92),material("#c9b79b"));
   balcony.position.set((longest.a.x+longest.b.x)/2+bnx*.48,2.85,(longest.a.z+longest.b.z)/2+bnz*.48);
   balcony.rotation.y=Math.atan2(-btz,btx);buildingGroup.add(balcony);
-  var rail=new THREE.Mesh(new THREE.BoxGeometry(2.15,.48,.07),material("#e4dfcb"));
+  var rail=new THREE.Mesh(new THREE.BoxGeometry(2.38,.58,.09),material("#f1e4cf"));
   rail.position.set(balcony.position.x+bnx*.34,3.13,balcony.position.z+bnz*.34);
   rail.rotation.y=balcony.rotation.y;buildingGroup.add(rail);
  }
@@ -392,7 +392,7 @@ function setupScene(){
  buildingGroup=new THREE.Group();windowGroup=new THREE.Group();roadGroup=new THREE.Group();greenGroup=new THREE.Group();treeGroup=new THREE.Group();labelGroup=new THREE.Group();markerGroup=new THREE.Group();streetGroup=new THREE.Group();
  scene=new THREE.Scene();scene.background=new THREE.Color("#8ea77a");scene.fog=new THREE.Fog("#8ea77a",1450,2600);
  var w=window.innerWidth,h=window.innerHeight;
- camera=new THREE.PerspectiveCamera(43,w/h,0.1,3000);camera.position.set(290,330,300);
+ camera=new THREE.PerspectiveCamera(43,w/h,0.1,3000);camera.position.set(170,210,185);
  renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:"low-power"});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;renderer.setSize(w,h);
  renderer.setClearColor("#8ea77a");document.getElementById("view").appendChild(renderer.domElement);
@@ -400,12 +400,12 @@ function setupScene(){
  var sun=new THREE.DirectionalLight("#fff0d2",0.62);sun.position.set(-350,650,220);scene.add(sun);
  var ground=new THREE.Mesh(new THREE.PlaneGeometry(1700,1700),material("#718d50"));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
  scene.add(greenGroup,roadGroup,buildingGroup,windowGroup,treeGroup,labelGroup,markerGroup,streetGroup);
- controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=170;controls.maxDistance=1350;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
+ controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=95;controls.maxDistance=1050;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
  document.getElementById("bReset").addEventListener("click",resetCamera);
  window.addEventListener("resize",function(){camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
  animate();
 }
-function resetCamera(){camera.position.set(290,330,300);controls.target.set(0,0,0);controls.update();}
+function resetCamera(){camera.position.set(170,210,185);controls.target.set(0,0,0);controls.update();}
 function animate(){requestAnimationFrame(animate);if(controls)controls.update();if(renderer&&scene&&camera)renderer.render(scene,camera);}
 function buildFromOSM(data){
  var greenPolys=[],treePoints=[],streetNames=0,streetlightPaths=[];
