@@ -307,7 +307,11 @@ function addBuilding(points,tags,id){
  if(longest&&["yes","house","residential","detached","semidetached_house"].indexOf(kind)>=0){
   // Dintel y marco de entrada contrastados.
   var dtx=longest.dx/longest.len,dtz=longest.dz/longest.len,dnx=(longest.dz/longest.len)*orientation,dnz=(-longest.dx/longest.len)*orientation;
-  pushWallQuad(frameVertices,frameIndices,(longest.a.x+longest.b.x)/2,(longest.a.z+longest.b.z)/2,dtx,dtz,dnx,dnz,1.18,.12,1.82,.14);
+  var doorX=(longest.a.x+longest.b.x)/2,doorZ=(longest.a.z+longest.b.z)/2;
+  pushWallQuad(frameVertices,frameIndices,doorX-.54*dtx,doorZ-.54*dtz,dtx,dtz,dnx,dnz,.12,1.92,.12,.14);
+  pushWallQuad(frameVertices,frameIndices,doorX+.54*dtx,doorZ+.54*dtz,dtx,dtz,dnx,dnz,.12,1.92,.12,.14);
+  pushWallQuad(frameVertices,frameIndices,doorX,doorZ,dtx,dtz,dnx,dnz,1.22,.12,1.92,.14);
+  pushWallQuad(frameVertices,frameIndices,doorX,doorZ,dtx,dtz,dnx,dnz,1.15,.07,.12,.14);
  } 
  if(longest&&["yes","house","residential","detached","semidetached_house"].indexOf(kind)>=0){
   var tx2=longest.dx/longest.len,tz2=longest.dz/longest.len;
