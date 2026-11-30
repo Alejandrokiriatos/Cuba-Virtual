@@ -69,14 +69,14 @@ function draw(){
   const bx=gx*8+1.05,by=gy*8+1.05;
   // small green pocket squares every fifth block
   const park=(Math.abs(gx*7+gy*3)%11===0);
-  if(park){rectIso(bx,by,5.8,5.8,0,'#79a66b');for(let k=0;k<4;k++)tree(bx+1+(k%2)*3,by+1+Math.floor(k/2)*3,.75);continue}
+  if(park){rectIso(bx,by,5.8,5.8,0,'#79a66b');for(let k=0;k<4;k++)tree(bx+1+(k%2)*3,by+1+Math.floor(k/2)*3,.48);continue}
   const n=1+Math.floor(rand()*3);
   for(let k=0;k<n;k++){
    const x=bx+(k%2)*3.15+(rand()*.4),y=by+Math.floor(k/2)*3.1+(rand()*.35);
    const w=2.1+rand()*1.05,d=2+rand()*.9,h=2.4+rand()*2.3,v=Math.floor(rand()*8);
    building(x,y,w,d,h,v);
-   if(rand()>.62)tree(x+w+.35,y+d+.1,.75);
-   if(rand()>.78)palm(x-.3,y+d+.5,.85);
+   if(rand()>.88)tree(x+w+.35,y+d+.1,.42);
+   if(rand()>.96)palm(x-.3,y+d+.5,.55);
   }
  }
  // central square / church landmark
@@ -86,11 +86,11 @@ function draw(){
  // church tower and red cap
  rectIso(-.3,-.45,.8,.8,5.2,'#e5dfca');rectIso(-.38,-.53,.96,.96,6.5,'#b65c47');
  // small plaza trees
- tree(-3.4,-3.4,1);tree(3.2,-3.3,1);tree(-3.3,3.1,1);tree(3.2,3.1,1);
+ tree(-3.4,-3.4,.55);tree(3.2,-3.3,.55);tree(-3.3,3.1,.55);tree(3.2,3.1,.55);
  // road markings simplified
  for(let t=-35;t<36;t+=5){rectIso(-.08,t,.16,1.5,0,'#e7dfb6');rectIso(t,-.08,1.5,.16,0,'#e7dfb6')}
  // location name marker
- const m=screen(iso(0,-7,0));ctx.fillStyle='#173a2c';ctx.beginPath();ctx.arc(m.x,m.y-20*zoom,7*zoom,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold '+Math.max(10,12*dpr)+'px system-ui';ctx.textAlign='center';ctx.fillText('WAJAY',m.x,m.y-34*zoom);
+ const m=screen(iso(0,-7,0));ctx.fillStyle='#173a2c';ctx.beginPath();ctx.arc(m.x,m.y-6*zoom,3.2*zoom,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold '+Math.max(10,12*dpr)+'px system-ui';ctx.textAlign='center';ctx.fillText('WAJAY',m.x,m.y-18*zoom);
  requestAnimationFrame(draw);
 }
 function resize(){W=0;draw()}addEventListener('resize',resize);
