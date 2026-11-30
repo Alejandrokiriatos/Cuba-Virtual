@@ -491,6 +491,8 @@ function buildFromOSM(data){
   addArea(pts,color);
   if(isGreen)greenPolys.push(pts);
  });
+ // Dibujar las ventanas, los marcos y las puertas acumuladas durante la creación de cada edificio.
+ createFacadeDetails();
  addTrees(treePoints,greenPolys);
  addStreetLights(streetlightPaths);
  addPOI("Wajay",CENTER.lon,CENTER.lat,"#e8b95f");
