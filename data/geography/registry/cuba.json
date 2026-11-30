@@ -26,7 +26,11 @@
       "administrative_level": 0,
       "parent_id": null,
       "official_sequence": 1,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA", "SRC-ONEI-CEPAL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA",
+        "SRC-ONEI-CEPAL-DPA"
+      ],
       "catalogue_status": "registered",
       "workflow": {
         "research_status": "registered",
@@ -43,9 +47,17 @@
       "administrative_level": 1,
       "parent_id": "CU",
       "official_sequence": 1,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-PROV-ARTEMISA",
@@ -54,9 +66,17 @@
       "administrative_level": 1,
       "parent_id": "CU",
       "official_sequence": 2,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-PROV-LA-HABANA",
@@ -65,9 +85,17 @@
       "administrative_level": 1,
       "parent_id": "CU",
       "official_sequence": 3,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-PROV-MAYABEQUE",
@@ -76,9 +104,17 @@
       "administrative_level": 1,
       "parent_id": "CU",
       "official_sequence": 4,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-PROV-MATANZAS",
@@ -87,9 +123,17 @@
       "administrative_level": 1,
       "parent_id": "CU",
       "official_sequence": 5,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-PROV-VILLA-CLARA",
@@ -98,9 +142,17 @@
       "administrative_level": 1,
       "parent_id": "CU",
       "official_sequence": 6,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-PROV-CIENFUEGOS",
@@ -109,9 +161,17 @@
       "administrative_level": 1,
       "parent_id": "CU",
       "official_sequence": 7,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-PROV-SANCTI-SPIRITUS",
@@ -120,9 +180,17 @@
       "administrative_level": 1,
       "parent_id": "CU",
       "official_sequence": 8,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-PROV-CIEGO-DE-AVILA",
@@ -131,9 +199,17 @@
       "administrative_level": 1,
       "parent_id": "CU",
       "official_sequence": 9,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-PROV-CAMAGUEY",
@@ -142,9 +218,17 @@
       "administrative_level": 1,
       "parent_id": "CU",
       "official_sequence": 10,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-PROV-LAS-TUNAS",
@@ -153,9 +237,17 @@
       "administrative_level": 1,
       "parent_id": "CU",
       "official_sequence": 11,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-PROV-HOLGUIN",
@@ -164,9 +256,17 @@
       "administrative_level": 1,
       "parent_id": "CU",
       "official_sequence": 12,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-PROV-GRANMA",
@@ -175,9 +275,17 @@
       "administrative_level": 1,
       "parent_id": "CU",
       "official_sequence": 13,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-PROV-SANTIAGO-DE-CUBA",
@@ -186,9 +294,17 @@
       "administrative_level": 1,
       "parent_id": "CU",
       "official_sequence": 14,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-PROV-GUANTANAMO",
@@ -197,9 +313,17 @@
       "administrative_level": 1,
       "parent_id": "CU",
       "official_sequence": 15,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-MUN-PLAYA",
@@ -208,9 +332,16 @@
       "administrative_level": 2,
       "parent_id": "CU-PROV-LA-HABANA",
       "official_sequence": 1,
-      "source_ids": ["SRC-LAW-110-2010"],
+      "source_ids": [
+        "SRC-LAW-110-2010"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-MUN-PLAZA-DE-LA-REVOLUCION",
@@ -219,9 +350,16 @@
       "administrative_level": 2,
       "parent_id": "CU-PROV-LA-HABANA",
       "official_sequence": 2,
-      "source_ids": ["SRC-LAW-110-2010"],
+      "source_ids": [
+        "SRC-LAW-110-2010"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-MUN-CENTRO-HABANA",
@@ -230,9 +368,16 @@
       "administrative_level": 2,
       "parent_id": "CU-PROV-LA-HABANA",
       "official_sequence": 3,
-      "source_ids": ["SRC-LAW-110-2010"],
+      "source_ids": [
+        "SRC-LAW-110-2010"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-MUN-LA-HABANA-VIEJA",
@@ -241,9 +386,16 @@
       "administrative_level": 2,
       "parent_id": "CU-PROV-LA-HABANA",
       "official_sequence": 4,
-      "source_ids": ["SRC-LAW-110-2010"],
+      "source_ids": [
+        "SRC-LAW-110-2010"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-MUN-REGLA",
@@ -252,9 +404,16 @@
       "administrative_level": 2,
       "parent_id": "CU-PROV-LA-HABANA",
       "official_sequence": 5,
-      "source_ids": ["SRC-LAW-110-2010"],
+      "source_ids": [
+        "SRC-LAW-110-2010"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-MUN-LA-HABANA-DEL-ESTE",
@@ -263,9 +422,16 @@
       "administrative_level": 2,
       "parent_id": "CU-PROV-LA-HABANA",
       "official_sequence": 6,
-      "source_ids": ["SRC-LAW-110-2010"],
+      "source_ids": [
+        "SRC-LAW-110-2010"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-MUN-GUANABACOA",
@@ -274,9 +440,16 @@
       "administrative_level": 2,
       "parent_id": "CU-PROV-LA-HABANA",
       "official_sequence": 7,
-      "source_ids": ["SRC-LAW-110-2010"],
+      "source_ids": [
+        "SRC-LAW-110-2010"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-MUN-SAN-MIGUEL-DEL-PADRON",
@@ -285,9 +458,16 @@
       "administrative_level": 2,
       "parent_id": "CU-PROV-LA-HABANA",
       "official_sequence": 8,
-      "source_ids": ["SRC-LAW-110-2010"],
+      "source_ids": [
+        "SRC-LAW-110-2010"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-MUN-DIEZ-DE-OCTUBRE",
@@ -296,9 +476,16 @@
       "administrative_level": 2,
       "parent_id": "CU-PROV-LA-HABANA",
       "official_sequence": 9,
-      "source_ids": ["SRC-LAW-110-2010"],
+      "source_ids": [
+        "SRC-LAW-110-2010"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-MUN-CERRO",
@@ -307,9 +494,16 @@
       "administrative_level": 2,
       "parent_id": "CU-PROV-LA-HABANA",
       "official_sequence": 10,
-      "source_ids": ["SRC-LAW-110-2010"],
+      "source_ids": [
+        "SRC-LAW-110-2010"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-MUN-MARIANAO",
@@ -318,9 +512,16 @@
       "administrative_level": 2,
       "parent_id": "CU-PROV-LA-HABANA",
       "official_sequence": 11,
-      "source_ids": ["SRC-LAW-110-2010"],
+      "source_ids": [
+        "SRC-LAW-110-2010"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-MUN-LA-LISA",
@@ -329,9 +530,16 @@
       "administrative_level": 2,
       "parent_id": "CU-PROV-LA-HABANA",
       "official_sequence": 12,
-      "source_ids": ["SRC-LAW-110-2010"],
+      "source_ids": [
+        "SRC-LAW-110-2010"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-MUN-BOYEROS",
@@ -340,9 +548,16 @@
       "administrative_level": 2,
       "parent_id": "CU-PROV-LA-HABANA",
       "official_sequence": 13,
-      "source_ids": ["SRC-LAW-110-2010"],
+      "source_ids": [
+        "SRC-LAW-110-2010"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"},
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      },
       "notes": "Las subdivisiones internas como Fontanar y Wajay se documentarán en el expediente de investigación; no son municipios equivalentes a Boyeros."
     },
     {
@@ -352,9 +567,16 @@
       "administrative_level": 2,
       "parent_id": "CU-PROV-LA-HABANA",
       "official_sequence": 14,
-      "source_ids": ["SRC-LAW-110-2010"],
+      "source_ids": [
+        "SRC-LAW-110-2010"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-MUN-COTORRO",
@@ -363,9 +585,16 @@
       "administrative_level": 2,
       "parent_id": "CU-PROV-LA-HABANA",
       "official_sequence": 15,
-      "source_ids": ["SRC-LAW-110-2010"],
+      "source_ids": [
+        "SRC-LAW-110-2010"
+      ],
       "catalogue_status": "registered",
-      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      }
     },
     {
       "id": "CU-MUN-ISLA-DE-LA-JUVENTUD",
@@ -374,7 +603,10 @@
       "administrative_level": 2,
       "parent_id": "CU",
       "independent_of_provinces": true,
-      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "source_ids": [
+        "SRC-LAW-110-2010",
+        "SRC-CUBA-TRAVEL-DPA"
+      ],
       "catalogue_status": "registered",
       "workflow": {
         "research_status": "registered",
@@ -383,6 +615,27 @@
         "approval_status": "not_approved"
       },
       "notes": "Municipio especial; no se asigna a ninguna provincia."
+    },
+    {
+      "id": "CU-CP-WAJAY",
+      "name": "Wajay",
+      "entity_type": "popular_council",
+      "administrative_level": 3,
+      "parent_id": "CU-MUN-BOYEROS",
+      "official_sequence": 1,
+      "sequence_basis": "orden interno inicial del registro; no es una secuencia oficial documentada",
+      "source_ids": [
+        "SRC-AICS-HABAMA-WAJAY-2025",
+        "SRC-ECURED-BOYEROS-ARCHIVE"
+      ],
+      "catalogue_status": "registered",
+      "workflow": {
+        "research_status": "in_progress",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      },
+      "notes": "Consejo Popular de Boyeros. Se registra como unidad subordinada al municipio; no como municipio. El límite geométrico y sus subdivisiones internas siguen pendientes de verificación."
     }
   ]
 }
