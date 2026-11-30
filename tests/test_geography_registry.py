@@ -56,6 +56,22 @@ class GeographyRegistryTests(unittest.TestCase):
         errors = validate_registry(registry, self.sources)
         self.assertTrue(any("unknown source_id" in error for error in errors))
 
+    def test_wajay_is_a_popular_council_under_boyeros(self) -> None:
+        wajay = next(item for item in self.registry["entities"] if item["id"] == "CU-CP-WAJAY")
+        parent = next(item for item in self.registry["entities"] if item["id"] == wajay["parent_id"])
+        self.assertEqual(wajay["entity_type"], "popular_council")
+        self.assertEqual(parent["name"], "Boyeros")
+        self.assertEqual(parent["entity_type"], "municipality")
+        self.assertEqual(wajay["workflow"]["research_status"], "in_progress")
+        self.assertEqual(wajay["workflow"]["implementation_status"], "not_started")
+
+    def test_popular_council_must_not_be_attached_directly_to_a_province(self) -> None:
+        registry = copy.deepcopy(self.registry)
+        wajay = next(item for item in registry["entities"] if item["id"] == "CU-CP-WAJAY")
+        wajay["parent_id"] = "CU-PROV-LA-HABANA"
+        errors = validate_registry(registry, self.sources)
+        self.assertTrue(any("popular council must be parented by a municipality" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()
