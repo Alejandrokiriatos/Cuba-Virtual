@@ -361,12 +361,12 @@ function addPlaceLabel(name,point,tags){
  sprite.position.set(point.x,13,point.z);sprite.scale.set(38,8.3,1);labelGroup.add(sprite);
 }
 function addPOI(name,lon,lat,color){
- var p=localPoint(lon,lat),ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,0.8,5,18),material(color));
- ring.rotation.x=-Math.PI/2;ring.position.set(p.x,0.6,p.z);markerGroup.add(ring);
- var pole=new THREE.Mesh(new THREE.CylinderGeometry(.45,.65,8,6),material("#f0e8ca"));
- pole.position.set(p.x,4.2,p.z);markerGroup.add(pole);
- var cap=new THREE.Mesh(new THREE.SphereGeometry(1.9,7,5),material(color));
- cap.position.set(p.x,8.4,p.z);markerGroup.add(cap);
+ var p=localPoint(lon,lat),ring=new THREE.Mesh(new THREE.TorusGeometry(2.35,.36,5,18),material(color));
+ ring.rotation.x=-Math.PI/2;ring.position.set(p.x,0.38,p.z);markerGroup.add(ring);
+ var pole=new THREE.Mesh(new THREE.CylinderGeometry(.25,.34,4.2,6),material("#e8dfc5"));
+ pole.position.set(p.x,2.2,p.z);markerGroup.add(pole);
+ var cap=new THREE.Mesh(new THREE.SphereGeometry(1.05,7,5),material(color));
+ cap.position.set(p.x,4.4,p.z);markerGroup.add(cap);
 }
 function addTrees(osmTrees,greenPolys){
  var positions=osmTrees.slice();
@@ -386,28 +386,37 @@ function addTrees(osmTrees,greenPolys){
  if(!positions.length)return;
  // Palmeras low-poly: troncos y hojas reutilizados mediante instancias para mantener buen rendimiento móvil.
  positions=positions.slice(0,220);
- var trunkGeo=new THREE.CylinderGeometry(.34,.58,6.2,5);trunkGeo.translate(0,3.1,0);
- var leafGeo=new THREE.BufferGeometry();
- leafGeo.setAttribute("position",new THREE.Float32BufferAttribute([
-  0,0,0, -.72,-.28,-2.15, 0,-1.65,-5.2,
-  0,0,0, 0,-1.65,-5.2, .72,-.28,-2.15
- ],3));
- leafGeo.setIndex([0,1,2,3,4,5]);leafGeo.computeVertexNormals();
+ var trunkGeo=new THREE.CylinderGeometry(.36,.62,7.3,6);trunkGeo.translate(0,3.65,0);
+ // Cada fronda se forma con segmentos curvos y anchos variables, no con dos triángulos simples.
+ var leafGeo=new THREE.BufferGeometry(),leafPositions=[],leafIndices=[];
+ for(var seg=0;seg<7;seg++){
+  var t0=seg/7,t1=(seg+1)/7;
+  var w0=.035+Math.sin(t0*Math.PI)*.56,w1=.035+Math.sin(t1*Math.PI)*.56;
+  var y0=-.12-t0*1.55+Math.sin(t0*Math.PI)*.22,y1=-.12-t1*1.55+Math.sin(t1*Math.PI)*.22;
+  var z0=-t0*5.9,z1=-t1*5.9,base=leafPositions.length/3;
+  leafPositions.push(-w0,y0,z0,w0,y0,z0,-w1,y1,z1,w1,y1,z1);
+  leafIndices.push(base,base+2,base+1,base+1,base+2,base+3);
+ }
+ leafGeo.setAttribute("position",new THREE.Float32BufferAttribute(leafPositions,3));
+ leafGeo.setIndex(leafIndices);leafGeo.computeVertexNormals();
  var trunkMat=material("#67432c"),leafMat=new THREE.MeshLambertMaterial({color:"#347d3e",side:THREE.DoubleSide});
  var trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,positions.length);
- var leaves=new THREE.InstancedMesh(leafGeo,leafMat,positions.length*5);
+ var leaves=new THREE.InstancedMesh(leafGeo,leafMat,positions.length*7);
+ var crowns=new THREE.InstancedMesh(new THREE.SphereGeometry(.66,7,5),leafMat,positions.length);
  var dummy=new THREE.Object3D();
  positions.forEach(function(p,i){
-  var scale=.78+random01(i+"palm")*.52,rot=random01(i+"turn")*Math.PI*2;
+  var scale=.92+random01(i+"palm")*.58,rot=random01(i+"turn")*Math.PI*2;
   dummy.position.set(p.x,0,p.z);dummy.rotation.set(0,rot,0);dummy.scale.setScalar(scale);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
-  for(var f=0;f<5;f++){
-   var idx=i*5+f,angle=rot+f*Math.PI*2/5;
-   dummy.position.set(p.x,5.75*scale,p.z);dummy.rotation.set(0,angle,0);dummy.scale.setScalar(scale);dummy.updateMatrix();
+  for(var f=0;f<7;f++){
+   var idx=i*7+f,angle=rot+f*Math.PI*2/7;
+   dummy.position.set(p.x,6.95*scale,p.z);dummy.rotation.set(0,angle,0);dummy.scale.setScalar(scale);dummy.updateMatrix();
    leaves.setMatrixAt(idx,dummy.matrix);
   }
+  dummy.position.set(p.x,7.0*scale,p.z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(scale);dummy.updateMatrix();crowns.setMatrixAt(i,dummy.matrix);
  });
  trunks.instanceMatrix.needsUpdate=true;treeGroup.add(trunks);
  leaves.instanceMatrix.needsUpdate=true;treeGroup.add(leaves);
+ crowns.instanceMatrix.needsUpdate=true;treeGroup.add(crowns);
  treeCount=positions.length;
 }
 function addStreetLights(paths){
