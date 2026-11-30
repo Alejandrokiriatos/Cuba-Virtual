@@ -106,20 +106,23 @@ function roadWidth(tags){
 }
 function addRoad(points,width,color){
  if(points.length<2)return;
- var positions=[],indices=[];
- for(var i=0;i<points.length;i++){
-  var prev=points[Math.max(0,i-1)],next=points[Math.min(points.length-1,i+1)];
-  var dx=next.x-prev.x,dz=next.z-prev.z,len=Math.sqrt(dx*dx+dz*dz)||1;
-  var nx=-dz/len,nz=dx/len,half=width/2,p=points[i];
-  positions.push(p.x+nx*half,0.10,p.z+nz*half,p.x-nx*half,0.10,p.z-nz*half);
-  if(i<points.length-1){
-   var k=i*2;indices.push(k,k+2,k+1,k+1,k+2,k+3);
+ function makeStrip(stripWidth,y,stripColor){
+  var positions=[],indices=[];
+  for(var i=0;i<points.length;i++){
+   var prev=points[Math.max(0,i-1)],next=points[Math.min(points.length-1,i+1)];
+   var dx=next.x-prev.x,dz=next.z-prev.z,len=Math.sqrt(dx*dx+dz*dz)||1;
+   var nx=-dz/len,nz=dx/len,half=stripWidth/2,p=points[i];
+   positions.push(p.x+nx*half,y,p.z+nz*half,p.x-nx*half,y,p.z-nz*half);
+   if(i<points.length-1){var k=i*2;indices.push(k,k+2,k+1,k+1,k+2,k+3);}
   }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+  geo.setIndex(indices);geo.computeVertexNormals();
+  roadGroup.add(new THREE.Mesh(geo,material(stripColor)));
  }
- var geo=new THREE.BufferGeometry();
- geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
- geo.setIndex(indices);geo.computeVertexNormals();
- var mesh=new THREE.Mesh(geo,material(color));roadGroup.add(mesh);
+ // Acera clara a ambos lados, bajo la calzada. En caminos peatonales no se añade una segunda franja.
+ if(width>=3.2)makeStrip(width+2.25,0.075,"#d7c7a7");
+ makeStrip(width,0.105,color);
 }
 function parseHeight(tags,id){
  var h=parseFloat(String(tags.height||"").replace(",","."));
@@ -179,6 +182,17 @@ function addBuilding(points,tags,id){
   }
  }
  var kind=tags.building||"yes";
+ // Balcones discretos en una parte de las viviendas: detalle visual, no atributo arquitectónico medido.
+ if(longest&&["yes","house","residential","apartments","detached","semidetached_house"].indexOf(kind)>=0&&random01(id+"balcony")>.48&&height>4.2){
+  var btx=longest.dx/longest.len,btz=longest.dz/longest.len;
+  var bnx=(longest.dz/longest.len)*orientation,bnz=(-longest.dx/longest.len)*orientation;
+  var balcony=new THREE.Mesh(new THREE.BoxGeometry(2.25,.16,.72),material("#b8a98f"));
+  balcony.position.set((longest.a.x+longest.b.x)/2+bnx*.48,2.85,(longest.a.z+longest.b.z)/2+bnz*.48);
+  balcony.rotation.y=Math.atan2(-btz,btx);buildingGroup.add(balcony);
+  var rail=new THREE.Mesh(new THREE.BoxGeometry(2.15,.48,.07),material("#e4dfcb"));
+  rail.position.set(balcony.position.x+bnx*.34,3.13,balcony.position.z+bnz*.34);
+  rail.rotation.y=balcony.rotation.y;buildingGroup.add(rail);
+ }
  if(longest&&["yes","house","residential","detached","semidetached_house"].indexOf(kind)>=0){
   var tx2=longest.dx/longest.len,tz2=longest.dz/longest.len;
   var nx2=(longest.dz/longest.len)*orientation,nz2=(-longest.dx/longest.len)*orientation;
