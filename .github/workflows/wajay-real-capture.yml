@@ -39,7 +39,7 @@ jobs:
             await page.waitForFunction(() => {
               const loading = document.querySelector('#loading');
               return loading && loading.classList.contains('hidden');
-            }, {timeout:240000});
+            }, null, {timeout:240000});
             await page.waitForTimeout(2500);
             const canvas = await page.locator('#view canvas').count();
             const buildings = await page.locator('#statBuildings').innerText();
