@@ -8,6 +8,14 @@ Toda fuente usada en el proyecto debe registrarse antes de incorporar sus datos 
 - Cuba Travel, sección Sociedad de Cuba. Se utilizó como contraste informativo del número de provincias, unidades municipales y nombres de provincias publicados actualmente.
 - Material de la ONEI alojado por CEPAL sobre la red estadística y la división político-administrativa. Se conserva como referencia de contraste; no se copian mapas ni códigos sin revisión específica.
 
+## Fuentes añadidas para la validación de Wajay
+
+- La publicación HAB.AMA de AICS/INIFAT (edición 2025) contiene la Figura 40, un mapa temático del Consejo Popular Wajay. La nota de esa figura atribuye la información base y las vías a GEOCUBA y OpenStreetMap. Se usa como referencia documental y de encuadre; no se copia ni distribuye la imagen, y no se presume permiso para reutilizar los datos base de GEOCUBA.
+- OpenAlfa/Streets of Cuba se consulta solo como directorio derivado de OSM para contrastar nombres de calles. El directorio no aporta geometría ni demuestra que la lista esté completa.
+- Mapcarta se usa como referencia secundaria de coordenadas y nodos de transporte basados en OSM. Los puntos se guardan con confianza media y atribución pendiente de revisar.
+- Un recorrido publicado por Manejando por Cuba se conserva como referencia visual de campo; su descripción no es un track georreferenciado y no se reutiliza el vídeo.
+- El prototipo web de Wajay solicita teselas estándar visibles en directo desde `tile.openstreetmap.org`, con atribución en pantalla. La política oficial prohíbe descargas masivas y mapas offline desde ese servicio. Por eso no se empaquetan ni precargan teselas. El juego final deberá usar datos vectoriales con licencia y versión revisadas, alojamiento propio o un proveedor que permita distribución offline.
+
 ## Registro requerido
 
 Para cada fuente anotar: nombre, URL, fecha de consulta, cobertura, tipo de dato, licencia, atribución requerida, restricciones de uso comercial y redistribución, y archivos derivados. La ausencia de una licencia claramente evaluada significa que no se autoriza incorporar sus imágenes, mapas, teselas o archivos al producto.
