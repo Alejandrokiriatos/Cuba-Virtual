@@ -42,7 +42,7 @@ var buildingCount=0,roadCount=0,treeCount=0,porchData=[];
 var sidewalkJointSamples=[],roadDrainSamples=[],roadManholeSamples=[];
 var windowVertices=[],windowIndices=[],doorVertices=[],doorIndices=[],frameVertices=[],frameIndices=[];
 var glassVertices=[],glassIndices=[],shutterVertices=[],shutterIndices=[],accentVertices=[],accentIndices=[];
-var materials={},roofMaterials={},facadeMaterials={},roadTextureMaterial=null;
+var materials={},roofMaterials={},facadeMaterials={},roadTextureMaterial=null,sidewalkTextureMaterial=null;
 var loading=document.getElementById("loading"),loadingText=document.getElementById("loadingText");
 window.__WAJAY_RENDER_STATE={status:"loading",message:"Preparando motor 3D"};
 function setProgress(percent,status,detail,indeterminate){
@@ -136,6 +136,25 @@ function roadSurfaceMaterial(){
  tex.repeat.set(2,7);tex.encoding=THREE.sRGBEncoding;
  roadTextureMaterial=new THREE.MeshLambertMaterial({map:tex});return roadTextureMaterial;
 }
+function sidewalkSurfaceMaterial(){
+ if(sidewalkTextureMaterial)return sidewalkTextureMaterial;
+ var canvas=document.createElement("canvas");canvas.width=128;canvas.height=128;
+ var ctx=canvas.getContext("2d");ctx.fillStyle="#c4c0b3";ctx.fillRect(0,0,128,128);
+ var state=0x42a91d;
+ function noise(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;}
+ for(var i=0;i<1250;i++){
+  var v=105+Math.floor(noise()*55);
+  ctx.fillStyle="rgba("+v+","+v+","+v+","+(.035+noise()*.10)+")";
+  var size=.5+noise()*1.5;ctx.fillRect(noise()*128,noise()*128,size,size);
+ }
+ // Juntas suaves de losas de hormigón, repetidas a lo largo de la acera.
+ ctx.strokeStyle="rgba(78,79,73,.22)";ctx.lineWidth=1;
+ for(var x=0;x<=128;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,128);ctx.stroke();}
+ for(var y=0;y<=128;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(128,y);ctx.stroke();}
+ var tex=new THREE.CanvasTexture(canvas);tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;
+ tex.repeat.set(2.2,3.2);tex.encoding=THREE.sRGBEncoding;
+ sidewalkTextureMaterial=new THREE.MeshLambertMaterial({map:tex});return sidewalkTextureMaterial;
+}
 function polyShape(points){
  var clean=points.slice();
  if(clean.length>2){
@@ -191,15 +210,16 @@ function addRoad(points,width,color){
   geo.setIndex(indices);geo.computeVertexNormals();
   roadGroup.add(new THREE.Mesh(geo,mat||material(stripColor)));
  }
- // Acera de hormigón independiente en cada lado, con textura suave y una junta exterior.
+ // Acera de hormigón en ambos lados: losas visibles, textura fina y unión con el bordillo.
  if(width>=3.2){
-  makeStrip(1.55,.078,"#c9c1ae",-(width/2+.86));
-  makeStrip(1.55,.078,"#c9c1ae", width/2+.86);
-  // Bordillos elevados: dos líneas claras que separan físicamente acera y asfalto.
-  makeStrip(.24,.145,"#9c9a8d",-(width/2+.08));
-  makeStrip(.24,.145,"#9c9a8d", width/2+.08);
-  makeStrip(.055,.151,"#ded5bf",-(width/2+.08));
-  makeStrip(.055,.151,"#ded5bf", width/2+.08);
+  var sidewalkMat=sidewalkSurfaceMaterial();
+  makeStrip(1.70,.095,"#c4c0b3",-(width/2+.90),sidewalkMat);
+  makeStrip(1.70,.095,"#c4c0b3", width/2+.90,sidewalkMat);
+  // Bordillo oscuro y canto claro, algo más alto que la calzada.
+  makeStrip(.30,.151,"#858579",-(width/2+.10));
+  makeStrip(.30,.151,"#858579", width/2+.10);
+  makeStrip(.065,.158,"#ded7c4",-(width/2+.10));
+  makeStrip(.065,.158,"#ded7c4", width/2+.10);
  }
  // Calzada con grano fino y variación tonal; caminos estrechos conservan su acabado sencillo.
  makeStrip(width,.118,color,0,width>=3.2?roadSurfaceMaterial():null);
@@ -237,31 +257,31 @@ function addStreetSurfaceDetails(points,width){
 function createStreetSurfaceDetails(){
  var dummy=new THREE.Object3D();
  if(sidewalkJointSamples.length){
-  var joints=new THREE.InstancedMesh(new THREE.BoxGeometry(.045,.022,1.48),material("#aaa69a"),sidewalkJointSamples.length);
+  var joints=new THREE.InstancedMesh(new THREE.BoxGeometry(.065,.018,1.78),material("#77766d"),sidewalkJointSamples.length);
   sidewalkJointSamples.forEach(function(p,i){
-   dummy.position.set(p.x,.092,p.z);dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();joints.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(p.x,.104,p.z);dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();joints.setMatrixAt(i,dummy.matrix);
   });
   joints.instanceMatrix.needsUpdate=true;roadGroup.add(joints);
  }
  if(roadDrainSamples.length){
-  var drains=new THREE.InstancedMesh(new THREE.BoxGeometry(.64,.032,.20),material("#303638"),roadDrainSamples.length);
-  var bars=new THREE.InstancedMesh(new THREE.BoxGeometry(.035,.025,.18),material("#89918a"),roadDrainSamples.length*5);
+  var drains=new THREE.InstancedMesh(new THREE.BoxGeometry(.72,.026,.24),material("#303638"),roadDrainSamples.length);
+  var bars=new THREE.InstancedMesh(new THREE.BoxGeometry(.038,.022,.22),material("#a1a69e"),roadDrainSamples.length*5);
   roadDrainSamples.forEach(function(p,i){
-   dummy.position.set(p.x,.145,p.z);dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();drains.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(p.x,.137,p.z);dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();drains.setMatrixAt(i,dummy.matrix);
    for(var k=0;k<5;k++){
     var along=(k-2)*.115;
-    dummy.position.set(p.x+Math.cos(p.angle)*along,.166,p.z-Math.sin(p.angle)*along);
+    dummy.position.set(p.x+Math.cos(p.angle)*along,.157,p.z-Math.sin(p.angle)*along);
     dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();bars.setMatrixAt(i*5+k,dummy.matrix);
    }
   });
   drains.instanceMatrix.needsUpdate=true;bars.instanceMatrix.needsUpdate=true;roadGroup.add(drains,bars);
  }
  if(roadManholeSamples.length){
-  var rims=new THREE.InstancedMesh(new THREE.CylinderGeometry(.34,.34,.035,12),material("#3e4544"),roadManholeSamples.length);
-  var lids=new THREE.InstancedMesh(new THREE.CylinderGeometry(.275,.275,.028,12),material("#85877e"),roadManholeSamples.length);
+  var rims=new THREE.InstancedMesh(new THREE.CylinderGeometry(.36,.36,.028,16),material("#3e4544"),roadManholeSamples.length);
+  var lids=new THREE.InstancedMesh(new THREE.CylinderGeometry(.29,.29,.022,16),material("#92948a"),roadManholeSamples.length);
   roadManholeSamples.forEach(function(p,i){
-   dummy.position.set(p.x,.142,p.z);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();rims.setMatrixAt(i,dummy.matrix);
-   dummy.position.set(p.x,.165,p.z);dummy.updateMatrix();lids.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(p.x,.137,p.z);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();rims.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(p.x,.158,p.z);dummy.updateMatrix();lids.setMatrixAt(i,dummy.matrix);
   });
   rims.instanceMatrix.needsUpdate=true;lids.instanceMatrix.needsUpdate=true;roadGroup.add(rims,lids);
  }
