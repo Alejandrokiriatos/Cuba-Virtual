@@ -47,6 +47,120 @@
       "license_review_status": "pending",
       "reuse_policy": "reference_only_no_source_assets",
       "notes": "No se copian mapas ni códigos del documento al registro sin una revisión específica de su fuente, fecha y correspondencia con el nomenclador vigente."
+    },
+    {
+      "id": "SRC-AICS-HABAMA-WAJAY-2025",
+      "title": "Sistematización de experiencias en la cadena de valor de hortalizas frescas (HAB.AMA)",
+      "organization": "AICS La Habana / INIFAT",
+      "reference_url": "https://lavana.aics.gov.it/wp-content/uploads/2025/07/Libro-Sistematizacion-Cadena-de-Hortalizas_AICS.pdf",
+      "source_type": "technical_publication_and_thematic_map",
+      "used_for": [
+        "Identificación del Consejo Popular Wajay dentro del apartado Municipio Boyeros",
+        "Etiquetas y nombres de instalaciones representadas en la Figura 40",
+        "Marco cartográfico de referencia y coordenadas del mapa",
+        "Confirmar que la base informativa y las vías del mapa se atribuyen a GEOCUBA y OpenStreetMap"
+      ],
+      "accessed_on": "2026-11-30",
+      "license_review_status": "attribution_permission_noted_underlying_map_rights_separate",
+      "reuse_policy": "reference_only_no_map_image_reuse",
+      "notes": "La publicación indica reproducción total o parcial citando la fuente. La Figura 40 declara GEOCUBA y OpenStreetMap como fuentes de información base y vías. No se copia ni redistribuye la imagen ni se asume licencia de los datos base de GEOCUBA."
+    },
+    {
+      "id": "SRC-ECURED-BOYEROS-ARCHIVE",
+      "title": "Boyeros (municipio de La Habana), copia archivada de EcuRed",
+      "reference_url": "https://iiab.live/kiwix/content/ecured_es_all_2019-05/A/Boyeros_%28municipio_de_La_Habana%29.html",
+      "source_type": "historical_secondary_reference",
+      "used_for": [
+        "Contraste secundario de la adscripción del Consejo Popular Wajay a Boyeros",
+        "Lista preliminar de repartos citados dentro del Consejo Popular Wajay"
+      ],
+      "accessed_on": "2026-11-30",
+      "license_review_status": "pending",
+      "reuse_policy": "reference_only_no_source_assets",
+      "notes": "Copia archivada de una fuente secundaria. No usar como autoridad única para límites, población actual ni tipología exacta de cada subárea."
+    },
+    {
+      "id": "SRC-OPENALFA-WAJAY-STREETS",
+      "title": "Wajay (Boyeros) Street Guide and Map",
+      "organization": "OpenAlfa / Streets of Cuba",
+      "reference_url": "https://cuba-streets.openalfa.com/wajay",
+      "source_type": "osm_derived_street_directory",
+      "used_for": [
+        "Comprobación de que el directorio OSM-derived enumera calles numeradas 243, 245, 260, 262, 264, 266, 267, 268, 269, 270, 272, 274, 276, 278, 279, 280, 283, 285, 287 y 289"
+      ],
+      "accessed_on": "2026-11-30",
+      "license_review_status": "odbl_attribution_and_database_terms_pending",
+      "reuse_policy": "names_for_research_only_no_geometry_copied",
+      "notes": "El directorio no proporciona geometría de calles ni garantiza exhaustividad. No se usa para dibujar recorridos manuales."
+    },
+    {
+      "id": "SRC-MAPCARTA-WAJAY-OSM",
+      "title": "Wajay, punto de localidad",
+      "organization": "Mapcarta (datos basados en OpenStreetMap y Wikidata)",
+      "reference_url": "https://mapcarta.com/es/19413452",
+      "source_type": "osm_derived_coordinate_crosscheck",
+      "used_for": [
+        "Coordenadas representativas del nodo de localidad Wajay (node 2549774993)"
+      ],
+      "accessed_on": "2026-11-30",
+      "license_review_status": "odbl_attribution_required_source_site_terms_pending",
+      "reuse_policy": "coordinate_fact_only_no_map_image_reuse",
+      "notes": "Referencia secundaria que declara basarse en OSM, Wikidata y Wikimedia Commons."
+    },
+    {
+      "id": "SRC-MAPCARTA-WAJAY-RAIL",
+      "title": "Apeadero ferroviario Wajay, nodo OSM",
+      "organization": "Mapcarta (OpenStreetMap)",
+      "reference_url": "https://mapcarta.com/es/N3284134112",
+      "source_type": "osm_derived_transport_point",
+      "used_for": [
+        "Coordenadas y clasificación publicitada del apeadero ferroviario Wajay (node 3284134112)"
+      ],
+      "accessed_on": "2026-11-30",
+      "license_review_status": "odbl_attribution_required_source_site_terms_pending",
+      "reuse_policy": "coordinate_fact_only_no_map_image_reuse"
+    },
+    {
+      "id": "SRC-MAPCARTA-WAJAY-BUS",
+      "title": "Parada de ómnibus Wajay, nodo OSM",
+      "organization": "Mapcarta (OpenStreetMap)",
+      "reference_url": "https://mapcarta.com/es/N4461121656",
+      "source_type": "osm_derived_transport_point",
+      "used_for": [
+        "Coordenadas y clasificación publicitada de una parada de ómnibus Wajay (node 4461121656)"
+      ],
+      "accessed_on": "2026-11-30",
+      "license_review_status": "odbl_attribution_required_source_site_terms_pending",
+      "reuse_policy": "coordinate_fact_only_no_map_image_reuse"
+    },
+    {
+      "id": "SRC-WAJAY-DRIVE-2025",
+      "title": "Driving through El Wajay in Boyeros, Havana, Cuba",
+      "organization": "Manejando por Cuba",
+      "reference_url": "https://www.youtube.com/watch?v=8sBHSasHfLw",
+      "source_type": "video_route_observation",
+      "used_for": [
+        "Referencia visual secundaria del recorrido que se describe desde Abel Santamaría por Calle 243, El Ranchón, INAV y Finca Milagros hacia el Hospital Julio Trigo y El Chico"
+      ],
+      "accessed_on": "2026-11-30",
+      "license_review_status": "reference_only_no_video_reuse",
+      "reuse_policy": "route_observation_only_no_video_assets",
+      "notes": "La descripción no es un track GPS ni prueba la geometría exacta de cada tramo."
+    },
+    {
+      "id": "SRC-OSM-TILE-POLICY",
+      "title": "OpenStreetMap Standard Tile Usage Policy",
+      "organization": "OpenStreetMap Foundation",
+      "reference_url": "https://operations.osmfoundation.org/policies/tiles/",
+      "source_type": "service_usage_policy",
+      "used_for": [
+        "Reglas de atribución y uso de teselas en el prototipo web",
+        "Prohibición de descarga masiva y uso offline de tile.openstreetmap.org"
+      ],
+      "accessed_on": "2026-11-30",
+      "license_review_status": "reviewed",
+      "reuse_policy": "live_viewing_only_no_bulk_download_no_offline_tiles",
+      "notes": "El prototipo solo solicita las teselas visibles durante la navegación humana. No precarga ni almacena paquetes de teselas."
     }
   ]
 }
