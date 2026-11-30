@@ -1,32 +1,48 @@
 # Wajay — prototipo visual low-poly 3D
 
-## Objetivo visual
+## Objetivo
 
-Esta prueba representa Wajay como un pequeño mundo de videojuego tropical, inspirado en la presentación isométrica/oblicua de los juegos de vida y construcción urbana. No pretende copiar cada vivienda ni ser una reconstrucción arquitectónica exacta: busca que la composición urbana se sienta reconociblemente cubana.
+Representar Wajay como un pequeño mundo urbano de videojuego, con una estética tropical low-poly inspirada en juegos de vida y construcción de ciudades. La meta es que el conjunto se sienta como un barrio cubano reconocible, no reproducir cada vivienda con exactitud arquitectónica.
 
-## Qué incluye ahora
+## Elementos implementados
 
-- Escena 3D propia con cámara inclinada y controles táctiles de órbita/zoom.
-- Calles construidas como superficies 3D a partir de las vías OSM consultadas en el encuadre, con aceras claras en las vías vehiculares.
-- Edificios de bajo poligonaje extruidos desde huellas disponibles, con fachadas, ventanas, algunas puertas y balcones estilizados y tejados sencillos.
-- Palmeras low-poly construidas con geometría reutilizada e instanciada para limitar llamadas de dibujo y memoria.
-- Áreas verdes, agua y vegetación ilustrativa en zonas etiquetadas.
-- Paleta cálida y tropical, con volúmenes y detalles simplificados para acercarse al lenguaje visual de un juego móvil.
+- Cámara 3D oblicua con órbita y zoom táctiles.
+- Calles generadas a partir de vías OSM, con aceras claras y marcas discontinuas en las vías más anchas.
+- Edificios extruidos desde huellas OSM, con alturas aproximadas cuando no hay alturas documentadas.
+- Fachadas de paleta cálida, ventanas, puertas y balcones ilustrativos.
+- Depósitos de agua ilustrativos en algunas azoteas.
+- Palmeras low-poly reutilizadas mediante instancias, limitadas a 220.
+- Alumbrado urbano low-poly instanciado, limitado a 48 postes.
+- Áreas verdes, agua y vegetación ilustrativa.
+- Etiquetas flotantes para nombres de calles y algunos comercios/servicios con nombre presentes en OSM.
+- Marcadores para Wajay y el apeadero.
 
-## Datos y límites
+## Datos, licencias y límites
 
-- Calles, huellas de edificios, áreas etiquetadas y árboles mapeados: OpenStreetMap mediante Overpass API.
-- Los datos se consultan en vivo para un encuadre pequeño alrededor de Wajay. Esta versión sigue necesitando Internet.
-- Cuando OSM no aporta altura o niveles, la altura de los edificios se estima para la composición visual; no representa una medición real.
-- Las palmeras añadidas son ilustrativas y no representan un inventario real de árboles.
-- El expediente territorial todavía no contiene un límite administrativo verificado del Consejo Popular Wajay. El encuadre de la demo no equivale a ese límite.
-- No se ha auditado todavía la cobertura de edificios, calles ni espacios públicos contra una fuente local completa.
-- Datos OpenStreetMap © colaboradores, licencia ODbL. La atribución permanece visible en la demo.
+- Fuente geográfica: OpenStreetMap vía Overpass API.
+- Atribución: Datos © colaboradores de OpenStreetMap, licencia ODbL. La atribución se muestra en la interfaz.
+- La consulta se limita al BBOX de demostración: sur 22.9985, oeste -82.4305, norte 23.0077, este -82.4195.
+- Este rectángulo es un encuadre de prueba, no el límite administrativo verificado del Consejo Popular Wajay.
+- La cobertura y exactitud de OSM varían. La ausencia de una geometría en la consulta no significa que el elemento no exista en el barrio.
+- Alturas, balcones, depósitos, aceras, marcas viales, farolas y parte de la vegetación son decisiones de representación estilizada; no deben interpretarse como levantamiento físico.
+- El prototipo no pretende ser una réplica exacta casa por casa ni un inventario de mobiliario urbano.
+- Sigue necesitando conexión para descargar Three.js, OrbitControls y la consulta Overpass. No es todavía un paquete offline.
 
-## Prueba en Android
+## Cómo probarlo
 
-Abrir `index.html` en Chrome con conexión. Se puede girar la cámara con un dedo y hacer zoom con dos dedos. La versión actual no es offline y todavía no tiene controles de juego, personaje ni interacción con edificios.
+1. Abrir `index.html` en Chrome con conexión.
+2. Esperar a que carguen el motor 3D y las geometrías.
+3. Arrastrar con un dedo para girar la cámara; usar dos dedos para acercar/alejar.
+4. Usar los controles para ocultar/mostrar casas, calles y zonas verdes.
+
+## Comprobaciones realizadas
+
+- Se volvió a descargar el HTML desde la rama `main` después de cada integración.
+- El bloque JavaScript principal se compiló mediante el constructor de funciones de JavaScript (`new Function`) sin errores de sintaxis.
+- Se verificó estáticamente la presencia de las funciones de aceras, balcones, depósitos, farolas, etiquetas de puntos de interés y marcas viales.
+- No se ha ejecutado todavía en un navegador Android real ni se ha realizado una captura de pantalla del render final.
+- No se ha medido FPS, memoria ni consumo de batería en el Tecno del usuario.
 
 ## Estado
 
-`visual_prototype_in_progress_not_approved`. La mejora actual añade aceras y balcones estilizados; no supone aprobar la geografía de Wajay ni declarar terminado el municipio.
+`visual_prototype_in_progress_not_approved`. Hay mejoras visuales y optimizaciones iniciales, pero falta validar la escena renderizada en Android, revisar la distribución urbana contra referencias locales y preparar un paquete offline.
