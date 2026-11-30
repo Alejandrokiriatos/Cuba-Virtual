@@ -1,8 +1,8 @@
-# Cuba Virtual — prueba visual de Wajay
+# Cuba Virtual — prueba visual 3D de Wajay
 
 Contenido:
-- `prototype/index.html`: mapa interactivo de Wajay con cartografía OpenStreetMap en directo.
+- `prototype/index.html`: mapa vectorial 3D interactivo con MapLibre GL JS y OpenFreeMap Liberty.
 - `prototype/README.md`: instrucciones, alcance, fuentes y límites.
-- El expediente de investigación se guarda en `data/geography/research/CU-PROV-LA-HABANA/CU-MUN-BOYEROS/CU-CP-WAJAY.json`.
+- `data/geography/research/CU-PROV-LA-HABANA/CU-MUN-BOYEROS/CU-CP-WAJAY.json`: expediente preliminar.
 
-**No es todavía un barrio 3D jugable.** Es una prueba para validar la base vial y referencias geográficas antes de modelar edificios, vegetación y demás elementos. Requiere conexión a internet para ver las teselas y no descarga mapas offline.
+La demo muestra calles y huellas de edificios solo donde existan en los datos OSM servidos. Las alturas se usan únicamente cuando están registradas; sin altura se muestran huellas planas. **No es todavía un barrio 3D modelado a mano ni una zona jugable.** Requiere conexión a internet, no contiene geometrías guardadas offline y no inventa edificios, límites ni fauna.
