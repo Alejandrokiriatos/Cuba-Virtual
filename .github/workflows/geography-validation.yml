@@ -28,4 +28,4 @@ jobs:
       - name: Validate national registry
         run: python tools/geography/validate_registry.py
       - name: Run geography tests
-        run: python -m unittest discover -s tests -p "test_geography_registry.py" -v
+        run: python -m unittest discover -s tests -p "test_*.py" -v
