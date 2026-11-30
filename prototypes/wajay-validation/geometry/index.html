@@ -230,6 +230,17 @@ function addStreetLabel(name,points){
  var sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
  sprite.position.set(mid.x,11,mid.z);sprite.scale.set(34,8.5,1);labelGroup.add(sprite);
 }
+function addPlaceLabel(name,point,tags){
+ if(!name||labelGroup.children.length>52)return;
+ var canvas=document.createElement("canvas");canvas.width=512;canvas.height=112;
+ var ctx=canvas.getContext("2d");ctx.clearRect(0,0,512,112);
+ ctx.fillStyle="rgba(28,49,47,.82)";ctx.beginPath();ctx.roundRect(12,12,488,88,28);ctx.fill();
+ ctx.font="bold 42px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillStyle="#fff1cf";ctx.fillText(name.length>24?name.slice(0,22)+"…":name,256,56);
+ var tex=new THREE.CanvasTexture(canvas);tex.minFilter=THREE.LinearFilter;
+ var sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+ sprite.position.set(point.x,13,point.z);sprite.scale.set(38,8.3,1);labelGroup.add(sprite);
+}
 function addPOI(name,lon,lat,color){
  var p=localPoint(lon,lat),ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,0.8,5,18),material(color));
  ring.rotation.x=-Math.PI/2;ring.position.set(p.x,0.6,p.z);markerGroup.add(ring);
@@ -333,8 +344,12 @@ function buildFromOSM(data){
  var greenPolys=[],treePoints=[],streetNames=0,streetlightPaths=[];
  data.elements.forEach(function(el){
   var tags=el.tags||{};
-  if(el.type==="node"&&tags.natural==="tree"&&typeof el.lon==="number"){
-   treePoints.push(localPoint(el.lon,el.lat));return;
+  if(el.type==="node"&&typeof el.lon==="number"){
+   if(tags.natural==="tree"){treePoints.push(localPoint(el.lon,el.lat));return;}
+   if(tags.name&&(tags.amenity||tags.shop||tags.tourism||tags.public_transport||tags.leisure)){
+    var place=localPoint(el.lon,el.lat);addPlaceLabel(tags.name,place,tags);
+   }
+   return;
   }
   if(el.type!=="way"||!el.geometry||el.geometry.length<2)return;
   var pts=el.geometry.map(function(g){return localPoint(g.lon,g.lat);});
@@ -374,7 +389,7 @@ function buildFromOSM(data){
 }
 async function loadOSM(){
  var b=[BBOX.s,BBOX.w,BBOX.n,BBOX.e].join(",");
- var query='[out:json][timeout:40];(way["building"]('+b+');way["highway"]('+b+');way["landuse"]('+b+');way["leisure"]('+b+');way["natural"~"water|wood|grassland"]('+b+');way["waterway"]('+b+');node["natural"="tree"]('+b+'););out body geom;';
+ var query='[out:json][timeout:40];(way["building"]('+b+');way["highway"]('+b+');way["landuse"]('+b+');way["leisure"]('+b+');way["natural"~"water|wood|grassland"]('+b+');way["waterway"]('+b+');node["natural"="tree"]('+b+');node["name"]["amenity"]('+b+');node["name"]["shop"]('+b+');node["name"]["tourism"]('+b+');node["name"]["public_transport"]('+b+');node["name"]["leisure"]('+b+'););out body geom;';
  var endpoints=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
  var lastError=null;
  for(var i=0;i<endpoints.length;i++){
