@@ -453,9 +453,9 @@ function addStreetLights(paths){
 function setupScene(){
  // Los grupos se crean después de cargar Three.js; antes window.THREE aún no existe.
  buildingGroup=new THREE.Group();windowGroup=new THREE.Group();roadGroup=new THREE.Group();greenGroup=new THREE.Group();treeGroup=new THREE.Group();labelGroup=new THREE.Group();markerGroup=new THREE.Group();streetGroup=new THREE.Group();
- scene=new THREE.Scene();scene.background=new THREE.Color("#8ea77a");scene.fog=new THREE.Fog("#8ea77a",1450,2600);
+ scene=new THREE.Scene();scene.background=new THREE.Color("#8ea77a");scene.fog=new THREE.Fog("#8ea77a",2600,5200);
  var w=window.innerWidth,h=window.innerHeight;
- camera=new THREE.PerspectiveCamera(43,w/h,0.1,3000);camera.position.set(170,210,185);
+ camera=new THREE.PerspectiveCamera(43,w/h,0.1,3000);camera.position.set(350,1250,350);
  renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:"low-power"});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;renderer.setSize(w,h);
  renderer.setClearColor("#8ea77a");document.getElementById("view").appendChild(renderer.domElement);
@@ -463,12 +463,12 @@ function setupScene(){
  var sun=new THREE.DirectionalLight("#fff0d2",0.62);sun.position.set(-350,650,220);scene.add(sun);
  var ground=new THREE.Mesh(new THREE.PlaneGeometry(1700,1700),material("#718d50"));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
  scene.add(greenGroup,roadGroup,buildingGroup,windowGroup,treeGroup,labelGroup,markerGroup,streetGroup);
- controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=95;controls.maxDistance=1050;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
+ controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=95;controls.maxDistance=1700;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
  document.getElementById("bReset").addEventListener("click",resetCamera);
  window.addEventListener("resize",function(){camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
  animate();
 }
-function resetCamera(){camera.position.set(170,210,185);controls.target.set(0,0,0);controls.update();}
+function resetCamera(){camera.position.set(350,1250,350);controls.target.set(0,0,0);controls.update();}
 function animate(){requestAnimationFrame(animate);if(controls)controls.update();if(renderer&&scene&&camera)renderer.render(scene,camera);}
 function buildFromOSM(data){
  var greenPolys=[],treePoints=[],streetNames=0,streetlightPaths=[];
