@@ -61,6 +61,9 @@ jobs:
               loadingVisible: !!document.querySelector('#loading') && !document.querySelector('#loading').classList.contains('hidden')
             }));
             await page.screenshot({path:'wajay-real-render.png', fullPage:true});
+            await page.locator('#bDetail').click();
+            await page.waitForTimeout(1200);
+            await page.screenshot({path:'wajay-closeup.png', fullPage:true});
             fs.writeFileSync('wajay-render-report.txt', JSON.stringify({...snapshot,timedOut,errors,failedRequests},null,2));
             await browser.close();
             if (timedOut || !snapshot.state || snapshot.state.status !== 'rendered' || !snapshot.canvas) {
@@ -76,6 +79,7 @@ jobs:
           name: wajay-real-render
           path: |
             wajay-real-render.png
+            wajay-closeup.png
             wajay-render-report.txt
           if-no-files-found: error
           retention-days: 7
