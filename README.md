@@ -11,14 +11,14 @@ Proyecto de mundo virtual geográficamente basado en Cuba. El desarrollo comenza
 - Rendimiento adaptado a móviles modestos.
 
 ## Estructura
-- `client/pwa`: aplicación web progresiva.
-- `client/game`: motor, escena, controles y representación del mundo.
-- `server`: API, autenticación, sesiones, multijugador y persistencia.
-- `data/geography`: datos territoriales maestros y límites administrativos.
-- `data/maps`: paquetes de mapas por provincia y zona.
-- `data/assets`: catálogo y licencias de recursos.
-- `tools`: importación, validación y empaquetado de datos.
-- `docs`: arquitectura, decisiones, investigación y planificación.
+- client/pwa: aplicación web progresiva.
+- client/game: motor, escena, controles y representación del mundo.
+- server: API, autenticación, sesiones, multijugador y persistencia.
+- data/geography: registro nacional, expedientes territoriales, fuentes y auditorías.
+- data/maps: paquetes de mapas por provincia y zona.
+- data/assets: catálogo y licencias de recursos.
+- tools: importación, validación y empaquetado de datos.
+- docs: arquitectura, decisiones, investigación y planificación.
 
 ## Principios
 1. No mezclar niveles administrativos con nombres populares de barrios.
@@ -27,6 +27,20 @@ Proyecto de mundo virtual geográficamente basado en Cuba. El desarrollo comenza
 4. Separar datos geográficos, contenido visual y lógica del juego.
 5. Respetar licencias, atribuciones y condiciones de redistribución.
 6. Cargar únicamente las zonas necesarias para el jugador.
+7. Investigar cada municipio antes de implementarlo y auditarlo después contra sus fuentes reales.
 
-## Estado
-Repositorio inicializado. Todavía no contiene un mapa jugable ni un servidor desplegado. Las primeras tareas son definir el modelo geográfico nacional, documentar fuentes y preparar el prototipo técnico.
+## Registro y verificación geográfica
+El catálogo nacional está en data/geography/registry. El procedimiento obligatorio de investigación, implementación y auditoría está en docs/MUNICIPALITY_WORKFLOW.md.
+
+Estado inicial del catálogo:
+- 15 provincias registradas.
+- 15 municipios de La Habana registrados.
+- Isla de la Juventud registrada por separado como municipio especial.
+- 16 de 168 unidades de nivel municipal registradas; el inventario nacional continúa parcial.
+
+Para comprobar el registro y sus reglas, desde la raíz:
+- python tools/geography/validate_registry.py
+- python -m unittest discover -s tests -p "test_geography_registry.py" -v
+
+## Estado del proyecto
+El repositorio contiene la estructura y el primer sistema de control geográfico. Todavía no contiene un mapa jugable ni un servidor desplegado. La siguiente etapa es completar el inventario municipal nacional, investigar Boyeros como municipio piloto y después preparar su primera zona con datos verificables.
