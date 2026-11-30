@@ -19,7 +19,7 @@
 <script>
 (()=>{
 const canvas=document.getElementById('world'),ctx=canvas.getContext('2d',{alpha:false});
-let W=0,H=0,dpr=1,zoom=.82,panX=0,panY=0,drag=null,pointers=new Map(),pinch=0;
+let W=0,H=0,dpr=1,zoom=4.25,panX=0,panY=0,drag=null,pointers=new Map(),pinch=0;
 const C={grass:'#91ad78',grass2:'#9cba81',road:'#555b53',road2:'#64685d',side:'#c9bda0',line:'#e8dfb9',wall:['#e7c99a','#d7a978','#e7e0c7','#d98f79','#8fb5b0','#e9d4a7','#c9a0a0','#d5d8bd'],roof:['#a94f3e','#bd6548','#8f5141','#c47b54','#777d72'],green:['#2f6849','#397a4c','#4d8750','#286247']};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let seed=7291;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
@@ -95,9 +95,9 @@ function draw(){
 }
 function resize(){W=0;draw()}addEventListener('resize',resize);
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={x:e.clientX,y:e.clientY,px:panX,py:panY};if(pointers.size===2){const a=[...pointers.values()];pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
-canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1&&drag){panX=drag.px+(e.clientX-drag.x)*dpr;panY=drag.py+(e.clientY-drag.y)*dpr}else if(pointers.size===2){const a=[...pointers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch)zoom=Math.max(.42,Math.min(1.55,zoom*dist/pinch));pinch=dist}});
+canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1&&drag){panX=drag.px+(e.clientX-drag.x)*dpr;panY=drag.py+(e.clientY-drag.y)*dpr}else if(pointers.size===2){const a=[...pointers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch)zoom=Math.max(2.2,Math.min(6.8,zoom*dist/pinch));pinch=dist}});
 function up(e){pointers.delete(e.pointerId);if(!pointers.size)drag=null;else{const a=[...pointers.values()][0];drag={x:a.x,y:a.y,px:panX,py:panY}}}canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
-document.getElementById('plus').onclick=()=>zoom=Math.min(1.55,zoom*1.16);document.getElementById('minus').onclick=()=>zoom=Math.max(.42,zoom/1.16);document.getElementById('reset').onclick=()=>{zoom=.82;panX=0;panY=0};
+document.getElementById('plus').onclick=()=>zoom=Math.min(6.8,zoom*1.16);document.getElementById('minus').onclick=()=>zoom=Math.max(2.2,zoom/1.16);document.getElementById('reset').onclick=()=>{zoom=4.25;panX=0;panY=0};
 draw();
 })();
 </script>
