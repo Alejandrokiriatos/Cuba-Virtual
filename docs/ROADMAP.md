@@ -19,6 +19,7 @@
 - [ ] Crear auditorías comparativas posteriores a cada implementación municipal.
 
 ## Fase 2 — Primer prototipo de zona
+- [x] Crear una prueba cartográfica de validación del Consejo Popular Wajay (no equivale a una zona 3D aprobada).
 - [ ] Elegir un sector piloto de La Habana después de la investigación municipal.
 - [ ] Importar calles y huellas de edificios con fuentes y licencias aprobadas.
 - [ ] Crear paquete de zona y manifiesto.
