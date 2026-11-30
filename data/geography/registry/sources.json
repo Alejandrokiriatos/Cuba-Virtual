@@ -1,0 +1,52 @@
+{
+  "registry_version": "1.0.0",
+  "sources": [
+    {
+      "id": "SRC-LAW-110-2010",
+      "title": "Ley No. 110/10, modificativa de la Ley No. 1304: División Político-Administrativa",
+      "original_publication": "Gaceta Oficial de la República de Cuba, Edición Extraordinaria No. 23, 2 de septiembre de 2010",
+      "reference_url": "https://cubamemorias.com/division-politica-y-administrativa-de-la-isla-de-cuba/",
+      "source_type": "legislative_reference",
+      "authority_note": "La página enlaza y transcribe artículos de la Ley 110/2010. La transcripción es una referencia secundaria; el texto íntegro de la Gaceta debe revisarse directamente antes de una aprobación jurídica definitiva.",
+      "used_for": [
+        "Conteo de 15 provincias y 168 municipios, incluido el municipio especial",
+        "Denominación de las 15 provincias",
+        "Relación de los 15 municipios de la provincia La Habana del artículo 4"
+      ],
+      "accessed_on": "2026-11-30",
+      "license_review_status": "pending",
+      "reuse_policy": "reference_only_no_source_assets",
+      "notes": "No se incorporan mapas, imágenes ni geometrías de esta página. Se conserva la referencia documental y los nombres territoriales como datos de trabajo pendientes de verificación primaria."
+    },
+    {
+      "id": "SRC-CUBA-TRAVEL-DPA",
+      "title": "Sociedad de Cuba: División Político-Administrativa",
+      "organization": "Cuba Travel",
+      "reference_url": "https://www.cuba.travel/sobre-cuba/sociedad-de-cuba",
+      "source_type": "current_overview",
+      "used_for": [
+        "Corroboración del total publicado de 15 provincias y 168 municipios",
+        "Corroboración de los nombres de las 15 provincias"
+      ],
+      "accessed_on": "2026-11-30",
+      "license_review_status": "pending",
+      "reuse_policy": "reference_only_no_source_assets",
+      "notes": "Fuente de contraste informativo; no se reutilizan sus mapas, imágenes ni otros recursos."
+    },
+    {
+      "id": "SRC-ONEI-CEPAL-DPA",
+      "title": "Automatización de estadísticas económicas de Cuba: Red de la ONEI y división político-administrativa",
+      "organization": "Oficina Nacional de Estadística e Información (ONEI), material alojado por CEPAL",
+      "reference_url": "https://www.cepal.org/sites/default/files/presentations/cuba-automatizacion-estadisticas-economicas.pdf",
+      "source_type": "statistical_reference",
+      "used_for": [
+        "Contraste del inventario nacional de 15 provincias y 168 municipios",
+        "Referencia a la codificación territorial que deberá verificarse antes de asignar códigos"
+      ],
+      "accessed_on": "2026-11-30",
+      "license_review_status": "pending",
+      "reuse_policy": "reference_only_no_source_assets",
+      "notes": "No se copian mapas ni códigos del documento al registro sin una revisión específica de su fuente, fecha y correspondencia con el nomenclador vigente."
+    }
+  ]
+}
