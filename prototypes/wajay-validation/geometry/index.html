@@ -352,10 +352,10 @@ function setupScene(){
  var w=window.innerWidth,h=window.innerHeight;
  camera=new THREE.PerspectiveCamera(43,w/h,0.1,3000);camera.position.set(630,610,690);
  renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:"low-power"});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(w,h);
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.95;renderer.setSize(w,h);
  renderer.setClearColor("#a9bf9b");document.getElementById("view").appendChild(renderer.domElement);
- var hemi=new THREE.HemisphereLight("#f3f4d9","#657a60",1.65);scene.add(hemi);
- var sun=new THREE.DirectionalLight("#fff0d4",1.1);sun.position.set(-350,650,220);scene.add(sun);
+ var hemi=new THREE.HemisphereLight("#e6ead5","#5f7058",0.95);scene.add(hemi);
+ var sun=new THREE.DirectionalLight("#fff0d4",0.62);sun.position.set(-350,650,220);scene.add(sun);
  var ground=new THREE.Mesh(new THREE.PlaneGeometry(1700,1700),material("#91a978"));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
  scene.add(greenGroup,roadGroup,buildingGroup,windowGroup,treeGroup,labelGroup,markerGroup,streetGroup);
  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=170;controls.maxDistance=1350;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
