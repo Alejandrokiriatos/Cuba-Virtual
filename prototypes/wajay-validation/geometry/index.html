@@ -39,7 +39,7 @@ var BBOX={s:22.9985,w:-82.4305,n:23.0077,e:-82.4195};
 var scene,camera,renderer,controls;
 var buildingGroup,windowGroup,roadGroup,greenGroup,treeGroup,labelGroup,markerGroup,streetGroup;
 var buildingCount=0,roadCount=0,treeCount=0;
-var windowVertices=[],windowIndices=[],doorVertices=[],doorIndices=[];
+var windowVertices=[],windowIndices=[],doorVertices=[],doorIndices=[],frameVertices=[],frameIndices=[];
 var materials={};
 var loading=document.getElementById("loading"),loadingText=document.getElementById("loadingText");
 window.__WAJAY_RENDER_STATE={status:"loading",message:"Preparando motor 3D"};
@@ -167,8 +167,8 @@ function buildingColor(tags,id){
  var arr=(k==="industrial"||k==="warehouse")?industry:((k==="commercial"||k==="retail")?shops:((k==="public"||k==="civic"||k==="government")?civic:homes));
  return arr[hash(id)%arr.length];
 }
-function pushWallQuad(vertices,indices,cx,cz,tx,tz,nx,nz,width,height,yBottom){
- var off=.085,half=width/2;
+function pushWallQuad(vertices,indices,cx,cz,tx,tz,nx,nz,width,height,yBottom,customOffset){
+ var off=customOffset===undefined?.085:customOffset,half=width/2;
  var p1=[cx-tx*half+nx*off,yBottom,cz-tz*half+nz*off];
  var p2=[cx+tx*half+nx*off,yBottom,cz+tz*half+nz*off];
  var p3=[p2[0],yBottom+height,p2[2]],p4=[p1[0],yBottom+height,p1[2]];
@@ -184,8 +184,36 @@ function addBuilding(points,tags,id){
  var color=buildingColor(tags,id),mesh=new THREE.Mesh(geo,material(color));mesh.position.y=0.12+base;buildingGroup.add(mesh);
  var roofGeo=new THREE.ShapeGeometry(shape);roofGeo.rotateX(-Math.PI/2);
  var roofColors=["#a84e38","#b75c3e","#8f5a43","#c16c47","#66534a","#8b7158"];
- var roof=new THREE.Mesh(roofGeo,material(roofColors[hash(id+"roof")%roofColors.length]));
- roof.position.y=0.12+height+0.015;buildingGroup.add(roof);
+ var roofColor=roofColors[hash(id+"roof")%roofColors.length];
+ var roof=new THREE.Mesh(roofGeo,material(roofColor));
+ roof.position.y=0.12+height+0.18;buildingGroup.add(roof);
+ // Remate perimetral oscuro: separa visualmente la azotea de la fachada y evita el parpadeo entre superficies.
+ var edgeGeo=new THREE.EdgesGeometry(roofGeo);
+ var roofEdge=new THREE.LineSegments(edgeGeo,new THREE.LineBasicMaterial({color:"#69483a"}));
+ roofEdge.position.y=0.12+height+0.19;buildingGroup.add(roofEdge);
+ // Una parte de las viviendas de huella rectangular recibe cubierta inclinada de teja.
+ var ringForRoof=points.slice();
+ if(ringForRoof.length>4&&Math.abs(ringForRoof[0].x-ringForRoof[ringForRoof.length-1].x)<.02&&Math.abs(ringForRoof[0].z-ringForRoof[ringForRoof.length-1].z)<.02)ringForRoof.pop();
+ if(ringForRoof.length===4&&["yes","house","residential","detached","semidetached_house"].indexOf(tags.building||"yes")>=0&&hash(id+"gable")%4===0){
+  var longestEdge=null;
+  for(var ri=0;ri<4;ri++){var ra=ringForRoof[ri],rb=ringForRoof[(ri+1)%4],rdx=rb.x-ra.x,rdz=rb.z-ra.z,rlen=Math.sqrt(rdx*rdx+rdz*rdz);if(!longestEdge||rlen>longestEdge.len)longestEdge={dx:rdx,dz:rdz,len:rlen};}
+  if(longestEdge&&longestEdge.len>4){
+   var ux=longestEdge.dx/longestEdge.len,uz=longestEdge.dz/longestEdge.len,vx=-uz,vz=ux,minU=Infinity,maxU=-Infinity,minV=Infinity,maxV=-Infinity;
+   ringForRoof.forEach(function(p){var u=p.x*ux+p.z*uz,v=p.x*vx+p.z*vz;minU=Math.min(minU,u);maxU=Math.max(maxU,u);minV=Math.min(minV,v);maxV=Math.max(maxV,v);});
+   var rectArea=(maxU-minU)*(maxV-minV),polyArea=0;
+   for(var ra2=0;ra2<4;ra2++){var p1=ringForRoof[ra2],p2=ringForRoof[(ra2+1)%4];polyArea+=p1.x*p2.z-p2.x*p1.z;}
+   if(rectArea>1&&Math.abs(polyArea)*.5/rectArea>.82){
+    var u0=minU-.18,u1=maxU+.18,v0=minV-.18,v1=maxV+.18,vm=(v0+v1)*.5,ry=.12+height+.12,ridge=1.05;
+    function roofPoint(u,v,y){return [ux*u+vx*v,y,uz*u+vz*v];}
+    var A=roofPoint(u0,v0,ry),B=roofPoint(u1,v0,ry),C=roofPoint(u1,v1,ry),D=roofPoint(u0,v1,ry),R1=roofPoint(u0,vm,ry+ridge),R2=roofPoint(u1,vm,ry+ridge);
+    var rg=new THREE.BufferGeometry(),rv=[];
+    function tri(a,b,c){rv.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);}
+    tri(A,B,R2);tri(A,R2,R1);tri(D,R1,R2);tri(D,R2,C);tri(A,D,R1);tri(B,R2,C);
+    rg.setAttribute("position",new THREE.Float32BufferAttribute(rv,3));rg.computeVertexNormals();
+    buildingGroup.add(new THREE.Mesh(rg,new THREE.MeshLambertMaterial({color:roofColor,side:THREE.DoubleSide})));
+   }
+  }
+ }
  // Depósitos de agua sencillos en azoteas seleccionadas, un rasgo frecuente de viviendas cubanas.
  if(["yes","house","residential","apartments","detached","semidetached_house"].indexOf(tags.building||"yes")>=0&&hash(id+"tank")%5===0&&height>3.5){
   var tankMat=material(hash(id+"tankcolor")%2?"#b9c5bb":"#d0c7ae");
@@ -209,7 +237,14 @@ function addBuilding(points,tags,id){
   for(var fl=0;fl<floors;fl++){
    for(var col=0;col<cols;col++){
     var t=(col+1)/(cols+1),cx=a.x+dx*t,cz=a.z+dz*t;
-    pushWallQuad(windowVertices,windowIndices,cx,cz,tx,tz,nx,nz,1.05,.95,.9+fl*3.0);
+    var wy=.9+fl*3.0;
+    pushWallQuad(windowVertices,windowIndices,cx,cz,tx,tz,nx,nz,1.05,.95,wy);
+    // Marcos claros, alféizar y división central hacen que las ventanas se lean como ventanas y no manchas.
+    pushWallQuad(frameVertices,frameIndices,cx-.49,cz,tx,tz,nx,nz,.10,.98,wy,.13);
+    pushWallQuad(frameVertices,frameIndices,cx+.49,cz,tx,tz,nx,nz,.10,.98,wy,.13);
+    pushWallQuad(frameVertices,frameIndices,cx,cz,tx,tz,nx,nz,1.08,.10,wy,.13);
+    pushWallQuad(frameVertices,frameIndices,cx,cz,tx,tz,nx,nz,1.08,.10,wy+.85,.13);
+    pushWallQuad(frameVertices,frameIndices,cx,cz,tx,tz,nx,nz,.98,.07,wy+.44,.14);
    }
   }
  }
@@ -226,6 +261,11 @@ function addBuilding(points,tags,id){
   rail.rotation.y=balcony.rotation.y;buildingGroup.add(rail);
  }
  if(longest&&["yes","house","residential","detached","semidetached_house"].indexOf(kind)>=0){
+  // Dintel y marco de entrada contrastados.
+  var dtx=longest.dx/longest.len,dtz=longest.dz/longest.len,dnx=(longest.dz/longest.len)*orientation,dnz=(-longest.dx/longest.len)*orientation;
+  pushWallQuad(frameVertices,frameIndices,(longest.a.x+longest.b.x)/2,(longest.a.z+longest.b.z)/2,dtx,dtz,dnx,dnz,1.18,.12,1.82,.14);
+ } 
+ if(longest&&["yes","house","residential","detached","semidetached_house"].indexOf(kind)>=0){
   var tx2=longest.dx/longest.len,tz2=longest.dz/longest.len;
   var nx2=(longest.dz/longest.len)*orientation,nz2=(-longest.dx/longest.len)*orientation;
   pushWallQuad(doorVertices,doorIndices,(longest.a.x+longest.b.x)/2,(longest.a.z+longest.b.z)/2,tx2,tz2,nx2,nz2,.95,1.85,.12);
@@ -233,6 +273,7 @@ function addBuilding(points,tags,id){
  buildingCount++;
 }
 function createFacadeDetails(){
+ if(frameVertices.length){var fg=new THREE.BufferGeometry();fg.setAttribute("position",new THREE.Float32BufferAttribute(frameVertices,3));fg.setIndex(frameIndices);fg.computeVertexNormals();windowGroup.add(new THREE.Mesh(fg,new THREE.MeshLambertMaterial({color:"#f1dfbd",side:THREE.DoubleSide})));}
  if(windowVertices.length){
   var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(windowVertices,3));g.setIndex(windowIndices);g.computeVertexNormals();
   windowGroup.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:"#203d46",side:THREE.DoubleSide})));
