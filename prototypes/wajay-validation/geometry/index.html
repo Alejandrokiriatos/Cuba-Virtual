@@ -509,7 +509,7 @@ function addBuilding(points,tags,id){
    var awning=new THREE.Mesh(new THREE.BoxGeometry(1.28,.12,.62),material(CUBITA_AWNING_COLORS[hash(id+"awning")%CUBITA_AWNING_COLORS.length]));
    awning.position.set((longest.a.x+longest.b.x)/2+nx2*.28,Math.min(2.42,height-.12),(longest.a.z+longest.b.z)/2+nz2*.28);
    awning.rotation.y=Math.atan2(-tz2,tx2);buildingGroup.add(awning);
-   var awningLip=new THREE.Mesh(new THREE.BoxGeometry(1.30,.055,.07),material("#f6f6f2));
+   var awningLip=new THREE.Mesh(new THREE.BoxGeometry(1.30,.055,.07),material("#f6f6f2"));
    awningLip.position.set(awning.position.x+nx2*.28,awning.position.y-.055,awning.position.z+nz2*.28);
    awningLip.rotation.y=awning.rotation.y;buildingGroup.add(awningLip);
  }
