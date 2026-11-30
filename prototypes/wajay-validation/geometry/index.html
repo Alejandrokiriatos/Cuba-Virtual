@@ -12,10 +12,10 @@
 header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(9px + env(safe-area-inset-top)) 12px 9px;background:linear-gradient(180deg,rgba(14,25,29,.94),rgba(14,25,29,.72));border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:9px}.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#559b78,#234d49);display:grid;place-items:center;font-weight:900}.brand b{display:block;font-size:13px;letter-spacing:.4px}.brand small{display:block;color:var(--muted);font-size:10px}.tag{border:1px solid #80bd9b;color:#b6e9cc;border-radius:25px;padding:6px 9px;font-size:9px;white-space:nowrap}
 .panel{position:fixed;z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:0 8px 25px #0004;backdrop-filter:blur(10px)}
-.intro{top:calc(60px + env(safe-area-inset-top));left:10px;width:min(260px,calc(100% - 20px));padding:10px 12px;pointer-events:none}.intro h1{font-size:17px;margin:0 0 2px}.intro p{font-size:10px;line-height:1.4;color:#d5e1d8;margin:6px 0}.chip{display:inline-block;margin:2px 3px 0 0;border-radius:20px;background:#285844;padding:4px 7px;font-size:9px;color:#d9f7e8}.chip.soft{background:#3d4d4d;color:#e0e7dc}
+.intro{display:none!important}.intro h1{font-size:17px;margin:0 0 2px}.intro p{font-size:10px;line-height:1.4;color:#d5e1d8;margin:6px 0}.chip{display:inline-block;margin:2px 3px 0 0;border-radius:20px;background:#285844;padding:4px 7px;font-size:9px;color:#d9f7e8}.chip.soft{background:#3d4d4d;color:#e0e7dc}
 .controls{left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap;padding:7px;width:max-content;max-width:calc(100% - 20px)}button{font:inherit;color:#edf5ed;background:#2d4142;border:1px solid #ffffff30;border-radius:10px;padding:9px 11px;font-size:10px;cursor:pointer}button.active{border-color:var(--mint);color:#c5f4dd;background:#25493f}
-.stats{right:10px;bottom:calc(76px + env(safe-area-inset-bottom));padding:9px 11px;width:min(220px,calc(100% - 20px));font-size:10px;line-height:1.5}.stats b{font-size:11px}.stats span{color:var(--mint)}
-.footer{position:fixed;right:10px;top:calc(63px + env(safe-area-inset-top));z-index:3;color:#f0f5ed;background:#17262bd9;border:1px solid #ffffff25;border-radius:9px;padding:5px 7px;font-size:8px}
+.stats{right:10px;top:calc(66px + env(safe-area-inset-top));bottom:auto;padding:7px 9px;width:145px;font-size:9px;line-height:1.35;pointer-events:none;background:rgba(20,34,39,.78)}.stats b{font-size:11px}.stats span{color:var(--mint)}
+.footer{position:fixed;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));top:auto;z-index:3;color:#f0f5ed;background:#17262bd0;border:1px solid #ffffff25;border-radius:8px;padding:4px 6px;font-size:7px;max-width:155px}
 .loading{position:fixed;z-index:8;inset:0;background:#18292c;display:grid;place-items:center;padding:25px;text-align:center}.loadbox{max-width:350px;width:100%}.loadbox h2{font-size:20px;margin:0 0 8px}.loadbox p{font-size:12px;line-height:1.5;color:#c3d5cf}.spinner{width:30px;height:30px;border:3px solid #ffffff33;border-top-color:#9be2c1;border-radius:50%;margin:14px auto;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.progress-wrap{height:11px;border-radius:20px;background:#ffffff20;overflow:hidden;margin:14px 0 7px;border:1px solid #ffffff22}.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#65b995,#b5edc9);border-radius:20px;transition:width .18s}.progress-meta{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#d9e9e0}.progress-note{font-size:10px!important;color:#a9c2b7!important;margin-top:8px!important}.hidden{display:none!important}
 a{color:#bcebd7}
 @media(max-width:520px){.intro{width:min(228px,calc(100% - 20px));top:calc(58px + env(safe-area-inset-top));padding:9px 10px}.intro h1{font-size:15px}.intro p{font-size:9px}.controls{bottom:calc(9px + env(safe-area-inset-bottom));gap:4px}.controls button{font-size:9px;padding:8px}.stats{bottom:calc(65px + env(safe-area-inset-bottom));width:190px;font-size:9px}.footer{font-size:7px;max-width:160px}}
@@ -27,7 +27,7 @@ a{color:#bcebd7}
 <section class="panel intro"><h1>Wajay en 3D</h1><div class="chip">Geometría propia</div><div class="chip soft">Calles OSM</div><div class="chip soft">Casas con volumen</div><p>Un pequeño mundo urbano inspirado en Wajay: casas de volumen, azoteas cubanas, aceras, palmeras y alumbrado.</p><p>Las huellas siguen los datos disponibles. Las alturas y la vegetación no documentadas son recursos visuales aproximados, no medidas oficiales.</p></section>
 <div class="footer">Datos © OpenStreetMap · ODbL · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">atribución</a></div>
 <div class="panel controls">
-<button id="bBuildings" class="active">Casas</button><button id="bRoads" class="active">Calles</button><button id="bGreen" class="active">Verde</button><button id="bReset">Centrar vista</button>
+<button id="bBuildings" class="active">Casas</button><button id="bRoads" class="active">Calles</button><button id="bGreen" class="active">Verde</button><button id="bDetail">Acercar casas</button><button id="bReset">Vista general</button>
 </div>
 <div class="panel stats"><b>Geometría cargada</b><br><span id="statBuildings">Edificios: —</span><br><span id="statRoads">Vías: —</span><br><span id="statTrees">Palmeras ilustrativas: —</span><br><small id="sourceStamp">Preparando datos de Wajay…</small></div>
 <div id="loading" class="loading"><div class="loadbox"><div class="logo" style="margin:0 auto 12px">CV</div><h2>Construyendo Wajay</h2><div class="spinner" id="loadSpinner"></div><p id="loadingText">Preparando conexión con los datos geográficos…</p><div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div><div class="progress-meta"><span id="progressStatus">Iniciando</span><b id="progressPercent">0%</b></div><p class="progress-note" id="progressDetail">El peso de los datos depende de lo que responda el servidor.</p></div></div>
@@ -38,7 +38,7 @@ var CENTER={lon:-82.42515,lat:23.00309};
 var BBOX={s:22.9985,w:-82.4305,n:23.0077,e:-82.4195};
 var scene,camera,renderer,controls;
 var buildingGroup,windowGroup,roadGroup,greenGroup,treeGroup,labelGroup,markerGroup,streetGroup;
-var buildingCount=0,roadCount=0,treeCount=0;
+var buildingCount=0,roadCount=0,treeCount=0,porchData=[];
 var windowVertices=[],windowIndices=[],doorVertices=[],doorIndices=[],frameVertices=[],frameIndices=[];
 var glassVertices=[],glassIndices=[],shutterVertices=[],shutterIndices=[],accentVertices=[],accentIndices=[];
 var materials={},roofMaterials={},facadeMaterials={},roadTextureMaterial=null;
@@ -76,19 +76,25 @@ function roofMaterial(color){
  if(roofMaterials[color])return roofMaterials[color];
  var canvas=document.createElement("canvas");canvas.width=128;canvas.height=128;
  var ctx=canvas.getContext("2d");ctx.fillStyle=color;ctx.fillRect(0,0,128,128);
- // Tejas pequeñas alternadas, con juntas suaves para dar lectura de cubierta sin usar modelos pesados.
- for(var row=0;row<8;row++){
-  var y=row*16,offset=row%2?0:8;
-  for(var col=-1;col<9;col++){
-   var x=col*16+offset;
-   ctx.fillStyle=(row+col)%3===0?"rgba(255,226,190,.16)":"rgba(73,39,29,.12)";
-   ctx.fillRect(x+1,y+1,14,14);
-   ctx.strokeStyle="rgba(70,38,30,.38)";ctx.lineWidth=1;
-   ctx.beginPath();ctx.moveTo(x,y+15);ctx.lineTo(x+16,y+15);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(x+15,y);ctx.lineTo(x+15,y+15);ctx.stroke();
-  }
+ // Cubierta envejecida: grano y reparaciones discretas, sin una cuadrícula de tejas dominante.
+ var state=hash(color+"roof");
+ function noise(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;}
+ for(var i=0;i<680;i++){
+  var light=noise()>.52,alpha=.018+noise()*.042;
+  ctx.fillStyle=light?"rgba(255,235,205,"+alpha+")":"rgba(45,38,34,"+alpha+")";
+  var size=.45+noise()*2.1;ctx.fillRect(noise()*128,noise()*128,size,size);
  }
- var tex=new THREE.CanvasTexture(canvas);tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(2,2);tex.encoding=THREE.sRGBEncoding;
+ for(var row=0;row<4;row++){
+  var y=18+row*31+noise()*8;
+  ctx.strokeStyle="rgba(53,45,39,.075)";ctx.lineWidth=.55;
+  ctx.beginPath();ctx.moveTo(noise()*20,y);ctx.lineTo(128,y+(noise()-.5)*2);ctx.stroke();
+ }
+ for(var patch=0;patch<7;patch++){
+  ctx.fillStyle="rgba(235,221,190,"+(.025+noise()*.035)+")";
+  ctx.fillRect(noise()*112,noise()*112,7+noise()*17,4+noise()*11);
+ }
+ var tex=new THREE.CanvasTexture(canvas);tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;
+ tex.repeat.set(1.15,1.15);tex.encoding=THREE.sRGBEncoding;
  roofMaterials[color]=new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide});return roofMaterials[color];
 }
 var facadeMaterials={};
@@ -368,6 +374,11 @@ function addBuilding(points,tags,id){
    baluster.rotation.y=balcony.rotation.y;buildingGroup.add(baluster);
   }
  }
+ if(longest&&["yes","house","residential","apartments","detached","semidetached_house"].indexOf(kind)>=0&&height>3.7&&longest.len>6&&random01(id+"portal")>.68&&porchData.length<360){
+  var ptx=longest.dx/longest.len,ptz=longest.dz/longest.len;
+  var pnx=(longest.dz/longest.len)*orientation,pnz=(-longest.dx/longest.len)*orientation;
+  porchData.push({x:(longest.a.x+longest.b.x)/2,z:(longest.a.z+longest.b.z)/2,nx:pnx,nz:pnz,tx:ptx,tz:ptz,angle:Math.atan2(-ptz,ptx)});
+ }
  if(longest&&(tags.shop||tags.amenity||kind==="commercial"||kind==="retail")){
   var stx=longest.dx/longest.len,stz=longest.dz/longest.len,snx=(longest.dz/longest.len)*orientation,snz=(-longest.dx/longest.len)*orientation;
   var awningY=Math.min(3.15,height-.3),awningX=(longest.a.x+longest.b.x)/2,awningZ=(longest.a.z+longest.b.z)/2;
@@ -395,6 +406,23 @@ function addBuilding(points,tags,id){
   pushWallQuad(doorVertices,doorIndices,(longest.a.x+longest.b.x)/2,(longest.a.z+longest.b.z)/2,tx2,tz2,nx2,nz2,.95,1.85,.12);
  }
  buildingCount++;
+}
+function createPorches(){
+ if(!porchData.length)return;
+ var roofs=new THREE.InstancedMesh(new THREE.BoxGeometry(2.9,.16,1.02),material("#cdbb9e"),porchData.length);
+ var columns=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,2.18,.13),material("#e8dcc6"),porchData.length*2);
+ var dummy=new THREE.Object3D();
+ porchData.forEach(function(p,i){
+  dummy.position.set(p.x+p.nx*.52,2.34,p.z+p.nz*.52);
+  dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();roofs.setMatrixAt(i,dummy.matrix);
+  for(var side=-1;side<=1;side+=2){
+   dummy.position.set(p.x+p.tx*side*1.22+p.nx*.91,1.16,p.z+p.tz*side*1.22+p.nz*.91);
+   dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();
+   columns.setMatrixAt(i*2+(side===1?1:0),dummy.matrix);
+  }
+ });
+ roofs.instanceMatrix.needsUpdate=true;columns.instanceMatrix.needsUpdate=true;
+ buildingGroup.add(roofs,columns);
 }
 function createFacadeDetails(){
  if(frameVertices.length){var fg=new THREE.BufferGeometry();fg.setAttribute("position",new THREE.Float32BufferAttribute(frameVertices,3));fg.setIndex(frameIndices);fg.computeVertexNormals();windowGroup.add(new THREE.Mesh(fg,new THREE.MeshLambertMaterial({color:"#f1dfbd",side:THREE.DoubleSide})));}
@@ -537,7 +565,7 @@ function setupScene(){
  buildingGroup=new THREE.Group();windowGroup=new THREE.Group();roadGroup=new THREE.Group();greenGroup=new THREE.Group();treeGroup=new THREE.Group();labelGroup=new THREE.Group();markerGroup=new THREE.Group();streetGroup=new THREE.Group();
  scene=new THREE.Scene();scene.background=new THREE.Color("#8ea77a");scene.fog=new THREE.Fog("#8ea77a",2600,5200);
  var w=window.innerWidth,h=window.innerHeight;
- camera=new THREE.PerspectiveCamera(43,w/h,0.1,3000);camera.position.set(350,1250,350);
+ camera=new THREE.PerspectiveCamera(43,w/h,0.1,3000);camera.position.set(320,950,320);
  renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:"low-power"});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;renderer.setSize(w,h);
  renderer.setClearColor("#8ea77a");document.getElementById("view").appendChild(renderer.domElement);
@@ -547,13 +575,22 @@ function setupScene(){
  scene.add(greenGroup,roadGroup,buildingGroup,windowGroup,treeGroup,labelGroup,markerGroup,streetGroup);
  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=95;controls.maxDistance=1700;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
  document.getElementById("bReset").addEventListener("click",resetCamera);
+ document.getElementById("bDetail").addEventListener("click",function(){if(detailCameraActive)resetCamera();else showDetailCamera();});
  window.addEventListener("resize",function(){camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
  animate();
 }
-function resetCamera(){camera.position.set(350,1250,350);controls.target.set(0,0,0);controls.update();}
+var detailCameraActive=false;
+function resetCamera(){
+ detailCameraActive=false;camera.position.set(350,1250,350);controls.target.set(0,0,0);controls.update();
+ var b=document.getElementById("bDetail");if(b)b.textContent="Acercar casas";
+}
+function showDetailCamera(){
+ detailCameraActive=true;camera.position.set(170,610,170);controls.target.set(0,0,0);controls.update();
+ var b=document.getElementById("bDetail");if(b)b.textContent="Vista general";
+}
 function animate(){requestAnimationFrame(animate);if(controls)controls.update();if(renderer&&scene&&camera)renderer.render(scene,camera);}
 function buildFromOSM(data){
- var greenPolys=[],treePoints=[],streetNames=0,streetlightPaths=[];
+ var greenPolys=[],treePoints=[],streetNames=0,streetlightPaths=[],seenRoads=Object.create(null);
  data.elements.forEach(function(el){
   var tags=el.tags||{};
   if(el.type==="node"&&typeof el.lon==="number"){
@@ -571,6 +608,11 @@ function buildFromOSM(data){
    var div=Math.max(1,pts.length-1);addPlaceLabel(tags.name,{x:cx/div,z:cz/div},tags);
   }
   if(tags.highway){
+   var roadKey=pts.map(function(p){return Math.round(p.x*10)+","+Math.round(p.z*10);}).join("|");
+   var roadReverse=pts.slice().reverse().map(function(p){return Math.round(p.x*10)+","+Math.round(p.z*10);}).join("|");
+   var roadId=roadKey<roadReverse?roadKey:roadReverse;
+   if(seenRoads[roadId])return;
+   seenRoads[roadId]=true;
    var c=(tags.highway==="primary"||tags.highway==="secondary")?"#343b40":(tags.highway==="tertiary"?"#42494e":"#4b5256");
    var rw=roadWidth(tags);addRoad(pts,rw,c);addRoadMarkings(pts,rw);roadCount++;
    if(["primary","secondary","tertiary","residential","unclassified"].indexOf(tags.highway)>=0)streetlightPaths.push({points:pts,id:el.id});
@@ -594,6 +636,7 @@ function buildFromOSM(data){
  });
  // Dibujar las ventanas, los marcos y las puertas acumuladas durante la creación de cada edificio.
  createFacadeDetails();
+ createPorches();
  addTrees(treePoints,greenPolys);
  addStreetLights(streetlightPaths);
  addPOI("Wajay",CENTER.lon,CENTER.lat,"#e8b95f");
