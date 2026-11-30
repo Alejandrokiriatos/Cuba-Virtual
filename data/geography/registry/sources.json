@@ -161,6 +161,48 @@
       "license_review_status": "reviewed",
       "reuse_policy": "live_viewing_only_no_bulk_download_no_offline_tiles",
       "notes": "El prototipo solo solicita las teselas visibles durante la navegación humana. No precarga ni almacena paquetes de teselas."
+    },
+    {
+      "id": "SRC-OPENFREEMAP-STYLE",
+      "title": "OpenFreeMap Liberty vector style",
+      "organization": "OpenFreeMap",
+      "reference_url": "https://openfreemap.org/quick_start/",
+      "source_type": "vector_tile_provider_and_style",
+      "used_for": [
+        "Render en directo de calles y huellas de edificios OSM en el prototipo visual Wajay"
+      ],
+      "accessed_on": "2026-11-30",
+      "license_review_status": "provider_terms_reviewed_osm_data_odbl",
+      "reuse_policy": "live_vector_streaming_only_no_local_cache_in_prototype",
+      "notes": "Se usa el estilo Liberty en directo. El servicio se ofrece as-is y la cobertura debe verificarse en terreno. No se descargan teselas en esta versión."
+    },
+    {
+      "id": "SRC-OPENFREEMAP-TOS",
+      "title": "OpenFreeMap Terms of Service",
+      "organization": "OpenFreeMap",
+      "reference_url": "https://openfreemap.org/tos/",
+      "source_type": "service_usage_policy",
+      "used_for": [
+        "Determinar las restricciones actuales del proveedor de teselas vectoriales y sus condiciones de descarga offline"
+      ],
+      "accessed_on": "2026-11-30",
+      "license_review_status": "reviewed_2026_11_30",
+      "reuse_policy": "comply_with_current_provider_terms",
+      "notes": "Términos actualizados el 24/11/2026. Servicio as-is; las descargas offline iniciadas por usuarios se limitan a 3000 teselas y 50 MB por descarga, máximo 4 peticiones paralelas e User-Agent identificable."
+    },
+    {
+      "id": "SRC-MAPLIBRE-3D-EXTRUSION",
+      "title": "MapLibre GL JS — Display buildings in 3D",
+      "organization": "MapLibre",
+      "reference_url": "https://maplibre.org/maplibre-gl-js/docs/examples/display-buildings-in-3d/",
+      "source_type": "open_source_rendering_documentation",
+      "used_for": [
+        "Representación de huellas vectoriales como extrusiones 3D leyendo alturas de atributos del mapa"
+      ],
+      "accessed_on": "2026-11-30",
+      "license_review_status": "documentation_reference_only",
+      "reuse_policy": "library_license_and_version_to_be_reviewed_before_distribution",
+      "notes": "La extrusión consume las propiedades de altura aportadas por el origen vectorial; no se asignan alturas arbitrarias."
     }
   ]
 }
