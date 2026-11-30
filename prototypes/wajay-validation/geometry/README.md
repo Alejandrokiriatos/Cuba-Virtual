@@ -7,8 +7,8 @@ Esta prueba representa Wajay como un pequeño mundo de videojuego tropical, insp
 ## Qué incluye ahora
 
 - Escena 3D propia con cámara inclinada y controles táctiles de órbita/zoom.
-- Calles construidas como superficies 3D a partir de las vías OSM consultadas en el encuadre.
-- Edificios de bajo poligonaje extruidos desde huellas disponibles, con fachadas, ventanas, puertas y tejados estilizados.
+- Calles construidas como superficies 3D a partir de las vías OSM consultadas en el encuadre, con aceras claras en las vías vehiculares.
+- Edificios de bajo poligonaje extruidos desde huellas disponibles, con fachadas, ventanas, algunas puertas y balcones estilizados y tejados sencillos.
 - Palmeras low-poly construidas con geometría reutilizada e instanciada para limitar llamadas de dibujo y memoria.
 - Áreas verdes, agua y vegetación ilustrativa en zonas etiquetadas.
 - Paleta cálida y tropical, con volúmenes y detalles simplificados para acercarse al lenguaje visual de un juego móvil.
@@ -29,4 +29,4 @@ Abrir `index.html` en Chrome con conexión. Se puede girar la cámara con un ded
 
 ## Estado
 
-`visual_prototype_in_progress_not_approved`. La mejora actual es visual y técnica; no supone aprobar la geografía de Wajay ni declarar terminado el municipio.
+`visual_prototype_in_progress_not_approved`. La mejora actual añade aceras y balcones estilizados; no supone aprobar la geografía de Wajay ni declarar terminado el municipio.
