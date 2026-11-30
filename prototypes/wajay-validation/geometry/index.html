@@ -413,9 +413,37 @@ function buildFromOSM(data){
  document.getElementById("statRoads").textContent="Vías: "+roadCount;
  document.getElementById("statTrees").textContent="Árboles ilustrativos: "+treeCount;
  var stamp=data.osm3s&&data.osm3s.timestamp_osm_base?data.osm3s.timestamp_osm_base:"fecha no indicada";
- document.getElementById("sourceStamp").textContent="Instantánea consultada: "+stamp;
+ document.getElementById("sourceStamp").textContent=data.sourceLabel?"Datos consultados: "+data.sourceLabel:"Instantánea consultada: "+stamp;
  setProgress(100,"Escena lista",buildingCount+" edificios · "+roadCount+" vías · "+treeCount+" árboles ilustrativos",false);
  window.__WAJAY_RENDER_STATE={status:"rendered",message:"Escena construida",buildings:buildingCount,roads:roadCount,trees:treeCount};
+}
+async function loadOSMStandardApi(){
+ loadingText.textContent="Los servidores Overpass no respondieron. Probando la API de mapa de OpenStreetMap…";
+ setProgress(8,"Probando respaldo de OpenStreetMap","Solicitando únicamente el encuadre de Wajay…",true);
+ var bbox=[BBOX.w,BBOX.s,BBOX.e,BBOX.n].join(",");
+ var controller=new AbortController(),timer=setTimeout(function(){controller.abort();},75000);
+ try{
+  var url="https://api.openstreetmap.org/api/0.6/map.json?bbox="+encodeURIComponent(bbox);
+  var response=await fetch(url,{headers:{"Accept":"application/json"},signal:controller.signal});
+  if(!response.ok)throw new Error("La API de mapa respondió "+response.status);
+  var raw=await response.json();
+  if(!Array.isArray(raw.elements))throw new Error("La respuesta no contiene elementos OSM.");
+  var nodeCoords=new Map();
+  raw.elements.forEach(function(el){
+   if(el.type==="node"&&typeof el.lon==="number"&&typeof el.lat==="number")nodeCoords.set(el.id,{lon:el.lon,lat:el.lat});
+  });
+  var elements=[];
+  raw.elements.forEach(function(el){
+   if(el.type==="node"){elements.push(el);return;}
+   if(el.type!=="way")return;
+   var geometry=(el.nodes||[]).map(function(id){return nodeCoords.get(id);}).filter(Boolean);
+   if(geometry.length>=2)elements.push(Object.assign({},el,{geometry:geometry}));
+  });
+  var ways=elements.filter(function(el){return el.type==="way";}).length;
+  if(!ways)throw new Error("La API no devolvió vías con coordenadas para el encuadre.");
+  setProgress(90,"Datos recibidos",elements.length+" elementos OSM · "+ways+" vías con coordenadas. Construyendo la escena…",false);
+  return {elements:elements,sourceLabel:"OpenStreetMap API v0.6"};
+ }finally{clearTimeout(timer);}
 }
 async function loadOSM(){
  var b=[BBOX.s,BBOX.w,BBOX.n,BBOX.e].join(",");
@@ -445,7 +473,8 @@ async function loadOSM(){
    setProgress(91,"Descarga terminada",(received/1024).toFixed(1)+" KB de datos geográficos recibidos. Construyendo objetos 3D…",false);return json;
   }catch(e){if(typeof timer!=="undefined")clearTimeout(timer);lastError=e;}
  }
- throw lastError||new Error("No se pudo contactar el servicio geográfico.");
+ try{return await loadOSMStandardApi();}
+ catch(fallbackError){throw new Error("Overpass: "+(lastError&&lastError.message?lastError.message:"sin respuesta")+". Respaldo OSM: "+fallbackError.message);}
 }
 function toggle(button,group,label){
  var visible=group.visible;
