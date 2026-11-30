@@ -164,6 +164,8 @@ function buildingColor(tags,id){
  var shops=["#f0a52f","#d85c56","#3f9488","#c7a936","#557fae","#a86e9e"];
  var civic=["#c6b58c","#92b8a7","#e2c89d","#86a0b2"];
  var industry=["#aebdb7","#b8b7ad","#9eafa8"];
+ var tagged=tags["building:colour"]||tags["building:color"]||tags.colour||tags.color;
+ if(typeof tagged==="string"&&(/^#[0-9a-fA-F]{6}$/.test(tagged)||/^[a-zA-Z]{3,18}$/.test(tagged)))return tagged;
  var arr=(k==="industrial"||k==="warehouse")?industry:((k==="commercial"||k==="retail")?shops:((k==="public"||k==="civic"||k==="government")?civic:homes));
  return arr[hash(id)%arr.length];
 }
@@ -184,7 +186,8 @@ function addBuilding(points,tags,id){
  var color=buildingColor(tags,id),mesh=new THREE.Mesh(geo,material(color));mesh.position.y=0.12+base;buildingGroup.add(mesh);
  var roofGeo=new THREE.ShapeGeometry(shape);roofGeo.rotateX(-Math.PI/2);
  var roofColors=["#a84e38","#b75c3e","#8f5a43","#c16c47","#66534a","#8b7158"];
- var roofColor=roofColors[hash(id+"roof")%roofColors.length];
+ var taggedRoof=tags["roof:colour"]||tags["roof:color"];
+ var roofColor=(typeof taggedRoof==="string"&&(/^#[0-9a-fA-F]{6}$/.test(taggedRoof)||/^[a-zA-Z]{3,18}$/.test(taggedRoof)))?taggedRoof:roofColors[hash(id+"roof")%roofColors.length];
  var roof=new THREE.Mesh(roofGeo,material(roofColor));
  roof.position.y=0.12+height+0.18;buildingGroup.add(roof);
  // Remate perimetral oscuro: separa visualmente la azotea de la fachada y evita el parpadeo entre superficies.
@@ -269,6 +272,15 @@ function addBuilding(points,tags,id){
    baluster.position.set(balcony.position.x+btx*(bi-2)*.48+bnx*.34,3.17,balcony.position.z+btz*(bi-2)*.48+bnz*.34);
    baluster.rotation.y=balcony.rotation.y;buildingGroup.add(baluster);
   }
+ }
+ if(longest&&(tags.shop||tags.amenity||kind==="commercial"||kind==="retail")){
+  var stx=longest.dx/longest.len,stz=longest.dz/longest.len,snx=(longest.dz/longest.len)*orientation,snz=(-longest.dx/longest.len)*orientation;
+  var storefront=new THREE.Mesh(new THREE.BoxGeometry(3.25,.18,1.05),material(hash(id+"awning")%2?"#df5b43":"#e5bc69"));
+  storefront.position.set((longest.a.x+longest.b.x)/2+snx*.66,Math.min(3.15,height-.3),(longest.a.z+longest.b.z)/2+snz*.66);
+  storefront.rotation.y=Math.atan2(-stz,stx);buildingGroup.add(storefront);
+  var shopSign=new THREE.Mesh(new THREE.BoxGeometry(2.8,.48,.12),material("#f0e6cb"));
+  shopSign.position.set((longest.a.x+longest.b.x)/2+snx*.18,Math.min(3.65,height-.15),(longest.a.z+longest.b.z)/2+snz*.18);
+  shopSign.rotation.y=storefront.rotation.y;buildingGroup.add(shopSign);
  }
  if(longest&&["yes","house","residential","detached","semidetached_house"].indexOf(kind)>=0){
   // Dintel y marco de entrada contrastados.
