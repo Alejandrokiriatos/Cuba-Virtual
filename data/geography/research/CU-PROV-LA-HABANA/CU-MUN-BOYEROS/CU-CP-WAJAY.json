@@ -1,0 +1,46 @@
+{
+  "record_version":"1.0.0",
+  "record_type":"popular_council_area_research",
+  "area":{"id":"CU-CP-WAJAY","name":"Consejo Popular Wajay","entity_type":"popular_council","municipality_id":"CU-MUN-BOYEROS","province_id":"CU-PROV-LA-HABANA","research_status":"in_progress","visual_validation_status":"prototype_created_not_approved","last_reviewed_on":"2026-11-30"},
+  "territorial_hierarchy":{
+    "confirmed_parent":{"id":"CU-MUN-BOYEROS","name":"Boyeros","confidence":"high","evidence":["SRC-AICS-HABAMA-WAJAY-2025","SRC-ECURED-BOYEROS-ARCHIVE"]},
+    "subareas_and_names_to_classify":[
+      {"name":"Abel Santamaría","candidate_type":"reparto_or_locality","status":"reported_not_boundary_verified"},
+      {"name":"El Chico","candidate_type":"locality_or_reparto","status":"reported_not_boundary_verified"},
+      {"name":"Fontanar","candidate_type":"reparto","status":"reported_not_boundary_verified"},
+      {"name":"INAV / INVAF","candidate_type":"reparto_name_variant","status":"name_and_scope_need_reconciliation"},
+      {"name":"Santa Cecilia","candidate_type":"locality_or_reparto","status":"reported_not_boundary_verified"},
+      {"name":"El Morado","candidate_type":"locality","status":"reported_not_boundary_verified"},
+      {"name":"Fructuoso Rodríguez","candidate_type":"locality_or_reparto","status":"map_label_needs_independent_confirmation"}
+    ],
+    "rule":"No subarea is promoted to municipality or assigned a polygon from proximity or a single secondary source."
+  },
+  "geographic_extent":{
+    "map_frame_wgs84":{"south":22.98,"west":-82.46,"north":23.04,"east":-82.40,"meaning":"Approximate map frame represented by coordinate ticks in Figure 40 of the AICS/HAB.AMA 2025 publication.","is_administrative_boundary":false},
+    "council_boundary":{"geometry_file":null,"status":"not_verified","notes":"The publication map frame is not the council boundary. A 2016 locator image and secondary descriptions are not accepted as a precision boundary source."},
+    "town_reference_point":{"latitude":23.00309,"longitude":-82.42515,"osm_feature_id":"node/2549774993","confidence":"medium","source_id":"SRC-MAPCARTA-WAJAY-OSM"}
+  },
+  "roads_and_transport":{
+    "road_geometry_source":"Live OpenStreetMap raster tiles used only as a visual reference in the validation page.",
+    "local_street_names_seen_in_osm_derived_directory":["243","245","260","262","264","266","267","268","269","270","272","274","276","278","279","280","283","285","287","289"],
+    "street_name_list_source_id":"SRC-OPENALFA-WAJAY-STREETS",
+    "known_transport_points":[
+      {"name":"Apeadero ferroviario Wajay","latitude":22.99813,"longitude":-82.42314,"osm_feature_id":"node/3284134112","source_id":"SRC-MAPCARTA-WAJAY-RAIL","confidence":"medium"},
+      {"name":"Parada de ómnibus Wajay","latitude":23.00296,"longitude":-82.42566,"osm_feature_id":"node/4461121656","source_id":"SRC-MAPCARTA-WAJAY-BUS","confidence":"medium"}
+    ],
+    "gaps":["No se ha obtenido ni congelado un extracto vectorial OSM de Wajay.","Cada calle debe contrastarse con un extracto de datos versionado antes de producir un paquete offline.","El directorio de calles no proporciona geometrías ni garantiza que la lista esté completa."]
+  },
+  "landmarks_and_land_use":{
+    "map_labels_from_aics_figure_40":["Organopónico Granja 14","Minindustria La Esperanza","UEB Forestal El Chico","UEB Forestal La Habana","UEB Cultivos Varios Plantas Medicinales","Organopónico de Cultivos Tapados MINFAR","UEB Urbana Boyeros","Minindustria Héroes de Yaguajay","Organopónico Frutas y Hortalizas","Organopónico La Habana","Organopónico 26 de Julio","Desembarco del Granma","26 de Julio","28 de Enero","César Escalante","Francisco Albear","UEB Fontanar","Organopónico TRAS MINAZ","Organopónico Wajay","Organopónico 1","Fructuoso Rodríguez","Abel Santamaría"],
+    "status":"map_labels_only_not_all_geocoded",
+    "excluded_from_current_visual_demo":["unverified building footprints","invented parks or green areas","fauna placement","interior geometry"]
+  },
+  "field_reference":{"video_route_observation":{"source_id":"SRC-WAJAY-DRIVE-2025","reported_sequence":["semáforo del reparto Abel Santamaría","Calle 243","restaurante El Ranchón","Reparto INAV","Finca Milagros","hospital Julio Trigo","dirección hacia El Chico"],"status":"visual_cross_check_not_a_georeferenced_track"}},
+  "source_evidence":[
+    {"source_id":"SRC-AICS-HABAMA-WAJAY-2025","claim":"La Figura 40 se titula mapa de formas productivas y red de mercados y puntos de venta del Consejo Popular Wajay; atribuye información base y vías a GEOCUBA y OpenStreetMap.","confidence":"high_for_map_context_not_for_exact_boundary","limitations":"El PDF publica un marco de mapa y etiquetas; no se obtuvo geometría vectorial ni un límite administrativo verificable."},
+    {"source_id":"SRC-OPENALFA-WAJAY-STREETS","claim":"Directorio derivado de OSM lista calles numeradas del área Wajay.","confidence":"medium_for_names_low_for_completeness","limitations":"No proporciona geometría de calles."},
+    {"source_id":"SRC-MAPCARTA-WAJAY-OSM","claim":"Punto de localidad Wajay y coordenadas representativas.","confidence":"medium","limitations":"Página secundaria basada en OSM/Wikidata."}
+  ],
+  "implementation_plan":{"approved_for_game_implementation":false,"current_demo_path":"prototypes/wajay-validation/index.html","current_demo_scope":"Live cartographic proof only; no 3D buildings, no offline map data, no complete street audit.","next_required_steps":["Obtener un extracto vectorial OSM fechado y revisar ODbL/atribución.","Corroborar el límite del Consejo Popular con fuente territorial suficiente.","Verificar continuidad, cruces, nombres y trazados de calles.","Obtener huellas de edificios y revisar cobertura antes de extruirlos en 3D.","Contrastar puntos y rutas con referencias locales y correcciones del usuario.","Aprobar el alcance geográfico solo después de cerrar estas verificaciones."]},
+  "post_implementation_audit":{"status":"not_started","reason":"No existe una implementación geográfica de juego para auditar; el prototipo es solo una herramienta de validación."}
+}
