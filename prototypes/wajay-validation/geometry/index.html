@@ -228,10 +228,16 @@ function addBuilding(points,tags,id){
     var u0=minU-.18,u1=maxU+.18,v0=minV-.18,v1=maxV+.18,vm=(v0+v1)*.5,ry=.12+height+.30,ridge=1.32;
     function roofPoint(u,v,y){return [ux*u+vx*v,y,uz*u+vz*v];}
     var A=roofPoint(u0,v0,ry),B=roofPoint(u1,v0,ry),C=roofPoint(u1,v1,ry),D=roofPoint(u0,v1,ry),R1=roofPoint(u0,vm,ry+ridge),R2=roofPoint(u1,vm,ry+ridge);
-    var rg=new THREE.BufferGeometry(),rv=[];
-    function tri(a,b,c){rv.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);}
-    tri(A,B,R2);tri(A,R2,R1);tri(D,R1,R2);tri(D,R2,C);tri(A,D,R1);tri(B,R2,C);
-    rg.setAttribute("position",new THREE.Float32BufferAttribute(rv,3));rg.computeVertexNormals();
+    var rg=new THREE.BufferGeometry(),rv=[],ruv=[];
+    function tri(a,b,c,ua,ub,uc){
+     rv.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+     ruv.push(ua[0],ua[1],ub[0],ub[1],uc[0],uc[1]);
+    }
+    tri(A,B,R2,[0,0],[1,0],[1,.5]);tri(A,R2,R1,[0,0],[1,.5],[0,.5]);
+    tri(D,R1,R2,[0,1],[0,.5],[1,.5]);tri(D,R2,C,[0,1],[1,.5],[1,1]);
+    tri(A,D,R1,[0,0],[0,1],[0,.5]);tri(B,R2,C,[1,0],[1,.5],[1,1]);
+    rg.setAttribute("position",new THREE.Float32BufferAttribute(rv,3));
+    rg.setAttribute("uv",new THREE.Float32BufferAttribute(ruv,2));rg.computeVertexNormals();
     buildingGroup.add(new THREE.Mesh(rg,roofMaterial(roofColor)));
    }
   }
