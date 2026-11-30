@@ -40,7 +40,7 @@ var scene,camera,renderer,controls;
 var buildingGroup,windowGroup,roadGroup,greenGroup,treeGroup,labelGroup,markerGroup,streetGroup;
 var buildingCount=0,roadCount=0,treeCount=0;
 var windowVertices=[],windowIndices=[],doorVertices=[],doorIndices=[],frameVertices=[],frameIndices=[];
-var materials={};
+var materials={},roofMaterials={};
 var loading=document.getElementById("loading"),loadingText=document.getElementById("loadingText");
 window.__WAJAY_RENDER_STATE={status:"loading",message:"Preparando motor 3D"};
 function setProgress(percent,status,detail,indeterminate){
@@ -70,6 +70,25 @@ function material(color,extra){
  var key=color+(extra||"");
  if(!materials[key]) materials[key]=new THREE.MeshLambertMaterial(Object.assign({color:color},extra||{}));
  return materials[key];
+}
+function roofMaterial(color){
+ if(roofMaterials[color])return roofMaterials[color];
+ var canvas=document.createElement("canvas");canvas.width=128;canvas.height=128;
+ var ctx=canvas.getContext("2d");ctx.fillStyle=color;ctx.fillRect(0,0,128,128);
+ // Tejas pequeñas alternadas, con juntas suaves para dar lectura de cubierta sin usar modelos pesados.
+ for(var row=0;row<8;row++){
+  var y=row*16,offset=row%2?0:8;
+  for(var col=-1;col<9;col++){
+   var x=col*16+offset;
+   ctx.fillStyle=(row+col)%3===0?"rgba(255,226,190,.16)":"rgba(73,39,29,.12)";
+   ctx.fillRect(x+1,y+1,14,14);
+   ctx.strokeStyle="rgba(70,38,30,.38)";ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(x,y+15);ctx.lineTo(x+16,y+15);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(x+15,y);ctx.lineTo(x+15,y+15);ctx.stroke();
+  }
+ }
+ var tex=new THREE.CanvasTexture(canvas);tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(2,2);tex.encoding=THREE.sRGBEncoding;
+ roofMaterials[color]=new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide});return roofMaterials[color];
 }
 function polyShape(points){
  var clean=points.slice();
@@ -188,7 +207,7 @@ function addBuilding(points,tags,id){
  var roofColors=["#a84e38","#b75c3e","#8f5a43","#c16c47","#66534a","#8b7158"];
  var taggedRoof=tags["roof:colour"]||tags["roof:color"];
  var roofColor=(typeof taggedRoof==="string"&&(/^#[0-9a-fA-F]{6}$/.test(taggedRoof)||/^[a-zA-Z]{3,18}$/.test(taggedRoof)))?taggedRoof:roofColors[hash(id+"roof")%roofColors.length];
- var roof=new THREE.Mesh(roofGeo,material(roofColor));
+ var roof=new THREE.Mesh(roofGeo,roofMaterial(roofColor));
  roof.position.y=0.12+height+0.18;buildingGroup.add(roof);
  // Remate perimetral oscuro: separa visualmente la azotea de la fachada y evita el parpadeo entre superficies.
  var edgeGeo=new THREE.EdgesGeometry(roofGeo);
@@ -213,7 +232,7 @@ function addBuilding(points,tags,id){
     function tri(a,b,c){rv.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);}
     tri(A,B,R2);tri(A,R2,R1);tri(D,R1,R2);tri(D,R2,C);tri(A,D,R1);tri(B,R2,C);
     rg.setAttribute("position",new THREE.Float32BufferAttribute(rv,3));rg.computeVertexNormals();
-    buildingGroup.add(new THREE.Mesh(rg,new THREE.MeshLambertMaterial({color:roofColor,side:THREE.DoubleSide})));
+    buildingGroup.add(new THREE.Mesh(rg,roofMaterial(roofColor)));
    }
   }
  }
@@ -275,9 +294,12 @@ function addBuilding(points,tags,id){
  }
  if(longest&&(tags.shop||tags.amenity||kind==="commercial"||kind==="retail")){
   var stx=longest.dx/longest.len,stz=longest.dz/longest.len,snx=(longest.dz/longest.len)*orientation,snz=(-longest.dx/longest.len)*orientation;
-  var storefront=new THREE.Mesh(new THREE.BoxGeometry(3.25,.18,1.05),material(hash(id+"awning")%2?"#df5b43":"#e5bc69"));
-  storefront.position.set((longest.a.x+longest.b.x)/2+snx*.66,Math.min(3.15,height-.3),(longest.a.z+longest.b.z)/2+snz*.66);
-  storefront.rotation.y=Math.atan2(-stz,stx);buildingGroup.add(storefront);
+  var awningY=Math.min(3.15,height-.3),awningX=(longest.a.x+longest.b.x)/2,awningZ=(longest.a.z+longest.b.z)/2;
+  for(var ai=0;ai<5;ai++){
+   var stripe=new THREE.Mesh(new THREE.BoxGeometry(.66,.18,1.05),material(ai%2?"#f4e6cf":"#d95545"));
+   stripe.position.set(awningX+stx*(ai-2)*.65+snx*.66,awningY,awningZ+stz*(ai-2)*.65+snz*.66);
+   stripe.rotation.y=Math.atan2(-stz,stx);buildingGroup.add(stripe);
+  }
   var shopSign=new THREE.Mesh(new THREE.BoxGeometry(2.8,.48,.12),material("#f0e6cb"));
   shopSign.position.set((longest.a.x+longest.b.x)/2+snx*.18,Math.min(3.65,height-.15),(longest.a.z+longest.b.z)/2+snz*.18);
   shopSign.rotation.y=storefront.rotation.y;buildingGroup.add(shopSign);
