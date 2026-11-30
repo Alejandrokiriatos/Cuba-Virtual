@@ -124,6 +124,27 @@ function addRoad(points,width,color){
  if(width>=3.2)makeStrip(width+2.25,0.075,"#d7c7a7");
  makeStrip(width,0.105,color);
 }
+function addRoadMarkings(points,width){
+ if(width<8||points.length<2)return;
+ var dashes=[];
+ var distance=0,nextDash=13;
+ for(var i=1;i<points.length;i++){
+  var a=points[i-1],b=points[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.sqrt(dx*dx+dz*dz);
+  if(len<.1)continue;
+  while(distance+len>=nextDash&&dashes.length<180){
+   var t=(nextDash-distance)/len;
+   dashes.push({x:a.x+dx*t,z:a.z+dz*t,angle:Math.atan2(-dz,dx)});
+   nextDash+=27;
+  }
+  distance+=len;
+ }
+ if(!dashes.length)return;
+ var geo=new THREE.BoxGeometry(5.2,.035,.2);
+ var marks=new THREE.InstancedMesh(geo,material("#eee2bd"),dashes.length);
+ var d=new THREE.Object3D();
+ dashes.forEach(function(p,i){d.position.set(p.x,.17,p.z);d.rotation.set(0,p.angle,0);d.updateMatrix();marks.setMatrixAt(i,d.matrix);});
+ marks.instanceMatrix.needsUpdate=true;roadGroup.add(marks);
+}
 function parseHeight(tags,id){
  var h=parseFloat(String(tags.height||"").replace(",","."));
  if(isFinite(h)&&h>1&&h<70)return clamp(h,2.4,22);
@@ -356,7 +377,7 @@ function buildFromOSM(data){
   var closed=pts.length>3&&Math.abs(pts[0].x-pts[pts.length-1].x)<.1&&Math.abs(pts[0].z-pts[pts.length-1].z)<.1;
   if(tags.highway){
    var c=(tags.highway==="primary"||tags.highway==="secondary"||tags.highway==="tertiary")?"#d9c59d":"#b7b6a9";
-   addRoad(pts,roadWidth(tags),c);roadCount++;
+   var rw=roadWidth(tags);addRoad(pts,rw,c);addRoadMarkings(pts,rw);roadCount++;
    if(["primary","secondary","tertiary","residential","unclassified"].indexOf(tags.highway)>=0)streetlightPaths.push({points:pts,id:el.id});
    if(tags.name&&streetNames<34){addStreetLabel(tags.name,pts);streetNames++;}
    return;
