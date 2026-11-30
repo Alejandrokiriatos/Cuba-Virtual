@@ -1,0 +1,65 @@
+name: Wajay lightweight final validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'prototypes/wajay-validation/lightweight/**'
+      - '.github/workflows/wajay-lightweight-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install headless browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Validate offline render and capture
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const { chromium } = require('playwright');
+          (async () => {
+            const file = 'prototypes/wajay-validation/lightweight/index.html';
+            const html = fs.readFileSync(file, 'utf8');
+            const browser = await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader']});
+            const page = await browser.newPage({viewport:{width:480,height:900},deviceScaleFactor:1});
+            const errors = [], requests = [];
+            page.on('pageerror', e => errors.push(String(e)));
+            page.on('console', m => { if(m.type()==='error') errors.push(m.text()); });
+            page.on('request', r => requests.push(r.url()));
+            await page.goto('file://' + process.cwd() + '/' + file, {waitUntil:'load',timeout:30000});
+            await page.waitForTimeout(1800);
+            const result = await page.evaluate(() => {
+              const c = document.querySelector('canvas');
+              const g = c.getContext('2d');
+              const px = g.getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data;
+              return {title:document.title,canvasWidth:c.width,canvasHeight:c.height,centerPixel:Array.from(px),buttons:[...document.querySelectorAll('button')].map(b=>b.textContent.trim()),htmlBytes:0};
+            });
+            result.htmlBytes = fs.statSync(file).size;
+            await page.screenshot({path:'wajay-lightweight-preview.png',fullPage:true});
+            const report = { ...result, externalRequests:requests.filter(u=>/^https?:/i.test(u)), pageErrors:errors, offlineFileMode:true };
+            fs.writeFileSync('wajay-lightweight-report.json',JSON.stringify(report,null,2));
+            await browser.close();
+            if(errors.length || report.externalRequests.length || result.canvasWidth<1 || result.canvasHeight<1) process.exit(1);
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Upload real preview and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wajay-lightweight-final
+          path: |
+            wajay-lightweight-preview.png
+            wajay-lightweight-report.json
+          if-no-files-found: error
+          retention-days: 14
