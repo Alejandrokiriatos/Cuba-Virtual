@@ -39,7 +39,7 @@ import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-
 (()=> {
  const status=document.getElementById('status');
  const count=document.getElementById('footprintCount');
- if(!window.maplibregl){status.textContent='No se pudo cargar el motor 3D. Comprueba tu conexión o compatibilidad del navegador.';return;}
+ if(!maplibregl || !maplibregl.Map){status.textContent='No se pudo cargar el motor 3D. Comprueba tu conexión o compatibilidad del navegador.';return;}
  try{
   const center=[-82.4245,23.0045];
   const map=new maplibregl.Map({
