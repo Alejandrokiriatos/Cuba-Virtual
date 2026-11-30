@@ -375,6 +375,10 @@ function buildFromOSM(data){
   if(el.type!=="way"||!el.geometry||el.geometry.length<2)return;
   var pts=el.geometry.map(function(g){return localPoint(g.lon,g.lat);});
   var closed=pts.length>3&&Math.abs(pts[0].x-pts[pts.length-1].x)<.1&&Math.abs(pts[0].z-pts[pts.length-1].z)<.1;
+  if(closed&&tags.name&&(tags.amenity||tags.shop||tags.tourism||tags.leisure||tags.public_transport)){
+   var cx=0,cz=0;for(var pi=0;pi<pts.length-1;pi++){cx+=pts[pi].x;cz+=pts[pi].z;}
+   var div=Math.max(1,pts.length-1);addPlaceLabel(tags.name,{x:cx/div,z:cz/div},tags);
+  }
   if(tags.highway){
    var c=(tags.highway==="primary"||tags.highway==="secondary"||tags.highway==="tertiary")?"#d9c59d":"#b7b6a9";
    var rw=roadWidth(tags);addRoad(pts,rw,c);addRoadMarkings(pts,rw);roadCount++;
@@ -410,7 +414,7 @@ function buildFromOSM(data){
 }
 async function loadOSM(){
  var b=[BBOX.s,BBOX.w,BBOX.n,BBOX.e].join(",");
- var query='[out:json][timeout:40];(way["building"]('+b+');way["highway"]('+b+');way["landuse"]('+b+');way["leisure"]('+b+');way["natural"~"water|wood|grassland"]('+b+');way["waterway"]('+b+');node["natural"="tree"]('+b+');node["name"]["amenity"]('+b+');node["name"]["shop"]('+b+');node["name"]["tourism"]('+b+');node["name"]["public_transport"]('+b+');node["name"]["leisure"]('+b+'););out body geom;';
+ var query='[out:json][timeout:40];(way["building"]('+b+');way["highway"]('+b+');way["landuse"]('+b+');way["leisure"]('+b+');way["natural"~"water|wood|grassland"]('+b+');way["waterway"]('+b+');node["natural"="tree"]('+b+');node["name"]["amenity"]('+b+');node["name"]["shop"]('+b+');node["name"]["tourism"]('+b+');node["name"]["public_transport"]('+b+');node["name"]["leisure"]('+b+');way["name"]["amenity"]('+b+');way["name"]["shop"]('+b+');way["name"]["tourism"]('+b+');way["name"]["leisure"]('+b+'););out body geom;';
  var endpoints=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
  var lastError=null;
  for(var i=0;i<endpoints.length;i++){
