@@ -136,6 +136,8 @@ def validate_registry(registry: dict[str, Any], sources_doc: dict[str, Any]) -> 
             errors.append(f"{entity_id}: a municipality must be parented by a province")
         elif kind == "special_municipality" and parent_id != country_id:
             errors.append(f"{entity_id}: a special municipality must be directly parented by the country")
+        elif kind == "popular_council" and (parent is None or parent.get("entity_type") != "municipality"):
+            errors.append(f"{entity_id}: a popular council must be parented by a municipality")
 
     baseline = registry.get("administrative_baseline", {})
     expected_provinces = baseline.get("expected_province_count")
