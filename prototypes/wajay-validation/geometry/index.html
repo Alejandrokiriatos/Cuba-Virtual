@@ -39,6 +39,7 @@ var BBOX={s:22.9985,w:-82.4305,n:23.0077,e:-82.4195};
 var scene,camera,renderer,controls;
 var buildingGroup,windowGroup,roadGroup,greenGroup,treeGroup,labelGroup,markerGroup,streetGroup;
 var buildingCount=0,roadCount=0,treeCount=0,porchData=[];
+var sidewalkJointSamples=[],roadDrainSamples=[],roadManholeSamples=[];
 var windowVertices=[],windowIndices=[],doorVertices=[],doorIndices=[],frameVertices=[],frameIndices=[];
 var glassVertices=[],glassIndices=[],shutterVertices=[],shutterIndices=[],accentVertices=[],accentIndices=[];
 var materials={},roofMaterials={},facadeMaterials={},roadTextureMaterial=null;
@@ -202,6 +203,68 @@ function addRoad(points,width,color){
  }
  // Calzada con grano fino y variación tonal; caminos estrechos conservan su acabado sencillo.
  makeStrip(width,.118,color,0,width>=3.2?roadSurfaceMaterial():null);
+ if(width>=3.2)addStreetSurfaceDetails(points,width);
+}
+function addStreetSurfaceDetails(points,width){
+ if(points.length<2||width<3.2)return;
+ var distance=0,nextJoint=5.2,nextDrain=46,nextManhole=118;
+ for(var i=1;i<points.length;i++){
+  var a=points[i-1],b=points[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.sqrt(dx*dx+dz*dz);
+  if(len<.5)continue;
+  var nx=-dz/len,nz=dx/len,angle=Math.atan2(-dz,dx);
+  while(distance+len>=nextJoint){
+   var t=(nextJoint-distance)/len,x=a.x+dx*t,z=a.z+dz*t;
+   var offset=width/2+.86;
+   sidewalkJointSamples.push({x:x+nx*offset,z:z+nz*offset,angle:angle});
+   sidewalkJointSamples.push({x:x-nx*offset,z:z-nz*offset,angle:angle});
+   nextJoint+=5.2;
+  }
+  while(distance+len>=nextDrain){
+   var t2=(nextDrain-distance)/len,rx=a.x+dx*t2,rz=a.z+dz*t2;
+   var gutterOffset=Math.max(.15,width/2-.22);
+   roadDrainSamples.push({x:rx+nx*gutterOffset,z:rz+nz*gutterOffset,angle:angle});
+   roadDrainSamples.push({x:rx-nx*gutterOffset,z:rz-nz*gutterOffset,angle:angle});
+   nextDrain+=46;
+  }
+  while(distance+len>=nextManhole){
+   var t3=(nextManhole-distance)/len;
+   roadManholeSamples.push({x:a.x+dx*t3,z:a.z+dz*t3});
+   nextManhole+=118;
+  }
+  distance+=len;
+ }
+}
+function createStreetSurfaceDetails(){
+ var dummy=new THREE.Object3D();
+ if(sidewalkJointSamples.length){
+  var joints=new THREE.InstancedMesh(new THREE.BoxGeometry(.045,.022,1.48),material("#aaa69a"),sidewalkJointSamples.length);
+  sidewalkJointSamples.forEach(function(p,i){
+   dummy.position.set(p.x,.092,p.z);dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();joints.setMatrixAt(i,dummy.matrix);
+  });
+  joints.instanceMatrix.needsUpdate=true;roadGroup.add(joints);
+ }
+ if(roadDrainSamples.length){
+  var drains=new THREE.InstancedMesh(new THREE.BoxGeometry(.64,.032,.20),material("#303638"),roadDrainSamples.length);
+  var bars=new THREE.InstancedMesh(new THREE.BoxGeometry(.035,.025,.18),material("#89918a"),roadDrainSamples.length*5);
+  roadDrainSamples.forEach(function(p,i){
+   dummy.position.set(p.x,.145,p.z);dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();drains.setMatrixAt(i,dummy.matrix);
+   for(var k=0;k<5;k++){
+    var along=(k-2)*.115;
+    dummy.position.set(p.x+Math.cos(p.angle)*along,.166,p.z-Math.sin(p.angle)*along);
+    dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();bars.setMatrixAt(i*5+k,dummy.matrix);
+   }
+  });
+  drains.instanceMatrix.needsUpdate=true;bars.instanceMatrix.needsUpdate=true;roadGroup.add(drains,bars);
+ }
+ if(roadManholeSamples.length){
+  var rims=new THREE.InstancedMesh(new THREE.CylinderGeometry(.34,.34,.035,12),material("#3e4544"),roadManholeSamples.length);
+  var lids=new THREE.InstancedMesh(new THREE.CylinderGeometry(.275,.275,.028,12),material("#85877e"),roadManholeSamples.length);
+  roadManholeSamples.forEach(function(p,i){
+   dummy.position.set(p.x,.142,p.z);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();rims.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(p.x,.165,p.z);dummy.updateMatrix();lids.setMatrixAt(i,dummy.matrix);
+  });
+  rims.instanceMatrix.needsUpdate=true;lids.instanceMatrix.needsUpdate=true;roadGroup.add(rims,lids);
+ }
 }
 function addRoadMarkings(points,width){
  if(width<8||points.length<2)return;
@@ -634,6 +697,8 @@ function buildFromOSM(data){
   addArea(pts,color);
   if(isGreen)greenPolys.push(pts);
  });
+ // Acabados urbanos ligeros: juntas de acera, rejillas y tapas de registro.
+ createStreetSurfaceDetails();
  // Dibujar las ventanas, los marcos y las puertas acumuladas durante la creación de cada edificio.
  createFacadeDetails();
  createPorches();
