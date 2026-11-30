@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cuba-virtual.example/schemas/geography-registry.schema.json",
+  "title": "Cuba Virtual national geography registry",
+  "type": "object",
+  "required": [
+    "registry_version",
+    "registry_id",
+    "updated_on",
+    "catalogue_status",
+    "administrative_baseline",
+    "country_id",
+    "entities"
+  ],
+  "properties": {
+    "registry_version": {"type": "string"},
+    "registry_id": {"const": "CU"},
+    "updated_on": {"type": "string", "format": "date"},
+    "catalogue_status": {"enum": ["partial", "complete"]},
+    "administrative_baseline": {
+      "type": "object",
+      "required": [
+        "expected_province_count",
+        "expected_municipal_level_unit_count",
+        "municipal_level_count_includes_special_municipality",
+        "registered_municipal_level_unit_count",
+        "municipal_level_catalogue_status"
+      ],
+      "properties": {
+        "expected_province_count": {"const": 15},
+        "expected_municipal_level_unit_count": {"const": 168},
+        "municipal_level_count_includes_special_municipality": {"const": true},
+        "registered_municipal_level_unit_count": {"type": "integer", "minimum": 0, "maximum": 168},
+        "municipal_level_catalogue_status": {"enum": ["partial", "complete"]}
+      },
+      "additionalProperties": true
+    },
+    "country_id": {"const": "CU"},
+    "entities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "entity_type",
+          "administrative_level",
+          "parent_id",
+          "source_ids",
+          "catalogue_status",
+          "workflow"
+        ],
+        "properties": {
+          "id": {"type": "string", "pattern": "^CU([A-Z0-9-]*)$"},
+          "name": {"type": "string", "minLength": 1},
+          "entity_type": {
+            "enum": [
+              "country",
+              "province",
+              "municipality",
+              "special_municipality",
+              "administrative_district",
+              "popular_council",
+              "locality",
+              "neighborhood",
+              "reparto",
+              "game_sector",
+              "street",
+              "block",
+              "building",
+              "poi"
+            ]
+          },
+          "administrative_level": {"type": "integer", "minimum": 0},
+          "parent_id": {"type": ["string", "null"]},
+          "official_sequence": {"type": "integer", "minimum": 1},
+          "source_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "catalogue_status": {"enum": ["registered", "researched", "verified"]},
+          "workflow": {
+            "type": "object",
+            "required": [
+              "research_status",
+              "implementation_status",
+              "audit_status",
+              "approval_status"
+            ],
+            "properties": {
+              "research_status": {
+                "enum": ["not_started", "registered", "in_progress", "ready_for_implementation", "blocked"]
+              },
+              "implementation_status": {"enum": ["not_started", "in_progress", "completed"]},
+              "audit_status": {"enum": ["not_started", "in_progress", "passed", "failed"]},
+              "approval_status": {"enum": ["not_approved", "approved"]}
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}
