@@ -37,17 +37,19 @@ a{color:#bcebd7}
 var CENTER={lon:-82.42515,lat:23.00309};
 var BBOX={s:22.9985,w:-82.4305,n:23.0077,e:-82.4195};
 var scene,camera,renderer,controls;
-var buildingGroup=window.THREE?new THREE.Group():null,windowGroup=window.THREE?new THREE.Group():null,roadGroup=window.THREE?new THREE.Group():null,greenGroup=window.THREE?new THREE.Group():null,treeGroup=window.THREE?new THREE.Group():null,labelGroup=window.THREE?new THREE.Group():null,markerGroup=window.THREE?new THREE.Group():null,streetGroup=window.THREE?new THREE.Group():null;
+var buildingGroup,windowGroup,roadGroup,greenGroup,treeGroup,labelGroup,markerGroup,streetGroup;
 var buildingCount=0,roadCount=0,treeCount=0;
 var windowVertices=[],windowIndices=[],doorVertices=[],doorIndices=[];
 var materials={};
 var loading=document.getElementById("loading"),loadingText=document.getElementById("loadingText");
+window.__WAJAY_RENDER_STATE={status:"loading",message:"Preparando motor 3D"};
 function setProgress(percent,status,detail,indeterminate){
  var bar=document.getElementById("progressBar"),pct=document.getElementById("progressPercent");
  bar.style.width=clamp(percent||0,0,100)+"%";bar.style.opacity=indeterminate?".65":"1";pct.textContent=indeterminate?"…":Math.round(percent)+"%";
  document.getElementById("progressStatus").textContent=status||"Procesando";document.getElementById("progressDetail").textContent=detail||"";
 }
 function showError(message){
+ window.__WAJAY_RENDER_STATE={status:"error",message:String(message),buildings:buildingCount,roads:roadCount,trees:treeCount};
  loadingText.textContent=message+" Comprueba la conexión y vuelve a abrir el HTML. Si falla en todas las fuentes, prueba otra red o navegador.";
  document.getElementById("loadSpinner").classList.add("hidden");document.getElementById("progressStatus").textContent="No se pudo completar";document.getElementById("progressPercent").textContent="—";
 }
@@ -344,6 +346,8 @@ function addStreetLights(paths){
  streetGroup.add(pole,arms,lamps);
 }
 function setupScene(){
+ // Los grupos se crean después de cargar Three.js; antes window.THREE aún no existe.
+ buildingGroup=new THREE.Group();windowGroup=new THREE.Group();roadGroup=new THREE.Group();greenGroup=new THREE.Group();treeGroup=new THREE.Group();labelGroup=new THREE.Group();markerGroup=new THREE.Group();streetGroup=new THREE.Group();
  scene=new THREE.Scene();scene.background=new THREE.Color("#a9bf9b");scene.fog=new THREE.Fog("#a9bf9b",900,1900);
  var w=window.innerWidth,h=window.innerHeight;
  camera=new THREE.PerspectiveCamera(43,w/h,0.1,3000);camera.position.set(630,610,690);
@@ -411,6 +415,7 @@ function buildFromOSM(data){
  var stamp=data.osm3s&&data.osm3s.timestamp_osm_base?data.osm3s.timestamp_osm_base:"fecha no indicada";
  document.getElementById("sourceStamp").textContent="Instantánea consultada: "+stamp;
  setProgress(100,"Escena lista",buildingCount+" edificios · "+roadCount+" vías · "+treeCount+" árboles ilustrativos",false);
+ window.__WAJAY_RENDER_STATE={status:"rendered",message:"Escena construida",buildings:buildingCount,roads:roadCount,trees:treeCount};
 }
 async function loadOSM(){
  var b=[BBOX.s,BBOX.w,BBOX.n,BBOX.e].join(",");
@@ -438,7 +443,7 @@ async function loadOSM(){
    clearTimeout(timer);
    if(!json.elements||!json.elements.length)throw new Error("La consulta no devolvió geometrías para este encuadre.");
    setProgress(91,"Descarga terminada",(received/1024).toFixed(1)+" KB de datos geográficos recibidos. Construyendo objetos 3D…",false);return json;
-  }catch(e){lastError=e;}
+  }catch(e){if(typeof timer!=="undefined")clearTimeout(timer);lastError=e;}
  }
  throw lastError||new Error("No se pudo contactar el servicio geográfico.");
 }
