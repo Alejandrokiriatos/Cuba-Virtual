@@ -1,0 +1,388 @@
+{
+  "registry_version": "1.0.0",
+  "registry_id": "CU",
+  "updated_on": "2026-11-30",
+  "catalogue_status": "partial",
+  "administrative_baseline": {
+    "reference_name": "Ley No. 110/2010",
+    "reference_publication_date": "2010-09-02",
+    "expected_province_count": 15,
+    "expected_municipal_level_unit_count": 168,
+    "municipal_level_count_includes_special_municipality": true,
+    "registered_municipal_level_unit_count": 16,
+    "municipal_level_catalogue_status": "partial",
+    "notes": [
+      "El total de 168 incluye el municipio especial Isla de la Juventud.",
+      "Las 15 provincias están registradas. En este primer corte solo se cargó la relación municipal de La Habana y el municipio especial.",
+      "No se considera completo el inventario nacional de municipios hasta registrar y contrastar las 168 unidades de nivel municipal."
+    ]
+  },
+  "country_id": "CU",
+  "entities": [
+    {
+      "id": "CU",
+      "name": "República de Cuba",
+      "entity_type": "country",
+      "administrative_level": 0,
+      "parent_id": null,
+      "official_sequence": 1,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA", "SRC-ONEI-CEPAL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      },
+      "notes": "Entidad raíz del catálogo territorial. No representa por sí sola una geometría lista para el cliente."
+    },
+    {
+      "id": "CU-PROV-PINAR-DEL-RIO",
+      "name": "Pinar del Río",
+      "entity_type": "province",
+      "administrative_level": 1,
+      "parent_id": "CU",
+      "official_sequence": 1,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-PROV-ARTEMISA",
+      "name": "Artemisa",
+      "entity_type": "province",
+      "administrative_level": 1,
+      "parent_id": "CU",
+      "official_sequence": 2,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-PROV-LA-HABANA",
+      "name": "La Habana",
+      "entity_type": "province",
+      "administrative_level": 1,
+      "parent_id": "CU",
+      "official_sequence": 3,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-PROV-MAYABEQUE",
+      "name": "Mayabeque",
+      "entity_type": "province",
+      "administrative_level": 1,
+      "parent_id": "CU",
+      "official_sequence": 4,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-PROV-MATANZAS",
+      "name": "Matanzas",
+      "entity_type": "province",
+      "administrative_level": 1,
+      "parent_id": "CU",
+      "official_sequence": 5,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-PROV-VILLA-CLARA",
+      "name": "Villa Clara",
+      "entity_type": "province",
+      "administrative_level": 1,
+      "parent_id": "CU",
+      "official_sequence": 6,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-PROV-CIENFUEGOS",
+      "name": "Cienfuegos",
+      "entity_type": "province",
+      "administrative_level": 1,
+      "parent_id": "CU",
+      "official_sequence": 7,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-PROV-SANCTI-SPIRITUS",
+      "name": "Sancti Spíritus",
+      "entity_type": "province",
+      "administrative_level": 1,
+      "parent_id": "CU",
+      "official_sequence": 8,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-PROV-CIEGO-DE-AVILA",
+      "name": "Ciego de Ávila",
+      "entity_type": "province",
+      "administrative_level": 1,
+      "parent_id": "CU",
+      "official_sequence": 9,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-PROV-CAMAGUEY",
+      "name": "Camagüey",
+      "entity_type": "province",
+      "administrative_level": 1,
+      "parent_id": "CU",
+      "official_sequence": 10,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-PROV-LAS-TUNAS",
+      "name": "Las Tunas",
+      "entity_type": "province",
+      "administrative_level": 1,
+      "parent_id": "CU",
+      "official_sequence": 11,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-PROV-HOLGUIN",
+      "name": "Holguín",
+      "entity_type": "province",
+      "administrative_level": 1,
+      "parent_id": "CU",
+      "official_sequence": 12,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-PROV-GRANMA",
+      "name": "Granma",
+      "entity_type": "province",
+      "administrative_level": 1,
+      "parent_id": "CU",
+      "official_sequence": 13,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-PROV-SANTIAGO-DE-CUBA",
+      "name": "Santiago de Cuba",
+      "entity_type": "province",
+      "administrative_level": 1,
+      "parent_id": "CU",
+      "official_sequence": 14,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-PROV-GUANTANAMO",
+      "name": "Guantánamo",
+      "entity_type": "province",
+      "administrative_level": 1,
+      "parent_id": "CU",
+      "official_sequence": 15,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-MUN-PLAYA",
+      "name": "Playa",
+      "entity_type": "municipality",
+      "administrative_level": 2,
+      "parent_id": "CU-PROV-LA-HABANA",
+      "official_sequence": 1,
+      "source_ids": ["SRC-LAW-110-2010"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-MUN-PLAZA-DE-LA-REVOLUCION",
+      "name": "Plaza de la Revolución",
+      "entity_type": "municipality",
+      "administrative_level": 2,
+      "parent_id": "CU-PROV-LA-HABANA",
+      "official_sequence": 2,
+      "source_ids": ["SRC-LAW-110-2010"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-MUN-CENTRO-HABANA",
+      "name": "Centro Habana",
+      "entity_type": "municipality",
+      "administrative_level": 2,
+      "parent_id": "CU-PROV-LA-HABANA",
+      "official_sequence": 3,
+      "source_ids": ["SRC-LAW-110-2010"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-MUN-LA-HABANA-VIEJA",
+      "name": "La Habana Vieja",
+      "entity_type": "municipality",
+      "administrative_level": 2,
+      "parent_id": "CU-PROV-LA-HABANA",
+      "official_sequence": 4,
+      "source_ids": ["SRC-LAW-110-2010"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-MUN-REGLA",
+      "name": "Regla",
+      "entity_type": "municipality",
+      "administrative_level": 2,
+      "parent_id": "CU-PROV-LA-HABANA",
+      "official_sequence": 5,
+      "source_ids": ["SRC-LAW-110-2010"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-MUN-LA-HABANA-DEL-ESTE",
+      "name": "La Habana del Este",
+      "entity_type": "municipality",
+      "administrative_level": 2,
+      "parent_id": "CU-PROV-LA-HABANA",
+      "official_sequence": 6,
+      "source_ids": ["SRC-LAW-110-2010"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-MUN-GUANABACOA",
+      "name": "Guanabacoa",
+      "entity_type": "municipality",
+      "administrative_level": 2,
+      "parent_id": "CU-PROV-LA-HABANA",
+      "official_sequence": 7,
+      "source_ids": ["SRC-LAW-110-2010"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-MUN-SAN-MIGUEL-DEL-PADRON",
+      "name": "San Miguel del Padrón",
+      "entity_type": "municipality",
+      "administrative_level": 2,
+      "parent_id": "CU-PROV-LA-HABANA",
+      "official_sequence": 8,
+      "source_ids": ["SRC-LAW-110-2010"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-MUN-DIEZ-DE-OCTUBRE",
+      "name": "Diez de Octubre",
+      "entity_type": "municipality",
+      "administrative_level": 2,
+      "parent_id": "CU-PROV-LA-HABANA",
+      "official_sequence": 9,
+      "source_ids": ["SRC-LAW-110-2010"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-MUN-CERRO",
+      "name": "Cerro",
+      "entity_type": "municipality",
+      "administrative_level": 2,
+      "parent_id": "CU-PROV-LA-HABANA",
+      "official_sequence": 10,
+      "source_ids": ["SRC-LAW-110-2010"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-MUN-MARIANAO",
+      "name": "Marianao",
+      "entity_type": "municipality",
+      "administrative_level": 2,
+      "parent_id": "CU-PROV-LA-HABANA",
+      "official_sequence": 11,
+      "source_ids": ["SRC-LAW-110-2010"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-MUN-LA-LISA",
+      "name": "La Lisa",
+      "entity_type": "municipality",
+      "administrative_level": 2,
+      "parent_id": "CU-PROV-LA-HABANA",
+      "official_sequence": 12,
+      "source_ids": ["SRC-LAW-110-2010"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-MUN-BOYEROS",
+      "name": "Boyeros",
+      "entity_type": "municipality",
+      "administrative_level": 2,
+      "parent_id": "CU-PROV-LA-HABANA",
+      "official_sequence": 13,
+      "source_ids": ["SRC-LAW-110-2010"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"},
+      "notes": "Las subdivisiones internas como Fontanar y Wajay se documentarán en el expediente de investigación; no son municipios equivalentes a Boyeros."
+    },
+    {
+      "id": "CU-MUN-ARROYO-NARANJO",
+      "name": "Arroyo Naranjo",
+      "entity_type": "municipality",
+      "administrative_level": 2,
+      "parent_id": "CU-PROV-LA-HABANA",
+      "official_sequence": 14,
+      "source_ids": ["SRC-LAW-110-2010"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-MUN-COTORRO",
+      "name": "Cotorro",
+      "entity_type": "municipality",
+      "administrative_level": 2,
+      "parent_id": "CU-PROV-LA-HABANA",
+      "official_sequence": 15,
+      "source_ids": ["SRC-LAW-110-2010"],
+      "catalogue_status": "registered",
+      "workflow": {"research_status": "registered", "implementation_status": "not_started", "audit_status": "not_started", "approval_status": "not_approved"}
+    },
+    {
+      "id": "CU-MUN-ISLA-DE-LA-JUVENTUD",
+      "name": "Isla de la Juventud",
+      "entity_type": "special_municipality",
+      "administrative_level": 2,
+      "parent_id": "CU",
+      "independent_of_provinces": true,
+      "source_ids": ["SRC-LAW-110-2010", "SRC-CUBA-TRAVEL-DPA"],
+      "catalogue_status": "registered",
+      "workflow": {
+        "research_status": "registered",
+        "implementation_status": "not_started",
+        "audit_status": "not_started",
+        "approval_status": "not_approved"
+      },
+      "notes": "Municipio especial; no se asigna a ninguna provincia."
+    }
+  ]
+}
