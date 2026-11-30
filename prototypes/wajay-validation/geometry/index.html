@@ -39,7 +39,7 @@ a{color:#bcebd7}
 var CENTER={lon:-82.42515,lat:23.00309};
 var BBOX={s:22.9985,w:-82.4305,n:23.0077,e:-82.4195};
 var scene,camera,renderer,controls;
-var buildingGroup=new THREE.Group(),roadGroup=new THREE.Group(),greenGroup=new THREE.Group(),treeGroup=new THREE.Group(),labelGroup=new THREE.Group(),markerGroup=new THREE.Group();
+var buildingGroup=window.THREE?new THREE.Group():null,roadGroup=window.THREE?new THREE.Group():null,greenGroup=window.THREE?new THREE.Group():null,treeGroup=window.THREE?new THREE.Group():null,labelGroup=window.THREE?new THREE.Group():null,markerGroup=window.THREE?new THREE.Group():null;
 var buildingCount=0,roadCount=0,treeCount=0;
 var materials={};
 var loading=document.getElementById("loading"),loadingText=document.getElementById("loadingText");
