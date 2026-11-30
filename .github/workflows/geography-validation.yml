@@ -5,7 +5,8 @@ on:
     paths:
       - "data/geography/**"
       - "tools/geography/**"
-      - "tests/test_geography_registry.py"
+      - "tests/**"
+      - "prototypes/wajay-validation/geometry/**"
       - ".github/workflows/geography-validation.yml"
   pull_request:
     paths:
