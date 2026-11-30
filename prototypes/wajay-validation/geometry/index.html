@@ -40,7 +40,8 @@ var scene,camera,renderer,controls;
 var buildingGroup,windowGroup,roadGroup,greenGroup,treeGroup,labelGroup,markerGroup,streetGroup;
 var buildingCount=0,roadCount=0,treeCount=0;
 var windowVertices=[],windowIndices=[],doorVertices=[],doorIndices=[],frameVertices=[],frameIndices=[];
-var materials={},roofMaterials={};
+var glassVertices=[],glassIndices=[],shutterVertices=[],shutterIndices=[],accentVertices=[],accentIndices=[];
+var materials={},roofMaterials={},facadeMaterials={},roadTextureMaterial=null;
 var loading=document.getElementById("loading"),loadingText=document.getElementById("loadingText");
 window.__WAJAY_RENDER_STATE={status:"loading",message:"Preparando motor 3D"};
 function setProgress(percent,status,detail,indeterminate){
@@ -90,6 +91,44 @@ function roofMaterial(color){
  var tex=new THREE.CanvasTexture(canvas);tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(2,2);tex.encoding=THREE.sRGBEncoding;
  roofMaterials[color]=new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide});return roofMaterials[color];
 }
+var facadeMaterials={};
+function facadeMaterial(color){
+ if(facadeMaterials[color])return facadeMaterials[color];
+ var canvas=document.createElement("canvas");canvas.width=128;canvas.height=128;
+ var ctx=canvas.getContext("2d");ctx.fillStyle=color;ctx.fillRect(0,0,128,128);
+ // Estuco mate de grano fino: variación sutil, sin fotografías ni archivos externos.
+ var seed=hash(color),state=seed||1;
+ function noise(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;}
+ for(var i=0;i<520;i++){
+  var light=noise()>.48,alpha=.025+noise()*.055;
+  ctx.fillStyle=light?"rgba(255,245,220,"+alpha+")":"rgba(58,43,35,"+alpha+")";
+  var size=.6+noise()*2.2;ctx.fillRect(noise()*128,noise()*128,size,size);
+ }
+ // Marcas horizontales casi imperceptibles, como acabado de pintura sobre repello.
+ for(var y=18;y<128;y+=31){ctx.fillStyle="rgba(255,255,255,.035)";ctx.fillRect(0,y,128,1);}
+ var tex=new THREE.CanvasTexture(canvas);tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;
+ tex.repeat.set(1.4,1.2);tex.encoding=THREE.sRGBEncoding;
+ facadeMaterials[color]=new THREE.MeshLambertMaterial({map:tex});return facadeMaterials[color];
+}
+function roadSurfaceMaterial(){
+ if(roadTextureMaterial)return roadTextureMaterial;
+ var canvas=document.createElement("canvas");canvas.width=128;canvas.height=128;
+ var ctx=canvas.getContext("2d");ctx.fillStyle="#454b4d";ctx.fillRect(0,0,128,128);
+ var state=0x51f15e;
+ function noise(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;}
+ for(var i=0;i<1700;i++){
+  var v=75+Math.floor(noise()*42);
+  ctx.fillStyle="rgba("+v+","+v+","+v+","+(0.035+noise()*.12)+")";
+  var size=.4+noise()*1.8;ctx.fillRect(noise()*128,noise()*128,size,size);
+ }
+ for(var j=0;j<9;j++){
+  ctx.strokeStyle="rgba(27,31,32,.10)";ctx.lineWidth=.5+noise();
+  ctx.beginPath();var x=noise()*128,y=noise()*128;ctx.moveTo(x,y);ctx.lineTo(x+(noise()-.5)*28,y+(noise()-.5)*28);ctx.stroke();
+ }
+ var tex=new THREE.CanvasTexture(canvas);tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;
+ tex.repeat.set(2,7);tex.encoding=THREE.sRGBEncoding;
+ roadTextureMaterial=new THREE.MeshLambertMaterial({map:tex});return roadTextureMaterial;
+}
 function polyShape(points){
  var clean=points.slice();
  if(clean.length>2){
@@ -127,23 +166,36 @@ function roadWidth(tags){
 }
 function addRoad(points,width,color){
  if(points.length<2)return;
- function makeStrip(stripWidth,y,stripColor){
-  var positions=[],indices=[];
+ function makeStrip(stripWidth,y,stripColor,sideOffset,mat){
+  var positions=[],uvs=[],indices=[],distance=0;
   for(var i=0;i<points.length;i++){
    var prev=points[Math.max(0,i-1)],next=points[Math.min(points.length-1,i+1)];
    var dx=next.x-prev.x,dz=next.z-prev.z,len=Math.sqrt(dx*dx+dz*dz)||1;
    var nx=-dz/len,nz=dx/len,half=stripWidth/2,p=points[i];
-   positions.push(p.x+nx*half,y,p.z+nz*half,p.x-nx*half,y,p.z-nz*half);
+   if(i>0){var before=points[i-1];distance+=Math.sqrt(Math.pow(p.x-before.x,2)+Math.pow(p.z-before.z,2));}
+   var cx=p.x+nx*(sideOffset||0),cz=p.z+nz*(sideOffset||0);
+   positions.push(cx+nx*half,y,cz+nz*half,cx-nx*half,y,cz-nz*half);
+   uvs.push(distance/8,0,distance/8,1);
    if(i<points.length-1){var k=i*2;indices.push(k,k+2,k+1,k+1,k+2,k+3);}
   }
   var geo=new THREE.BufferGeometry();
   geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+  geo.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));
   geo.setIndex(indices);geo.computeVertexNormals();
-  roadGroup.add(new THREE.Mesh(geo,material(stripColor)));
+  roadGroup.add(new THREE.Mesh(geo,mat||material(stripColor)));
  }
- // Acera clara a ambos lados, bajo la calzada. En caminos peatonales no se añade una segunda franja.
- if(width>=3.2)makeStrip(width+2.7,0.075,"#b8ab91");
- makeStrip(width,0.105,color);
+ // Acera de hormigón independiente en cada lado, con textura suave y una junta exterior.
+ if(width>=3.2){
+  makeStrip(1.55,.078,"#c9c1ae",-(width/2+.86));
+  makeStrip(1.55,.078,"#c9c1ae", width/2+.86);
+  // Bordillos elevados: dos líneas claras que separan físicamente acera y asfalto.
+  makeStrip(.24,.145,"#9c9a8d",-(width/2+.08));
+  makeStrip(.24,.145,"#9c9a8d", width/2+.08);
+  makeStrip(.055,.151,"#ded5bf",-(width/2+.08));
+  makeStrip(.055,.151,"#ded5bf", width/2+.08);
+ }
+ // Calzada con grano fino y variación tonal; caminos estrechos conservan su acabado sencillo.
+ makeStrip(width,.118,color,0,width>=3.2?roadSurfaceMaterial():null);
 }
 function addRoadMarkings(points,width){
  if(width<8||points.length<2)return;
@@ -202,7 +254,7 @@ function addBuilding(points,tags,id){
  var height=parseHeight(tags,id),base=parseFloat(tags.min_height||"0");
  if(!isFinite(base)||base<0||base>height)base=0;
  var geo=new THREE.ExtrudeGeometry(shape,{depth:height-base,bevelEnabled:false,steps:1,curveSegments:1});geo.rotateX(-Math.PI/2);
- var color=buildingColor(tags,id),mesh=new THREE.Mesh(geo,material(color));mesh.position.y=0.12+base;buildingGroup.add(mesh);
+ var color=buildingColor(tags,id),mesh=new THREE.Mesh(geo,facadeMaterial(color));mesh.position.y=0.12+base;buildingGroup.add(mesh);
  var roofGeo=new THREE.ShapeGeometry(shape);roofGeo.rotateX(-Math.PI/2);
  var roofColors=["#a84e38","#b75c3e","#8f5a43","#c16c47","#66534a","#8b7158"];
  var taggedRoof=tags["roof:colour"]||tags["roof:color"];
@@ -263,6 +315,10 @@ function addBuilding(points,tags,id){
   // Esquinas y cornisas ligeras para romper el aspecto de prisma liso.
   pushWallQuad(frameVertices,frameIndices,a.x+dx*.055,a.z+dz*.055,tx,tz,nx,nz,.14,height,.12,.14);
   pushWallQuad(frameVertices,frameIndices,b.x-dx*.055,b.z-dz*.055,tx,tz,nx,nz,.14,height,.12,.14);
+  // Zócalo resistente y cornisa doble, detalles típicos de fachadas urbanas.
+  pushWallQuad(accentVertices,accentIndices,(a.x+b.x)/2,(a.z+b.z)/2,tx,tz,nx,nz,len*.98,.24,.12,.16);
+  pushWallQuad(accentVertices,accentIndices,(a.x+b.x)/2,(a.z+b.z)/2,tx,tz,nx,nz,len*.98,.12,height-.20,.17);
+  pushWallQuad(frameVertices,frameIndices,(a.x+b.x)/2,(a.z+b.z)/2,tx,tz,nx,nz,len*.99,.10,height+.04,.17);
   if(len>5){for(var belt=1;belt<Math.min(3,Math.floor(height/3));belt++)pushWallQuad(frameVertices,frameIndices,(a.x+b.x)/2,(a.z+b.z)/2,tx,tz,nx,nz,len*.94,.065,.12+belt*3.0,.13);}
   var cols=Math.min(3,Math.max(1,Math.floor(len/3.8)));
   var floors=Math.min(3,Math.max(1,Math.floor((height-.35)/2.9)));
@@ -277,6 +333,20 @@ function addBuilding(points,tags,id){
     pushWallQuad(frameVertices,frameIndices,cx,cz,tx,tz,nx,nz,1.08,.10,wy,.13);
     pushWallQuad(frameVertices,frameIndices,cx,cz,tx,tz,nx,nz,1.08,.10,wy+.85,.13);
     pushWallQuad(frameVertices,frameIndices,cx,cz,tx,tz,nx,nz,.98,.07,wy+.44,.14);
+    // Cristales ligeramente azulados, divididos en dos paños con reflejo vertical.
+    pushWallQuad(glassVertices,glassIndices,cx-.235*tx,cz-.235*tz,tx,tz,nx,nz,.39,.69,wy+.13,.18);
+    pushWallQuad(glassVertices,glassIndices,cx+.235*tx,cz+.235*tz,tx,tz,nx,nz,.39,.69,wy+.13,.18);
+    pushWallQuad(glassVertices,glassIndices,cx-.30*tx,cz-.30*tz,tx,tz,nx,nz,.055,.62,wy+.16,.19);
+    // Contraventanas estrechas de madera pintada y lamas horizontales.
+    pushWallQuad(shutterVertices,shutterIndices,cx-.66*tx,cz-.66*tz,tx,tz,nx,nz,.16,.98,wy,.16);
+    pushWallQuad(shutterVertices,shutterIndices,cx+.66*tx,cz+.66*tz,tx,tz,nx,nz,.16,.98,wy,.16);
+    for(var sl=0;sl<3;sl++){
+     var sy=wy+.22+sl*.25;
+     pushWallQuad(frameVertices,frameIndices,cx-.66*tx,cz-.66*tz,tx,tz,nx,nz,.17,.035,sy,.19);
+     pushWallQuad(frameVertices,frameIndices,cx+.66*tx,cz+.66*tz,tx,tz,nx,nz,.17,.035,sy,.19);
+    }
+    // Alféizar saliente: una sombra pequeña ayuda a leer la profundidad.
+    pushWallQuad(accentVertices,accentIndices,cx,cz,tx,tz,nx,nz,1.20,.09,wy-.12,.18);
    }
   }
  }
@@ -335,6 +405,18 @@ function createFacadeDetails(){
  if(doorVertices.length){
   var d=new THREE.BufferGeometry();d.setAttribute("position",new THREE.Float32BufferAttribute(doorVertices,3));d.setIndex(doorIndices);d.computeVertexNormals();
   windowGroup.add(new THREE.Mesh(d,new THREE.MeshLambertMaterial({color:"#70422e",side:THREE.DoubleSide})));
+ }
+ if(glassVertices.length){
+  var gg=new THREE.BufferGeometry();gg.setAttribute("position",new THREE.Float32BufferAttribute(glassVertices,3));gg.setIndex(glassIndices);gg.computeVertexNormals();
+  windowGroup.add(new THREE.Mesh(gg,new THREE.MeshLambertMaterial({color:"#8eb9c0",side:THREE.DoubleSide,transparent:true,opacity:.82})));
+ }
+ if(shutterVertices.length){
+  var sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.Float32BufferAttribute(shutterVertices,3));sg.setIndex(shutterIndices);sg.computeVertexNormals();
+  windowGroup.add(new THREE.Mesh(sg,new THREE.MeshLambertMaterial({color:"#477b68",side:THREE.DoubleSide})));
+ }
+ if(accentVertices.length){
+  var ag=new THREE.BufferGeometry();ag.setAttribute("position",new THREE.Float32BufferAttribute(accentVertices,3));ag.setIndex(accentIndices);ag.computeVertexNormals();
+  windowGroup.add(new THREE.Mesh(ag,new THREE.MeshLambertMaterial({color:"#d8c7a9",side:THREE.DoubleSide})));
  }
 }
 function addStreetLabel(name,points){
