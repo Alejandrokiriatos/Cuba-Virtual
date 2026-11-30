@@ -308,7 +308,7 @@ function addBuilding(points,tags,id){
   }
   var shopSign=new THREE.Mesh(new THREE.BoxGeometry(2.8,.48,.12),material("#f0e6cb"));
   shopSign.position.set((longest.a.x+longest.b.x)/2+snx*.18,Math.min(3.65,height-.15),(longest.a.z+longest.b.z)/2+snz*.18);
-  shopSign.rotation.y=storefront.rotation.y;buildingGroup.add(shopSign);
+  shopSign.rotation.y=Math.atan2(-stz,stx);buildingGroup.add(shopSign);
  }
  if(longest&&["yes","house","residential","detached","semidetached_house"].indexOf(kind)>=0){
   // Dintel y marco de entrada contrastados.
