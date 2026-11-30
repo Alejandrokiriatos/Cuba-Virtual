@@ -8,3 +8,5 @@ Hay dos prototipos separados, con objetivos distintos:
 - `data/geography/research/CU-PROV-LA-HABANA/CU-MUN-BOYEROS/CU-CP-WAJAY.json`: expediente preliminar del territorio.
 
 La prueba geométrica se acerca a la presentación de un videojuego, pero sus huellas dependen de la cobertura OSM y sus alturas/vegetación no documentadas son aproximadas. Ninguna de las dos demos es una zona jugable ni está aprobada como reconstrucción geográfica final. Se necesita una instantánea fechada, investigación territorial y auditoría antes de aprobar Wajay.
+
+- `lightweight/index.html`: variante 2.5D isométrica autocontenida, sin dependencias externas, diseñada para funcionar offline y reducir drásticamente el peso. Es una distribución ilustrativa, no una reconstrucción cartográfica fiel. Ver `lightweight/README.md`.
