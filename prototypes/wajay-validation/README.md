@@ -1,8 +1,10 @@
-# Cuba Virtual — prueba visual 3D de Wajay
+# Cuba Virtual — pruebas visuales de Wajay
 
-Contenido:
-- `prototype/index.html`: mapa vectorial 3D interactivo con MapLibre GL JS y OpenFreeMap Liberty.
-- `prototype/README.md`: instrucciones, alcance, fuentes y límites.
-- `data/geography/research/CU-PROV-LA-HABANA/CU-MUN-BOYEROS/CU-CP-WAJAY.json`: expediente preliminar.
+Hay dos prototipos separados, con objetivos distintos:
 
-La demo muestra calles y huellas de edificios solo donde existan en los datos OSM servidos. Las alturas se usan únicamente cuando están registradas; sin altura se muestran huellas planas. **No es todavía un barrio 3D modelado a mano ni una zona jugable.** Requiere conexión a internet, no contiene geometrías guardadas offline y no inventa edificios, límites ni fauna.
+- `prototype/index.html`: visor cartográfico vectorial inclinado con MapLibre GL JS y OpenFreeMap. Sirve para contrastar lo que los datos cartográficos muestran.
+- `geometry/index.html`: escena geométrica 3D estilizada con Three.js. Construye superficies de calles y volúmenes de edificios a partir de geometrías OSM; añade zonas verdes y vegetación ilustrativa. No dibuja teselas de mapa como fondo.
+- `geometry/README.md`: instrucciones, alcance, fuentes y límites de la nueva prueba.
+- `data/geography/research/CU-PROV-LA-HABANA/CU-MUN-BOYEROS/CU-CP-WAJAY.json`: expediente preliminar del territorio.
+
+La prueba geométrica se acerca a la presentación de un videojuego, pero sus huellas dependen de la cobertura OSM y sus alturas/vegetación no documentadas son aproximadas. Ninguna de las dos demos es una zona jugable ni está aprobada como reconstrucción geográfica final. Se necesita una instantánea fechada, investigación territorial y auditoría antes de aprobar Wajay.
