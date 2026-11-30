@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cuba-virtual.example/schemas/geography-registry.schema.json",
+  "$id": "urn:cuba-virtual:schemas:geography-registry:1.0.0",
   "title": "Cuba Virtual national geography registry",
   "type": "object",
   "required": [
