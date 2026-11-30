@@ -23,13 +23,13 @@ a{color:#bcebd7}
 </head>
 <body>
 <div id="view"></div>
-<header><div class="brand"><div class="logo">CV</div><div><b>CUBA VIRTUAL</b><small>Wajay · escenario geométrico de prueba</small></div></div><div class="tag">PROTOTIPO VISUAL</div></header>
+<header><div class="brand"><div class="logo">CV</div><div><b>CUBA VIRTUAL</b><small>Wajay · barrio tropical low-poly 3D</small></div></div><div class="tag">PROTOTIPO VISUAL</div></header>
 <section class="panel intro"><h1>Wajay en 3D</h1><div class="chip">Geometría propia</div><div class="chip soft">Calles OSM</div><div class="chip soft">Casas con volumen</div><p>Esto ya no es una vista de mapa: las calles, edificios y zonas verdes se dibujan como objetos 3D dentro de una escena ligera.</p><p>Las huellas siguen los datos disponibles. Las alturas y la vegetación no documentadas son recursos visuales aproximados, no medidas oficiales.</p></section>
 <div class="footer">Datos © OpenStreetMap · ODbL · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">atribución</a></div>
 <div class="panel controls">
 <button id="bBuildings" class="active">Casas</button><button id="bRoads" class="active">Calles</button><button id="bGreen" class="active">Verde</button><button id="bReset">Centrar vista</button>
 </div>
-<div class="panel stats"><b>Geometría cargada</b><br><span id="statBuildings">Edificios: —</span><br><span id="statRoads">Vías: —</span><br><span id="statTrees">Árboles ilustrativos: —</span><br><small id="sourceStamp">Preparando datos de Wajay…</small></div>
+<div class="panel stats"><b>Geometría cargada</b><br><span id="statBuildings">Edificios: —</span><br><span id="statRoads">Vías: —</span><br><span id="statTrees">Palmeras ilustrativas: —</span><br><small id="sourceStamp">Preparando datos de Wajay…</small></div>
 <div id="loading" class="loading"><div class="loadbox"><div class="logo" style="margin:0 auto 12px">CV</div><h2>Construyendo Wajay</h2><div class="spinner" id="loadSpinner"></div><p id="loadingText">Preparando conexión con los datos geográficos…</p><div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div><div class="progress-meta"><span id="progressStatus">Iniciando</span><b id="progressPercent">0%</b></div><p class="progress-note" id="progressDetail">El peso de los datos depende de lo que responda el servidor.</p></div></div>
 <script>
 (function(){
@@ -232,25 +232,30 @@ function addTrees(osmTrees,greenPolys){
   }
  });
  if(!positions.length)return;
- var trunkGeo=new THREE.CylinderGeometry(.38,.55,2.8,5);trunkGeo.translate(0,1.4,0);
- var crownGeo=new THREE.ConeGeometry(2.5,5.2,6);crownGeo.translate(0,4.0,0);
- var trunkMat=material("#765b3d"),crownMats=["#47794f","#5f8a53","#71935c","#3f704c"].map(function(c){return material(c);});
+ // Palmeras low-poly: troncos y hojas reutilizados mediante instancias para mantener buen rendimiento móvil.
+ positions=positions.slice(0,220);
+ var trunkGeo=new THREE.CylinderGeometry(.34,.58,6.2,5);trunkGeo.translate(0,3.1,0);
+ var leafGeo=new THREE.BufferGeometry();
+ leafGeo.setAttribute("position",new THREE.Float32BufferAttribute([
+  0,0,0, -.72,-.28,-2.15, 0,-1.65,-5.2,
+  0,0,0, 0,-1.65,-5.2, .72,-.28,-2.15
+ ],3));
+ leafGeo.setIndex([0,1,2,3,4,5]);leafGeo.computeVertexNormals();
+ var trunkMat=material("#76563a"),leafMats=["#47794f","#5f8a53","#71935c","#3f704c"].map(function(c){return new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide});});
  var trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,positions.length);
- var buckets=crownMats.map(function(){return [];});
+ var leaves=leafMats.map(function(m){return new THREE.InstancedMesh(leafGeo,m,positions.length*5);});
  var dummy=new THREE.Object3D();
  positions.forEach(function(p,i){
-  var s=.75+random01(i+"tree")*.65,r=random01(i+"r")*Math.PI;
-  dummy.position.set(p.x,0,p.z);dummy.rotation.set(0,r,0);dummy.scale.setScalar(s);dummy.updateMatrix();
-  trunks.setMatrixAt(i,dummy.matrix);
-  buckets[hash(i+"crown")%buckets.length].push({p:p,s:s,r:r});
+  var scale=.78+random01(i+"palm")*.52,rot=random01(i+"turn")*Math.PI*2;
+  dummy.position.set(p.x,0,p.z);dummy.rotation.set(0,rot,0);dummy.scale.setScalar(scale);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
+  for(var f=0;f<5;f++){
+   var idx=i*5+f,angle=rot+f*Math.PI*2/5;
+   dummy.position.set(p.x,5.75*scale,p.z);dummy.rotation.set(0,angle,0);dummy.scale.setScalar(scale);dummy.updateMatrix();
+   leaves[hash(i+":"+f)%leaves.length].setMatrixAt(idx,dummy.matrix);
+  }
  });
  trunks.instanceMatrix.needsUpdate=true;treeGroup.add(trunks);
- buckets.forEach(function(bucket,j){
-  if(!bucket.length)return;
-  var im=new THREE.InstancedMesh(crownGeo,crownMats[j],bucket.length);
-  bucket.forEach(function(v,i){dummy.position.set(v.p.x,0,v.p.z);dummy.rotation.set(0,v.r,0);dummy.scale.setScalar(v.s);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);});
-  im.instanceMatrix.needsUpdate=true;treeGroup.add(im);
- });
+ leaves.forEach(function(mesh){mesh.instanceMatrix.needsUpdate=true;treeGroup.add(mesh);});
  treeCount=positions.length;
 }
 function setupScene(){
