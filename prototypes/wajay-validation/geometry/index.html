@@ -241,9 +241,9 @@ function addTrees(osmTrees,greenPolys){
   0,0,0, 0,-1.65,-5.2, .72,-.28,-2.15
  ],3));
  leafGeo.setIndex([0,1,2,3,4,5]);leafGeo.computeVertexNormals();
- var trunkMat=material("#76563a"),leafMats=["#47794f","#5f8a53","#71935c","#3f704c"].map(function(c){return new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide});});
+ var trunkMat=material("#76563a"),leafMat=new THREE.MeshLambertMaterial({color:"#527f50",side:THREE.DoubleSide});
  var trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,positions.length);
- var leaves=leafMats.map(function(m){return new THREE.InstancedMesh(leafGeo,m,positions.length*5);});
+ var leaves=new THREE.InstancedMesh(leafGeo,leafMat,positions.length*5);
  var dummy=new THREE.Object3D();
  positions.forEach(function(p,i){
   var scale=.78+random01(i+"palm")*.52,rot=random01(i+"turn")*Math.PI*2;
@@ -251,11 +251,11 @@ function addTrees(osmTrees,greenPolys){
   for(var f=0;f<5;f++){
    var idx=i*5+f,angle=rot+f*Math.PI*2/5;
    dummy.position.set(p.x,5.75*scale,p.z);dummy.rotation.set(0,angle,0);dummy.scale.setScalar(scale);dummy.updateMatrix();
-   leaves[hash(i+":"+f)%leaves.length].setMatrixAt(idx,dummy.matrix);
+   leaves.setMatrixAt(idx,dummy.matrix);
   }
  });
  trunks.instanceMatrix.needsUpdate=true;treeGroup.add(trunks);
- leaves.forEach(function(mesh){mesh.instanceMatrix.needsUpdate=true;treeGroup.add(mesh);});
+ leaves.instanceMatrix.needsUpdate=true;treeGroup.add(leaves);
  treeCount=positions.length;
 }
 function setupScene(){
