@@ -13,6 +13,7 @@ Primer corte del catálogo:
 - 15 municipios de la provincia La Habana registrados a partir del artículo 4 de la Ley 110/2010.
 - Isla de la Juventud registrada como municipio especial.
 - 16 de 168 unidades de nivel municipal registradas; el catálogo continúa parcial.
+- Wajay está registrado como consejo popular subordinado a Boyeros, con investigación en curso; no se cuenta dentro de las unidades municipales.
 
 No asignar códigos oficiales ni geometrías por inferencia. Los IDs internos CU-* son estables y separados de cualquier código administrativo oficial que se valide más adelante.
 
