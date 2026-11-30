@@ -31,8 +31,6 @@ a{color:#bcebd7}
 </div>
 <div class="panel stats"><b>Geometría cargada</b><br><span id="statBuildings">Edificios: —</span><br><span id="statRoads">Vías: —</span><br><span id="statTrees">Árboles ilustrativos: —</span><br><small id="sourceStamp">Preparando datos de Wajay…</small></div>
 <div id="loading" class="loading"><div class="loadbox"><div class="logo" style="margin:0 auto 12px">CV</div><h2>Construyendo Wajay</h2><div class="spinner" id="loadSpinner"></div><p id="loadingText">Preparando conexión con los datos geográficos…</p><div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div><div class="progress-meta"><span id="progressStatus">Iniciando</span><b id="progressPercent">0%</b></div><p class="progress-note" id="progressDetail">El peso de los datos depende de lo que responda el servidor.</p></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 (function(){
 "use strict";
@@ -50,7 +48,7 @@ function setProgress(percent,status,detail,indeterminate){
  document.getElementById("progressStatus").textContent=status||"Procesando";document.getElementById("progressDetail").textContent=detail||"";
 }
 function showError(message){
- loadingText.textContent=message+" Comprueba internet y vuelve a abrir el HTML. La escena necesita descargar los datos geográficos.";
+ loadingText.textContent=message+" Comprueba la conexión y vuelve a abrir el HTML. Si falla en todas las fuentes, prueba otra red o navegador.";
  document.getElementById("loadSpinner").classList.add("hidden");document.getElementById("progressStatus").textContent="No se pudo completar";document.getElementById("progressPercent").textContent="—";
 }
 function localPoint(lon,lat){
@@ -348,8 +346,36 @@ function toggle(button,group,label){
  var visible=group.visible;
  group.visible=!visible;button.classList.toggle("active",!visible);button.textContent=label+(visible?" ocultos":"");
 }
-function start(){
- if(!window.THREE||!THREE.OrbitControls){showError("No se pudo descargar el motor 3D. Las bibliotecas externas no cargaron.");return;}
+function loadScriptFallback(urls,check,label){
+ return new Promise(function(resolve,reject){
+  var index=0,lastError=null;
+  function attempt(){
+   if(check()){resolve();return;}
+   if(index>=urls.length){reject(lastError||new Error(label+" no disponible en los servidores alternativos"));return;}
+   var url=urls[index++],script=document.createElement("script");script.src=url;script.async=true;
+   script.onload=function(){if(check())resolve();else{lastError=new Error("El archivo cargó, pero "+label+" no se inicializó");script.remove();attempt();}};
+   script.onerror=function(){lastError=new Error("No se pudo conectar con "+url);script.remove();attempt();};
+   document.head.appendChild(script);
+  }
+  attempt();
+ });
+}
+async function loadThreeEngine(){
+ setProgress(1,"Descargando motor 3D","Probando servidores alternativos para Three.js…",true);
+ await loadScriptFallback([
+  "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
+  "https://unpkg.com/three@0.128.0/build/three.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js"
+ ],function(){return !!window.THREE;},"Three.js");
+ setProgress(3,"Preparando controles 3D","Motor 3D cargado; descargando controles de cámara…",true);
+ await loadScriptFallback([
+  "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js",
+  "https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/controls/OrbitControls.js"
+ ],function(){return !!(window.THREE&&THREE.OrbitControls);},"OrbitControls");
+}
+async function start(){
+ try{await loadThreeEngine();}catch(e){showError("No se pudo descargar el motor 3D desde los servidores alternativos: "+e.message);return;}
  try{setupScene();}catch(e){showError("El navegador no pudo iniciar gráficos 3D: "+e.message);return;}
  document.getElementById("bBuildings").addEventListener("click",function(){toggle(this,buildingGroup,"Casas");windowGroup.visible=buildingGroup.visible;});
  document.getElementById("bRoads").addEventListener("click",function(){toggle(this,roadGroup,"Calles");});
