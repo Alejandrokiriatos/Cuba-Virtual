@@ -27,7 +27,7 @@ a{color:#bcebd7}
 <section class="panel intro"><h1>Wajay en 3D</h1><div class="chip">Geometría propia</div><div class="chip soft">Calles OSM</div><div class="chip soft">Casas con volumen</div><p>Un pequeño mundo urbano inspirado en Wajay: casas de volumen, azoteas cubanas, aceras, palmeras y alumbrado.</p><p>Las huellas siguen los datos disponibles. Las alturas y la vegetación no documentadas son recursos visuales aproximados, no medidas oficiales.</p></section>
 <div class="footer">Datos © OpenStreetMap · ODbL · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">atribución</a></div>
 <div class="panel controls">
-<button id="bBuildings" class="active">Casas</button><button id="bRoads" class="active">Calles</button><button id="bGreen" class="active">Verde</button><button id="bDetail">Vista de calle</button><button id="bReset">Vista general</button>
+<button id="bBuildings" class="active">Casas</button><button id="bRoads" class="active">Calles</button><button id="bGreen" class="active">Verde</button><button id="bDetail">Vista de calle</button><button id="bReset">Centrar mapa</button>
 </div>
 <div class="panel stats"><span id="statBuildings">Edificios: —</span><br><span id="statRoads">Vías: —</span><br><span id="statTrees">Palmeras ilustrativas: —</span><small id="sourceStamp" class="hidden">Preparando datos de Wajay…</small></div>
 <div id="loading" class="loading"><div class="loadbox"><div class="logo" style="margin:0 auto 12px">CV</div><h2>Construyendo Wajay</h2><div class="spinner" id="loadSpinner"></div><p id="loadingText">Preparando conexión con los datos geográficos…</p><div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div><div class="progress-meta"><span id="progressStatus">Iniciando</span><b id="progressPercent">0%</b></div><p class="progress-note" id="progressDetail">El peso de los datos depende de lo que responda el servidor.</p></div></div>
@@ -582,11 +582,11 @@ function setupScene(){
 var detailCameraActive=false;
 function resetCamera(){
  detailCameraActive=false;camera.position.set(350,1250,350);controls.target.set(0,0,0);controls.update();
- var b=document.getElementById("bDetail");if(b)b.textContent="Vista de calle";
+ labelGroup.visible=true;var b=document.getElementById("bDetail");if(b)b.textContent="Vista de calle";
 }
 function showDetailCamera(){
- detailCameraActive=true;camera.position.set(145,125,145);controls.target.set(0,0,0);controls.update();
- var b=document.getElementById("bDetail");if(b)b.textContent="Vista general";
+ detailCameraActive=true;labelGroup.visible=false;camera.position.set(115,65,115);controls.target.set(0,0,0);controls.update();
+ var b=document.getElementById("bDetail");if(b)b.textContent="Volver al mapa";
 }
 function animate(){requestAnimationFrame(animate);if(controls)controls.update();if(renderer&&scene&&camera)renderer.render(scene,camera);}
 function buildFromOSM(data){
