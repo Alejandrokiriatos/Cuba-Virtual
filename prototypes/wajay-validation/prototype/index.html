@@ -34,8 +34,8 @@ main{position:relative;min-height:0}#map{position:absolute;inset:0;background:#d
 <aside class="legend"><b>Elementos geográficos de referencia</b><div><span>Localidad Wajay</span><span>23.00309, -82.42515</span></div><div><span>Apeadero ferroviario</span><span>22.99813, -82.42314</span></div><div><span>Parada de ómnibus</span><span>23.00296, -82.42566</span></div><div><span>Huellas de edificios visibles</span><span id="footprintCount" class="count">calculando…</span></div></aside>
 <div class="footnote">Cartografía vectorial servida por OpenFreeMap · datos OpenStreetMap © sus colaboradores. Requiere internet. No descarga mapas en el dispositivo. <a href="https://openfreemap.org/tos/" target="_blank" rel="noopener">Condiciones ↗</a></div>
 </main></div>
-<script src="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.js"></script>
-<script>
+<script type="module">
+import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.mjs';
 (()=> {
  const status=document.getElementById('status');
  const count=document.getElementById('footprintCount');
