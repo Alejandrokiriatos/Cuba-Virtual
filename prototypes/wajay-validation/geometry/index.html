@@ -16,7 +16,7 @@ header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:ce
 .controls{left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap;padding:7px;width:max-content;max-width:calc(100% - 20px)}button{font:inherit;color:#edf5ed;background:#2d4142;border:1px solid #ffffff30;border-radius:10px;padding:9px 11px;font-size:10px;cursor:pointer}button.active{border-color:var(--mint);color:#c5f4dd;background:#25493f}
 .stats{right:10px;bottom:calc(76px + env(safe-area-inset-bottom));padding:9px 11px;width:min(220px,calc(100% - 20px));font-size:10px;line-height:1.5}.stats b{font-size:11px}.stats span{color:var(--mint)}
 .footer{position:fixed;right:10px;top:calc(63px + env(safe-area-inset-top));z-index:3;color:#f0f5ed;background:#17262bd9;border:1px solid #ffffff25;border-radius:9px;padding:5px 7px;font-size:8px}
-.loading{position:fixed;z-index:8;inset:0;background:#18292c;display:grid;place-items:center;padding:25px;text-align:center}.loadbox{max-width:330px}.loadbox h2{font-size:20px;margin:0 0 8px}.loadbox p{font-size:12px;line-height:1.5;color:#c3d5cf}.spinner{width:30px;height:30px;border:3px solid #ffffff33;border-top-color:#9be2c1;border-radius:50%;margin:14px auto;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.hidden{display:none!important}
+.loading{position:fixed;z-index:8;inset:0;background:#18292c;display:grid;place-items:center;padding:25px;text-align:center}.loadbox{max-width:350px;width:100%}.loadbox h2{font-size:20px;margin:0 0 8px}.loadbox p{font-size:12px;line-height:1.5;color:#c3d5cf}.spinner{width:30px;height:30px;border:3px solid #ffffff33;border-top-color:#9be2c1;border-radius:50%;margin:14px auto;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.progress-wrap{height:11px;border-radius:20px;background:#ffffff20;overflow:hidden;margin:14px 0 7px;border:1px solid #ffffff22}.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#65b995,#b5edc9);border-radius:20px;transition:width .18s}.progress-meta{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#d9e9e0}.progress-note{font-size:10px!important;color:#a9c2b7!important;margin-top:8px!important}.hidden{display:none!important}
 a{color:#bcebd7}
 @media(max-width:520px){.intro{width:min(228px,calc(100% - 20px));top:calc(58px + env(safe-area-inset-top));padding:9px 10px}.intro h1{font-size:15px}.intro p{font-size:9px}.controls{bottom:calc(9px + env(safe-area-inset-bottom));gap:4px}.controls button{font-size:9px;padding:8px}.stats{bottom:calc(65px + env(safe-area-inset-bottom));width:190px;font-size:9px}.footer{font-size:7px;max-width:160px}}
 </style>
@@ -30,7 +30,7 @@ a{color:#bcebd7}
 <button id="bBuildings" class="active">Casas</button><button id="bRoads" class="active">Calles</button><button id="bGreen" class="active">Verde</button><button id="bReset">Centrar vista</button>
 </div>
 <div class="panel stats"><b>Geometría cargada</b><br><span id="statBuildings">Edificios: —</span><br><span id="statRoads">Vías: —</span><br><span id="statTrees">Árboles ilustrativos: —</span><br><small id="sourceStamp">Preparando datos de Wajay…</small></div>
-<div id="loading" class="loading"><div class="loadbox"><div class="logo" style="margin:0 auto 12px">CV</div><h2>Construyendo Wajay</h2><div class="spinner"></div><p id="loadingText">Descargando calles y huellas de edificios para convertirlas en geometría 3D…</p></div></div>
+<div id="loading" class="loading"><div class="loadbox"><div class="logo" style="margin:0 auto 12px">CV</div><h2>Construyendo Wajay</h2><div class="spinner" id="loadSpinner"></div><p id="loadingText">Preparando conexión con los datos geográficos…</p><div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div><div class="progress-meta"><span id="progressStatus">Iniciando</span><b id="progressPercent">0%</b></div><p class="progress-note" id="progressDetail">El peso de los datos depende de lo que responda el servidor.</p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -44,9 +44,14 @@ var buildingCount=0,roadCount=0,treeCount=0;
 var windowVertices=[],windowIndices=[],doorVertices=[],doorIndices=[];
 var materials={};
 var loading=document.getElementById("loading"),loadingText=document.getElementById("loadingText");
+function setProgress(percent,status,detail,indeterminate){
+ var bar=document.getElementById("progressBar"),pct=document.getElementById("progressPercent");
+ bar.style.width=clamp(percent||0,0,100)+"%";bar.style.opacity=indeterminate?".65":"1";pct.textContent=indeterminate?"…":Math.round(percent)+"%";
+ document.getElementById("progressStatus").textContent=status||"Procesando";document.getElementById("progressDetail").textContent=detail||"";
+}
 function showError(message){
  loadingText.textContent=message+" Comprueba internet y vuelve a abrir el HTML. La escena necesita descargar los datos geográficos.";
- document.querySelector(".spinner").classList.add("hidden");
+ document.getElementById("loadSpinner").classList.add("hidden");document.getElementById("progressStatus").textContent="No se pudo completar";document.getElementById("progressPercent").textContent="—";
 }
 function localPoint(lon,lat){
  var x=(lon-CENTER.lon)*111320*Math.cos(CENTER.lat*Math.PI/180);
@@ -307,6 +312,7 @@ function buildFromOSM(data){
  document.getElementById("statTrees").textContent="Árboles ilustrativos: "+treeCount;
  var stamp=data.osm3s&&data.osm3s.timestamp_osm_base?data.osm3s.timestamp_osm_base:"fecha no indicada";
  document.getElementById("sourceStamp").textContent="Instantánea consultada: "+stamp;
+ setProgress(100,"Escena lista",buildingCount+" edificios · "+roadCount+" vías · "+treeCount+" árboles ilustrativos",false);
 }
 async function loadOSM(){
  var b=[BBOX.s,BBOX.w,BBOX.n,BBOX.e].join(",");
@@ -317,12 +323,23 @@ async function loadOSM(){
   try{
    loadingText.textContent="Consultando OpenStreetMap y preparando la geometría ("+(i+1)+"/"+endpoints.length+")…";
    var controller=new AbortController(),timer=setTimeout(function(){controller.abort();},50000);
+   setProgress(3,"Consultando servidor","Conectando con OpenStreetMap vía Overpass…",true);
    var response=await fetch(endpoints[i],{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(query),signal:controller.signal});
-   clearTimeout(timer);
    if(!response.ok)throw new Error("El servidor geográfico respondió "+response.status);
-   var json=await response.json();
+   var total=Number(response.headers.get("Content-Length"))||0,received=0,chunks=[],json;
+   if(response.body&&response.body.getReader){
+    var reader=response.body.getReader();
+    while(true){var part=await reader.read();if(part.done)break;chunks.push(part.value);received+=part.value.byteLength;
+     var loadedKB=(received/1024).toFixed(1),totalKB=total?(total/1024).toFixed(1):null;
+     if(total)setProgress(5+Math.min(85,received/total*85),"Descargando geometrías",loadedKB+" KB de "+totalKB+" KB recibidos",false);
+     else setProgress(5,"Descargando geometrías",loadedKB+" KB recibidos · el servidor no informó el tamaño total",true);
+    }
+    var merged=new Uint8Array(received),offset=0;chunks.forEach(function(chunk){merged.set(chunk,offset);offset+=chunk.length;});
+    json=JSON.parse(new TextDecoder("utf-8").decode(merged));
+   }else{var raw=await response.text();received=new Blob([raw]).size;setProgress(88,"Datos recibidos",(received/1024).toFixed(1)+" KB descargados · preparando geometría",false);json=JSON.parse(raw);}
+   clearTimeout(timer);
    if(!json.elements||!json.elements.length)throw new Error("La consulta no devolvió geometrías para este encuadre.");
-   return json;
+   setProgress(91,"Descarga terminada",(received/1024).toFixed(1)+" KB de datos geográficos recibidos. Construyendo objetos 3D…",false);return json;
   }catch(e){lastError=e;}
  }
  throw lastError||new Error("No se pudo contactar el servicio geográfico.");
