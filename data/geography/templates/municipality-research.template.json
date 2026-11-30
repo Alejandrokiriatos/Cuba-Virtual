@@ -1,0 +1,100 @@
+{
+  "template_version": "1.0.0",
+  "municipality": {
+    "id": "",
+    "official_name": "",
+    "province_id": "",
+    "entity_type": "municipality",
+    "official_codes": [],
+    "research_status": "not_started",
+    "research_started_on": null,
+    "research_completed_on": null
+  },
+  "territorial_structure": {
+    "official_administrative_divisions": [],
+    "popular_councils": [],
+    "localities": [],
+    "neighborhoods": [],
+    "repartos": [],
+    "other_documented_names": [],
+    "relationships_require_source_confirmation": true
+  },
+  "geography_inventory": {
+    "municipal_boundary": {
+      "source_ids": [],
+      "geometry_file": null,
+      "review_status": "not_started"
+    },
+    "roads_and_streets": {
+      "source_ids": [],
+      "dataset_files": [],
+      "review_status": "not_started",
+      "known_gaps": []
+    },
+    "blocks_and_building_footprints": {
+      "source_ids": [],
+      "dataset_files": [],
+      "review_status": "not_started",
+      "known_gaps": []
+    },
+    "landmarks_parks_water_and_pois": {
+      "source_ids": [],
+      "dataset_files": [],
+      "review_status": "not_started",
+      "known_gaps": []
+    },
+    "public_transport": {
+      "source_ids": [],
+      "route_dataset_files": [],
+      "stops_and_terminals": [],
+      "review_status": "not_started"
+    }
+  },
+  "source_evidence": [
+    {
+      "source_id": "",
+      "claim_or_feature": "",
+      "source_location_or_record_id": "",
+      "date_checked": null,
+      "confidence": "unassessed",
+      "license_review_status": "pending",
+      "notes": ""
+    }
+  ],
+  "research_findings": {
+    "confirmed_facts": [],
+    "conflicts_between_sources": [],
+    "unverified_names_or_boundaries": [],
+    "open_questions": [],
+    "excluded_from_current_scope": []
+  },
+  "implementation_plan": {
+    "research_approved_for_implementation": false,
+    "approval_reference": null,
+    "sectors": [],
+    "visual_asset_plan": [],
+    "streaming_and_mobile_budget": null
+  },
+  "implementation_record": {
+    "status": "not_started",
+    "repository_commit_refs": [],
+    "build_or_package_refs": [],
+    "implemented_features": []
+  },
+  "post_implementation_audit": {
+    "status": "not_started",
+    "reference_data_snapshot": null,
+    "implemented_build_or_commit": null,
+    "comparison_records": [],
+    "discrepancies": [],
+    "critical_or_high_discrepancy_count": null,
+    "audit_conclusion": "not_audited",
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  "approval": {
+    "status": "not_approved",
+    "approved_for_world_release": false,
+    "approval_reference": null
+  }
+}
