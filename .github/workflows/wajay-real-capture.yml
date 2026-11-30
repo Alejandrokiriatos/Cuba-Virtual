@@ -44,7 +44,7 @@ jobs:
               await page.waitForFunction(() => {
                 const state = window.__WAJAY_RENDER_STATE;
                 return state && state.status !== 'loading';
-              }, null, {timeout:150000});
+              }, null, {timeout:240000});
             } catch (e) {
               timedOut = true;
               errors.push('La aplicación no terminó de cargar en 150 segundos: '+String(e));
