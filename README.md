@@ -44,3 +44,7 @@ Para comprobar el registro y sus reglas, desde la raíz:
 
 ## Estado del proyecto
 El repositorio contiene la estructura y el primer sistema de control geográfico. Todavía no contiene un mapa jugable ni un servidor desplegado. La siguiente etapa es completar el inventario municipal nacional, investigar Boyeros como municipio piloto y después preparar su primera zona con datos verificables.
+
+## Prueba visual de Wajay
+
+Se inició una prueba cartográfica de validación del Consejo Popular Wajay, dentro de Boyeros. Está guardada en `prototypes/wajay-validation/` y su expediente preliminar en `data/geography/research/CU-PROV-LA-HABANA/CU-MUN-BOYEROS/CU-CP-WAJAY.json`. La demo usa cartografía OpenStreetMap en directo; **no es todavía una zona 3D ni un paquete offline**. No se inventan límites, manzanas o huellas de edificios. El trabajo sigue en investigación y no está aprobado para implementación de juego.
