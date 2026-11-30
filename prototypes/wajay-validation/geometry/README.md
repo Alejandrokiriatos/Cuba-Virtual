@@ -1,30 +1,32 @@
-# Wajay — prototipo geométrico 3D
+# Wajay — prototipo visual low-poly 3D
 
-Esta carpeta contiene una segunda prueba visual distinta del visor cartográfico anterior.
+## Objetivo visual
 
-## Qué muestra
+Esta prueba representa Wajay como un pequeño mundo de videojuego tropical, inspirado en la presentación isométrica/oblicua de los juegos de vida y construcción urbana. No pretende copiar cada vivienda ni ser una reconstrucción arquitectónica exacta: busca que la composición urbana se sienta reconociblemente cubana.
 
-- Una escena 3D propia con terreno base, superficies de calles, edificios extruidos desde huellas OSM, áreas verdes y marcadores geográficos.
-- Las formas de calles y huellas de edificios se descargan directamente de OpenStreetMap mediante Overpass API para el encuadre central de Wajay.
-- Los tejados, ventanas y puertas geométricas y volúmenes tienen una presentación estilizada de videojuego; no son modelos arquitectónicos medidos.
-- Si OSM no aporta altura o niveles, la altura se aproxima solo para la presentación visual. Esa aproximación no se debe confundir con la altura real.
-- La vegetación se compone de árboles mapeados cuando existen y árboles ilustrativos distribuidos dentro de ciertas áreas verdes etiquetadas. No representa un inventario exacto de árboles.
-- La escena no dibuja teselas, calles de un mapa raster ni una capa cartográfica de fondo.
+## Qué incluye ahora
 
-## Probar en Android
+- Escena 3D propia con cámara inclinada y controles táctiles de órbita/zoom.
+- Calles construidas como superficies 3D a partir de las vías OSM consultadas en el encuadre.
+- Edificios de bajo poligonaje extruidos desde huellas disponibles, con fachadas, ventanas, puertas y tejados estilizados.
+- Palmeras low-poly construidas con geometría reutilizada e instanciada para limitar llamadas de dibujo y memoria.
+- Áreas verdes, agua y vegetación ilustrativa en zonas etiquetadas.
+- Paleta cálida y tropical, con volúmenes y detalles simplificados para acercarse al lenguaje visual de un juego móvil.
 
-Descarga o abre `index.html` en Chrome con conexión. El archivo carga Three.js y consulta Overpass en línea; esta prueba no es offline. Se puede girar e inclinar la cámara con un dedo y hacer zoom con dos dedos.
+## Datos y límites
 
-Si el archivo se abre desde almacenamiento local, las dependencias se cargan como scripts clásicos, no como módulos ES, para evitar el fallo anterior de `content://` con `type="module"`.
+- Calles, huellas de edificios, áreas etiquetadas y árboles mapeados: OpenStreetMap mediante Overpass API.
+- Los datos se consultan en vivo para un encuadre pequeño alrededor de Wajay. Esta versión sigue necesitando Internet.
+- Cuando OSM no aporta altura o niveles, la altura de los edificios se estima para la composición visual; no representa una medición real.
+- Las palmeras añadidas son ilustrativas y no representan un inventario real de árboles.
+- El expediente territorial todavía no contiene un límite administrativo verificado del Consejo Popular Wajay. El encuadre de la demo no equivale a ese límite.
+- No se ha auditado todavía la cobertura de edificios, calles ni espacios públicos contra una fuente local completa.
+- Datos OpenStreetMap © colaboradores, licencia ODbL. La atribución permanece visible en la demo.
 
-## Fuentes y límites
+## Prueba en Android
 
-- Geometría de calles, edificios, zonas y árboles etiquetados: OpenStreetMap, consultado mediante Overpass API.
-- Datos OpenStreetMap © colaboradores, licencia ODbL; se muestra atribución visible y enlace a copyright.
-- Las alturas sintéticas, colores, tejados, ventanas, puertas y vegetación ilustrativa son decisiones visuales del prototipo.
-- No contiene un límite oficial verificado del Consejo Popular, ni demuestra cobertura completa. Hay que congelar una instantánea fechada, cotejar calles y edificios y realizar auditoría geográfica antes de aprobar Wajay.
-- No copia modelos, texturas ni recursos de Cuba Life. Se inspira únicamente en una presentación 3D estilizada de juego.
+Abrir `index.html` en Chrome con conexión. Se puede girar la cámara con un dedo y hacer zoom con dos dedos. La versión actual no es offline y todavía no tiene controles de juego, personaje ni interacción con edificios.
 
 ## Estado
 
-`visual_prototype_not_approved`. No sustituye el expediente de investigación, no representa una zona de juego terminada y no cambia el estado de aprobación geográfica de Wajay.
+`visual_prototype_in_progress_not_approved`. La mejora actual es visual y técnica; no supone aprobar la geografía de Wajay ni declarar terminado el municipio.
