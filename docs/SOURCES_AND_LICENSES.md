@@ -27,6 +27,13 @@ Para cada fuente anotar: nombre, URL, fecha de consulta, cobertura, tipo de dato
 - Copernicus/Sentinel: revisar licencia y condiciones específicas del producto descargado.
 - Cartografía e imágenes de terceros: verificar derechos de uso antes de integrar o redistribuir.
 
+## Proveedor vectorial del prototipo 3D de Wajay
+
+- OpenFreeMap Liberty se utiliza para visualizar en directo datos vectoriales derivados de OpenStreetMap. Se conserva la atribución a OpenStreetMap y al proveedor. La demo no baja, empaqueta ni almacena las teselas.
+- La política de OpenFreeMap consultada el 30 de noviembre de 2026 permite descargas offline iniciadas por el usuario de hasta 3.000 teselas y 50 MB por descarga, con hasta cuatro peticiones paralelas y User-Agent identificable. Es un servicio gratuito “as-is”, sin garantía de exactitud ni disponibilidad; revisar sus condiciones antes de cada versión distribuida.
+- Las huellas se elevan con MapLibre GL JS solo a partir de atributos de altura que estén en los datos. Las huellas sin altura se dibujan planas. No se inventan alturas ni contornos de edificios.
+- MapLibre GL JS se usa como motor de visualización; su licencia y la versión concreta deberán permanecer en el inventario de dependencias del producto antes de empaquetar una versión comercial.
+
 ## Precaución
 
 No asumir que una capa visible en Google Maps, Google Earth u otro visor puede copiarse, extraerse o empaquetarse en el juego. La visualización como referencia no concede derechos de redistribución.
