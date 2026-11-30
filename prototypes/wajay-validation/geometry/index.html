@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17252a">
+<title>Cuba Virtual · Wajay geométrico 3D</title>
+<style>
+:root{color-scheme:dark;--panel:rgba(20,34,39,.92);--line:#ffffff28;--mint:#9be2c1;--muted:#b6c8c7}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9caf8d;color:#f0f5ed;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#view{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(9px + env(safe-area-inset-top)) 12px 9px;background:linear-gradient(180deg,rgba(14,25,29,.94),rgba(14,25,29,.72));border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px}.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#559b78,#234d49);display:grid;place-items:center;font-weight:900}.brand b{display:block;font-size:13px;letter-spacing:.4px}.brand small{display:block;color:var(--muted);font-size:10px}.tag{border:1px solid #80bd9b;color:#b6e9cc;border-radius:25px;padding:6px 9px;font-size:9px;white-space:nowrap}
+.panel{position:fixed;z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:0 8px 25px #0004;backdrop-filter:blur(10px)}
+.intro{top:calc(60px + env(safe-area-inset-top));left:10px;width:min(260px,calc(100% - 20px));padding:10px 12px;pointer-events:none}.intro h1{font-size:17px;margin:0 0 2px}.intro p{font-size:10px;line-height:1.4;color:#d5e1d8;margin:6px 0}.chip{display:inline-block;margin:2px 3px 0 0;border-radius:20px;background:#285844;padding:4px 7px;font-size:9px;color:#d9f7e8}.chip.soft{background:#3d4d4d;color:#e0e7dc}
+.controls{left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap;padding:7px;width:max-content;max-width:calc(100% - 20px)}button{font:inherit;color:#edf5ed;background:#2d4142;border:1px solid #ffffff30;border-radius:10px;padding:9px 11px;font-size:10px;cursor:pointer}button.active{border-color:var(--mint);color:#c5f4dd;background:#25493f}
+.stats{right:10px;bottom:calc(76px + env(safe-area-inset-bottom));padding:9px 11px;width:min(220px,calc(100% - 20px));font-size:10px;line-height:1.5}.stats b{font-size:11px}.stats span{color:var(--mint)}
+.footer{position:fixed;right:10px;top:calc(63px + env(safe-area-inset-top));z-index:3;color:#f0f5ed;background:#17262bd9;border:1px solid #ffffff25;border-radius:9px;padding:5px 7px;font-size:8px}
+.loading{position:fixed;z-index:8;inset:0;background:#18292c;display:grid;place-items:center;padding:25px;text-align:center}.loadbox{max-width:330px}.loadbox h2{font-size:20px;margin:0 0 8px}.loadbox p{font-size:12px;line-height:1.5;color:#c3d5cf}.spinner{width:30px;height:30px;border:3px solid #ffffff33;border-top-color:#9be2c1;border-radius:50%;margin:14px auto;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.hidden{display:none!important}
+a{color:#bcebd7}
+@media(max-width:520px){.intro{width:min(228px,calc(100% - 20px));top:calc(58px + env(safe-area-inset-top));padding:9px 10px}.intro h1{font-size:15px}.intro p{font-size:9px}.controls{bottom:calc(9px + env(safe-area-inset-bottom));gap:4px}.controls button{font-size:9px;padding:8px}.stats{bottom:calc(65px + env(safe-area-inset-bottom));width:190px;font-size:9px}.footer{font-size:7px;max-width:160px}}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<header><div class="brand"><div class="logo">CV</div><div><b>CUBA VIRTUAL</b><small>Wajay · escenario geométrico de prueba</small></div></div><div class="tag">PROTOTIPO VISUAL</div></header>
+<section class="panel intro"><h1>Wajay en 3D</h1><div class="chip">Geometría propia</div><div class="chip soft">Calles OSM</div><div class="chip soft">Casas con volumen</div><p>Esto ya no es una vista de mapa: las calles, edificios y zonas verdes se dibujan como objetos 3D dentro de una escena ligera.</p><p>Las huellas siguen los datos disponibles. Las alturas y la vegetación no documentadas son recursos visuales aproximados, no medidas oficiales.</p></section>
+<div class="footer">Datos © OpenStreetMap · ODbL · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">atribución</a></div>
+<div class="panel controls">
+<button id="bBuildings" class="active">Casas</button><button id="bRoads" class="active">Calles</button><button id="bGreen" class="active">Verde</button><button id="bReset">Centrar vista</button>
+</div>
+<div class="panel stats"><b>Geometría cargada</b><br><span id="statBuildings">Edificios: —</span><br><span id="statRoads">Vías: —</span><br><span id="statTrees">Árboles ilustrativos: —</span><br><small id="sourceStamp">Preparando datos de Wajay…</small></div>
+<div id="loading" class="loading"><div class="loadbox"><div class="logo" style="margin:0 auto 12px">CV</div><h2>Construyendo Wajay</h2><div class="spinner"></div><p id="loadingText">Descargando calles y huellas de edificios para convertirlas en geometría 3D…</p></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+"use strict";
+var CENTER={lon:-82.42515,lat:23.00309};
+var BBOX={s:22.9985,w:-82.4305,n:23.0077,e:-82.4195};
+var scene,camera,renderer,controls;
+var buildingGroup=new THREE.Group(),roadGroup=new THREE.Group(),greenGroup=new THREE.Group(),treeGroup=new THREE.Group(),labelGroup=new THREE.Group(),markerGroup=new THREE.Group();
+var buildingCount=0,roadCount=0,treeCount=0;
+var materials={};
+var loading=document.getElementById("loading"),loadingText=document.getElementById("loadingText");
+function showError(message){
+ loadingText.textContent=message+" Comprueba internet y vuelve a abrir el HTML. La escena necesita descargar los datos geográficos.";
+ document.querySelector(".spinner").classList.add("hidden");
+}
+function localPoint(lon,lat){
+ var x=(lon-CENTER.lon)*111320*Math.cos(CENTER.lat*Math.PI/180);
+ var z=-(lat-CENTER.lat)*110540;
+ return {x:x,z:z};
+}
+function hash(value){
+ var h=2166136261;
+ var s=String(value||"0");
+ for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+ return h>>>0;
+}
+function random01(value){return (hash(value)%100000)/100000;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function material(color,extra){
+ var key=color+(extra||"");
+ if(!materials[key]) materials[key]=new THREE.MeshLambertMaterial(Object.assign({color:color},extra||{}));
+ return materials[key];
+}
+function polyShape(points){
+ var clean=points.slice();
+ if(clean.length>2){
+  var a=clean[0],b=clean[clean.length-1];
+  if(Math.abs(a.x-b.x)<0.02&&Math.abs(a.z-b.z)<0.02)clean.pop();
+ }
+ if(clean.length<3)return null;
+ var shape=new THREE.Shape();
+ shape.moveTo(clean[0].x,-clean[0].z);
+ for(var i=1;i<clean.length;i++)shape.lineTo(clean[i].x,-clean[i].z);
+ shape.closePath();
+ return shape;
+}
+function addArea(points,color,opacity){
+ var shape=polyShape(points);if(!shape)return;
+ var geo=new THREE.ShapeGeometry(shape);geo.rotateX(-Math.PI/2);
+ var mat=material(color,opacity===undefined?"":String(opacity));
+ if(opacity!==undefined){mat=material(color,{transparent:true,opacity:opacity,depthWrite:false});}
+ var mesh=new THREE.Mesh(geo,mat);mesh.position.y=0.035;mesh.receiveShadow=false;greenGroup.add(mesh);
+}
+function pointInPolygon(p,poly){
+ var inside=false;
+ for(var i=0,j=poly.length-1;i<poly.length;j=i++){
+  var xi=poly[i].x,zi=poly[i].z,xj=poly[j].x,zj=poly[j].z;
+  var hit=((zi>p.z)!==(zj>p.z))&&(p.x<(xj-xi)*(p.z-zi)/(zj-zi+0.000001)+xi);
+  if(hit)inside=!inside;
+ }
+ return inside;
+}
+function roadWidth(tags){
+ if(tags.width){var w=parseFloat(tags.width);if(isFinite(w)&&w>1&&w<30)return w;}
+ var kind=tags.highway||"residential";
+ var widths={motorway:13,trunk:12,primary:10,secondary:8.5,tertiary:7.2,unclassified:6.3,residential:6,service:4.2,living_street:4.8,track:3.2,footway:1.5,path:1.4,cycleway:1.8,steps:1.2};
+ return widths[kind]||5;
+}
+function addRoad(points,width,color){
+ if(points.length<2)return;
+ var positions=[],indices=[];
+ for(var i=0;i<points.length;i++){
+  var prev=points[Math.max(0,i-1)],next=points[Math.min(points.length-1,i+1)];
+  var dx=next.x-prev.x,dz=next.z-prev.z,len=Math.sqrt(dx*dx+dz*dz)||1;
+  var nx=-dz/len,nz=dx/len,half=width/2,p=points[i];
+  positions.push(p.x+nx*half,0.10,p.z+nz*half,p.x-nx*half,0.10,p.z-nz*half);
+  if(i<points.length-1){
+   var k=i*2;indices.push(k,k+1,k+2,k+1,k+3,k+2);
+  }
+ }
+ var geo=new THREE.BufferGeometry();
+ geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+ geo.setIndex(indices);geo.computeVertexNormals();
+ var mesh=new THREE.Mesh(geo,material(color));roadGroup.add(mesh);
+}
+function parseHeight(tags,id){
+ var h=parseFloat(String(tags.height||"").replace(",","."));
+ if(isFinite(h)&&h>1&&h<70)return clamp(h,2.4,22);
+ var levels=parseFloat(tags["building:levels"]||"");
+ if(isFinite(levels)&&levels>0)return clamp(levels*3.05,2.8,22);
+ var kind=tags.building||"yes",r=random01(id);
+ if(kind==="industrial"||kind==="warehouse"||kind==="commercial")return 5.5+r*4;
+ if(kind==="apartments"||kind==="hotel")return 7+r*4;
+ if(kind==="garage"||kind==="shed"||kind==="hut")return 2.8+r*1.2;
+ return 3.3+r*3.0;
+}
+function buildingColor(tags,id){
+ var k=tags.building||"yes",r=hash(id)%6;
+ var homes=["#dfc7a5","#d9c0a3","#e6d3ad","#c8c6ae","#d3b6a1","#d9d0bd"];
+ var shops=["#c4c6bd","#d2c0a1","#b9c4c1","#d7c9b6"];
+ var industry=["#aeb9b1","#b9b7aa","#9eafa8"];
+ var arr=(k==="industrial"||k==="warehouse")?industry:((k==="commercial"||k==="retail")?shops:homes);
+ return arr[r%arr.length];
+}
+function addBuilding(points,tags,id){
+ var shape=polyShape(points);if(!shape)return;
+ var height=parseHeight(tags,id);
+ var base=parseFloat(tags.min_height||"0");if(!isFinite(base)||base<0||base>height)base=0;
+ var geo=new THREE.ExtrudeGeometry(shape,{depth:height-base,bevelEnabled:false,steps:1,curveSegments:1});
+ geo.rotateX(-Math.PI/2);
+ var color=buildingColor(tags,id);
+ var mesh=new THREE.Mesh(geo,material(color));mesh.position.y=0.12+base;buildingGroup.add(mesh);
+ var roofGeo=new THREE.ShapeGeometry(shape);roofGeo.rotateX(-Math.PI/2);
+ var roofColors=["#ad8e71","#b7a58c","#b9b5a4","#a88f79"];
+ var roof=new THREE.Mesh(roofGeo,material(roofColors[hash(id+"roof")%roofColors.length]));
+ roof.position.y=0.12+height+0.015;buildingGroup.add(roof);
+ buildingCount++;
+}
+function addStreetLabel(name,points){
+ if(!name||points.length<3||labelGroup.children.length>34)return;
+ var mid=points[Math.floor(points.length/2)];
+ var canvas=document.createElement("canvas");canvas.width=512;canvas.height=128;
+ var ctx=canvas.getContext("2d");ctx.clearRect(0,0,512,128);
+ ctx.font="bold 54px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.lineWidth=10;ctx.strokeStyle="rgba(30,42,38,.78)";ctx.strokeText(name,256,64);
+ ctx.fillStyle="#f6f2dc";ctx.fillText(name,256,64);
+ var tex=new THREE.CanvasTexture(canvas);tex.minFilter=THREE.LinearFilter;
+ var sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+ sprite.position.set(mid.x,11,mid.z);sprite.scale.set(34,8.5,1);labelGroup.add(sprite);
+}
+function addPOI(name,lon,lat,color){
+ var p=localPoint(lon,lat),ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,0.8,5,18),material(color));
+ ring.rotation.x=-Math.PI/2;ring.position.set(p.x,0.6,p.z);markerGroup.add(ring);
+ var pole=new THREE.Mesh(new THREE.CylinderGeometry(.45,.65,8,6),material("#f0e8ca"));
+ pole.position.set(p.x,4.2,p.z);markerGroup.add(pole);
+ var cap=new THREE.Mesh(new THREE.SphereGeometry(1.9,7,5),material(color));
+ cap.position.set(p.x,8.4,p.z);markerGroup.add(cap);
+}
+function addTrees(osmTrees,greenPolys){
+ var positions=osmTrees.slice();
+ greenPolys.forEach(function(poly,index){
+  var xs=poly.map(function(p){return p.x;}),zs=poly.map(function(p){return p.z;});
+  var minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs),minZ=Math.min.apply(null,zs),maxZ=Math.max.apply(null,zs);
+  var seed=hash("green"+index),offsetX=(seed%21),offsetZ=(seed%29);
+  for(var z=minZ+offsetZ;z<maxZ;z+=34){
+   for(var x=minX+offsetX;x<maxX;x+=34){
+    if(positions.length>500)break;
+    var p={x:x+(hash(x+":"+z)%12),z:z+(hash(z+":"+x)%12)};
+    if(pointInPolygon(p,poly)&&random01(x+":"+z+":"+index)>.24)positions.push(p);
+   }
+   if(positions.length>500)break;
+  }
+ });
+ if(!positions.length)return;
+ var trunkGeo=new THREE.CylinderGeometry(.38,.55,2.8,5);trunkGeo.translate(0,1.4,0);
+ var crownGeo=new THREE.ConeGeometry(2.5,5.2,6);crownGeo.translate(0,4.0,0);
+ var trunkMat=material("#765b3d"),crownMats=["#47794f","#5f8a53","#71935c","#3f704c"];
+ var crowns=crownMats.map(function(c){return material(c);});
+ var trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,positions.length);
+ var crownMeshes=crowns.map(function(m){return new THREE.InstancedMesh(crownGeo,m,positions.length);});
+ var dummy=new THREE.Object3D();
+ positions.forEach(function(p,i){
+  var s=.75+random01(i+"tree")*.65;
+  dummy.position.set(p.x,0,p.z);dummy.rotation.set(0,random01(i+"r")*Math.PI,0);dummy.scale.setScalar(s);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
+  crownMeshes[hash(i+"crown")%crownMeshes.length].setMatrixAt(i,dummy.matrix);
+ });
+ trunks.instanceMatrix.needsUpdate=true;treeGroup.add(trunks);
+ crownMeshes.forEach(function(m){m.count=positions.length;for(var i=0;i<positions.length;i++){if(hash(i+"crown")%crownMeshes.length!==crownMeshes.indexOf(m)){} }});
+ // Instanced meshes need compact matrices per selected material; rebuild each crown batch.
+ treeGroup.remove.apply(treeGroup,treeGroup.children.filter(function(c){return c!==trunks;}));
+ var buckets=crowns.map(function(){return [];});
+ positions.forEach(function(p,i){buckets[hash(i+"crown")%buckets.length].push({p:p,s:.75+random01(i+"tree")*.65,r:random01(i+"r")*Math.PI});});
+ buckets.forEach(function(bucket,j){
+  if(!bucket.length)return;
+  var im=new THREE.InstancedMesh(crownGeo,crowns[j],bucket.length);
+  bucket.forEach(function(v,i){dummy.position.set(v.p.x,0,v.p.z);dummy.rotation.set(0,v.r,0);dummy.scale.setScalar(v.s);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);});
+  im.instanceMatrix.needsUpdate=true;treeGroup.add(im);
+ });
+ treeCount=positions.length;
+}
+function setupScene(){
+ scene=new THREE.Scene();scene.background=new THREE.Color("#a9bf9b");scene.fog=new THREE.Fog("#a9bf9b",900,1900);
+ var w=window.innerWidth,h=window.innerHeight;
+ camera=new THREE.PerspectiveCamera(43,w/h,0.1,3000);camera.position.set(630,610,690);
+ renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:"low-power"});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(w,h);
+ renderer.setClearColor("#a9bf9b");document.getElementById("view").appendChild(renderer.domElement);
+ var hemi=new THREE.HemisphereLight("#f3f4d9","#657a60",1.65);scene.add(hemi);
+ var sun=new THREE.DirectionalLight("#fff0d4",1.1);sun.position.set(-350,650,220);scene.add(sun);
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(1700,1700),material("#91a978"));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
+ scene.add(greenGroup,roadGroup,buildingGroup,treeGroup,labelGroup,markerGroup);
+ controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=170;controls.maxDistance=1350;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
+ document.getElementById("bReset").addEventListener("click",resetCamera);
+ window.addEventListener("resize",function(){camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
+ animate();
+}
+function resetCamera(){camera.position.set(630,610,690);controls.target.set(0,0,0);controls.update();}
+function animate(){requestAnimationFrame(animate);if(controls)controls.update();if(renderer&&scene&&camera)renderer.render(scene,camera);}
+function buildFromOSM(data){
+ var greenPolys=[],treePoints=[],streetNames=0;
+ data.elements.forEach(function(el){
+  var tags=el.tags||{};
+  if(el.type==="node"&&tags.natural==="tree"&&typeof el.lon==="number"){
+   treePoints.push(localPoint(el.lon,el.lat));return;
+  }
+  if(el.type!=="way"||!el.geometry||el.geometry.length<2)return;
+  var pts=el.geometry.map(function(g){return localPoint(g.lon,g.lat);});
+  var closed=pts.length>3&&Math.abs(pts[0].x-pts[pts.length-1].x)<.1&&Math.abs(pts[0].z-pts[pts.length-1].z)<.1;
+  if(tags.highway){
+   var c=(tags.highway==="primary"||tags.highway==="secondary"||tags.highway==="tertiary")?"#d9c59d":"#b7b6a9";
+   addRoad(pts,roadWidth(tags),c);roadCount++;
+   if(tags.name&&streetNames<34){addStreetLabel(tags.name,pts);streetNames++;}
+   return;
+  }
+  if(tags.waterway){addRoad(pts,2.4,"#6eacc1");return;}
+  if(tags.building&&closed){addBuilding(pts,tags,el.id);return;}
+  if(!closed)return;
+  var isGreen=false,color="#a7b98e";
+  if(tags.leisure==="park"||tags.leisure==="garden"){color="#7ca96f";isGreen=true;}
+  else if(tags.landuse==="forest"||tags.natural==="wood"){color="#628b62";isGreen=true;}
+  else if(tags.landuse==="grass"||tags.landuse==="meadow"||tags.natural==="grassland"){color="#8eb27a";isGreen=true;}
+  else if(tags.landuse==="orchard"){color="#9aaf72";isGreen=true;}
+  else if(tags.landuse==="residential"){color="#a5b38f";}
+  else if(tags.natural==="water"||tags.landuse==="reservoir"){color="#6caabd";}
+  else if(tags.landuse==="farmland"){color="#aab77b";}
+  else return;
+  addArea(pts,color);
+  if(isGreen)greenPolys.push(pts);
+ });
+ addTrees(treePoints,greenPolys);
+ addPOI("Wajay",CENTER.lon,CENTER.lat,"#e8b95f");
+ addPOI("Apeadero Wajay",-82.42314,22.99813,"#9ac9e6");
+ document.getElementById("statBuildings").textContent="Edificios: "+buildingCount;
+ document.getElementById("statRoads").textContent="Vías: "+roadCount;
+ document.getElementById("statTrees").textContent="Árboles ilustrativos: "+treeCount;
+ var stamp=data.osm3s&&data.osm3s.timestamp_osm_base?data.osm3s.timestamp_osm_base:"fecha no indicada";
+ document.getElementById("sourceStamp").textContent="Instantánea consultada: "+stamp;
+}
+async function loadOSM(){
+ var b=[BBOX.s,BBOX.w,BBOX.n,BBOX.e].join(",");
+ var query='[out:json][timeout:40];(way["building"]('+b+');way["highway"]('+b+');way["landuse"]('+b+');way["leisure"]('+b+');way["natural"~"water|wood|grassland"]('+b+');way["waterway"]('+b+');node["natural"="tree"]('+b+'););out body geom;';
+ var endpoints=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+ var lastError=null;
+ for(var i=0;i<endpoints.length;i++){
+  try{
+   loadingText.textContent="Consultando OpenStreetMap y preparando la geometría ("+(i+1)+"/"+endpoints.length+")…";
+   var controller=new AbortController(),timer=setTimeout(function(){controller.abort();},50000);
+   var response=await fetch(endpoints[i],{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(query),signal:controller.signal});
+   clearTimeout(timer);
+   if(!response.ok)throw new Error("El servidor geográfico respondió "+response.status);
+   var json=await response.json();
+   if(!json.elements||!json.elements.length)throw new Error("La consulta no devolvió geometrías para este encuadre.");
+   return json;
+  }catch(e){lastError=e;}
+ }
+ throw lastError||new Error("No se pudo contactar el servicio geográfico.");
+}
+function toggle(button,group,label){
+ var visible=group.visible;
+ group.visible=!visible;button.classList.toggle("active",!visible);button.textContent=label+(visible?" ocultos":"");
+}
+function start(){
+ if(!window.THREE||!THREE.OrbitControls){showError("No se pudo descargar el motor 3D. Las bibliotecas externas no cargaron.");return;}
+ try{setupScene();}catch(e){showError("El navegador no pudo iniciar gráficos 3D: "+e.message);return;}
+ document.getElementById("bBuildings").addEventListener("click",function(){toggle(this,buildingGroup,"Casas");});
+ document.getElementById("bRoads").addEventListener("click",function(){toggle(this,roadGroup,"Calles");});
+ document.getElementById("bGreen").addEventListener("click",function(){greenGroup.visible=!greenGroup.visible;treeGroup.visible=greenGroup.visible;this.classList.toggle("active",greenGroup.visible);this.textContent=greenGroup.visible?"Verde":"Verde oculto";});
+ loadOSM().then(function(data){
+  buildFromOSM(data);
+  loading.classList.add("hidden");
+ }).catch(function(e){showError("No se pudieron obtener las geometrías de Wajay: "+(e&&e.message?e.message:"error de red."));});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
+</script>
+</body>
+</html>
