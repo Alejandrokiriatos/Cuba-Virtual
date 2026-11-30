@@ -1,0 +1,32 @@
+# Cuba Virtual
+
+Proyecto de mundo virtual geográficamente basado en Cuba. El desarrollo comenzará por La Habana, pero la arquitectura, los datos y las herramientas se diseñan desde el inicio para incorporar **todas las provincias y municipios de Cuba** progresivamente.
+
+## Objetivos
+- PWA instalable para teléfonos.
+- Mundo 3D dividido en zonas descargables y cargables bajo demanda.
+- Servidor persistente y multijugador en tiempo real.
+- Geografía jerárquica verificable: país, provincia, municipio, consejo popular/localidad, barrio o reparto, sector, calles, manzanas y edificios.
+- Transporte y conexiones entre zonas.
+- Rendimiento adaptado a móviles modestos.
+
+## Estructura
+- `client/pwa`: aplicación web progresiva.
+- `client/game`: motor, escena, controles y representación del mundo.
+- `server`: API, autenticación, sesiones, multijugador y persistencia.
+- `data/geography`: datos territoriales maestros y límites administrativos.
+- `data/maps`: paquetes de mapas por provincia y zona.
+- `data/assets`: catálogo y licencias de recursos.
+- `tools`: importación, validación y empaquetado de datos.
+- `docs`: arquitectura, decisiones, investigación y planificación.
+
+## Principios
+1. No mezclar niveles administrativos con nombres populares de barrios.
+2. No asumir pertenencias territoriales sin fuente verificable.
+3. Conservar identificadores estables y coordenadas geográficas.
+4. Separar datos geográficos, contenido visual y lógica del juego.
+5. Respetar licencias, atribuciones y condiciones de redistribución.
+6. Cargar únicamente las zonas necesarias para el jugador.
+
+## Estado
+Repositorio inicializado. Todavía no contiene un mapa jugable ni un servidor desplegado. Las primeras tareas son definir el modelo geográfico nacional, documentar fuentes y preparar el prototipo técnico.
