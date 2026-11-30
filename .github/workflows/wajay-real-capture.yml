@@ -28,30 +28,48 @@ jobs:
         run: |
           python3 -m http.server 8765 --directory . > /tmp/wajay-http.log 2>&1 &
           node <<'NODE'
+          const fs = require('fs');
           const { chromium } = require('playwright');
           (async () => {
             const browser = await chromium.launch({headless:true, args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader']});
             const page = await browser.newPage({viewport:{width:1600,height:1000}, deviceScaleFactor:1});
             const errors = [];
+            const failedRequests = [];
             page.on('pageerror', e => errors.push(String(e)));
             page.on('console', m => { if(m.type()==='error') errors.push(m.text()); });
+            page.on('requestfailed', r => failedRequests.push({url:r.url(),error:r.failure()?.errorText||'failed'}));
             await page.goto('http://127.0.0.1:8765/prototypes/wajay-validation/geometry/index.html', {waitUntil:'domcontentloaded',timeout:60000});
-            await page.waitForFunction(() => {
-              const loading = document.querySelector('#loading');
-              return loading && loading.classList.contains('hidden');
-            }, null, {timeout:240000});
-            await page.waitForTimeout(2500);
-            const canvas = await page.locator('#view canvas').count();
-            const buildings = await page.locator('#statBuildings').innerText();
-            const roads = await page.locator('#statRoads').innerText();
-            const trees = await page.locator('#statTrees').innerText();
-            if (!canvas || !/\d/.test(buildings) || !/\d/.test(roads)) throw new Error('Escena incompleta: '+JSON.stringify({canvas,buildings,roads,trees,errors}));
+            let timedOut = false;
+            try {
+              await page.waitForFunction(() => {
+                const state = window.__WAJAY_RENDER_STATE;
+                return state && state.status !== 'loading';
+              }, null, {timeout:150000});
+            } catch (e) {
+              timedOut = true;
+              errors.push('La aplicación no terminó de cargar en 150 segundos: '+String(e));
+            }
+            await page.waitForTimeout(2200);
+            const snapshot = await page.evaluate(() => ({
+              title: document.title,
+              state: window.__WAJAY_RENDER_STATE || null,
+              canvas: document.querySelectorAll('#view canvas').length,
+              buildings: document.querySelector('#statBuildings')?.innerText || 'no disponible',
+              roads: document.querySelector('#statRoads')?.innerText || 'no disponible',
+              trees: document.querySelector('#statTrees')?.innerText || 'no disponible',
+              source: document.querySelector('#sourceStamp')?.innerText || 'no disponible',
+              loadingVisible: !!document.querySelector('#loading') && !document.querySelector('#loading').classList.contains('hidden')
+            }));
             await page.screenshot({path:'wajay-real-render.png', fullPage:true});
-            require('fs').writeFileSync('wajay-render-report.txt', JSON.stringify({title:await page.title(),canvas,buildings,roads,trees,errors},null,2));
+            fs.writeFileSync('wajay-render-report.txt', JSON.stringify({...snapshot,timedOut,errors,failedRequests},null,2));
             await browser.close();
+            if (timedOut || !snapshot.state || snapshot.state.status !== 'rendered' || !snapshot.canvas) {
+              console.error('La captura se guardó, pero la escena no quedó completamente renderizada. Revisa wajay-render-report.txt');
+              process.exitCode = 1;
+            }
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
-      - name: Upload authentic render
+      - name: Upload authentic render and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -59,5 +77,5 @@ jobs:
           path: |
             wajay-real-render.png
             wajay-render-report.txt
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 7
