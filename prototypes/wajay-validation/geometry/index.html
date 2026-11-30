@@ -123,7 +123,7 @@ function addRoad(points,width,color){
   roadGroup.add(new THREE.Mesh(geo,material(stripColor)));
  }
  // Acera clara a ambos lados, bajo la calzada. En caminos peatonales no se añade una segunda franja.
- if(width>=3.2)makeStrip(width+2.7,0.075,"#d8c9ae");
+ if(width>=3.2)makeStrip(width+2.7,0.075,"#b8ab91");
  makeStrip(width,0.105,color);
 }
 function addRoadMarkings(points,width){
@@ -160,12 +160,12 @@ function parseHeight(tags,id){
 }
 function buildingColor(tags,id){
  var k=tags.building||"yes",r=hash(id)%6;
- var homes=["#e7c49b","#e6b6a7","#d9d99f","#b8d2b0","#f0d8a7","#d7b8d7","#e5c7a8","#b9d3dc","#e8c6bd","#d5c6a8"];
- var shops=["#e5c08a","#d7a7a0","#a9c9c1","#e6d39d","#b7c5dc","#d8b7cf"];
- var civic=["#d9d2bd","#c7d5c8","#e4d4b9","#c3cbd0"];
+ var homes=["#e6a45d","#df8372","#8fc4a2","#e2c078","#d6a0c7","#87b8ce","#d49b71","#c8d2a0","#edc89d","#c78a82"];
+ var shops=["#e7a94e","#d86e67","#5e9e97","#d5bf60","#7296bd","#b47ca6"];
+ var civic=["#c6b58c","#92b8a7","#e2c89d","#86a0b2"];
  var industry=["#aebdb7","#b8b7ad","#9eafa8"];
  var arr=(k==="industrial"||k==="warehouse")?industry:((k==="commercial"||k==="retail")?shops:((k==="public"||k==="civic"||k==="government")?civic:homes));
- return arr[r%arr.length];
+ return arr[hash(id)%arr.length];
 }
 function pushWallQuad(vertices,indices,cx,cz,tx,tz,nx,nz,width,height,yBottom){
  var off=.085,half=width/2;
@@ -183,7 +183,7 @@ function addBuilding(points,tags,id){
  var geo=new THREE.ExtrudeGeometry(shape,{depth:height-base,bevelEnabled:false,steps:1,curveSegments:1});geo.rotateX(-Math.PI/2);
  var color=buildingColor(tags,id),mesh=new THREE.Mesh(geo,material(color));mesh.position.y=0.12+base;buildingGroup.add(mesh);
  var roofGeo=new THREE.ShapeGeometry(shape);roofGeo.rotateX(-Math.PI/2);
- var roofColors=["#b96f55","#c47b5c","#a95f4e","#c68a69","#9d7965","#b6a18a"];
+ var roofColors=["#a84e38","#b75c3e","#8f5a43","#c16c47","#66534a","#8b7158"];
  var roof=new THREE.Mesh(roofGeo,material(roofColors[hash(id+"roof")%roofColors.length]));
  roof.position.y=0.12+height+0.015;buildingGroup.add(roof);
  // Depósitos de agua sencillos en azoteas seleccionadas, un rasgo frecuente de viviendas cubanas.
@@ -235,11 +235,11 @@ function addBuilding(points,tags,id){
 function createFacadeDetails(){
  if(windowVertices.length){
   var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(windowVertices,3));g.setIndex(windowIndices);g.computeVertexNormals();
-  windowGroup.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:"#344d54",side:THREE.DoubleSide})));
+  windowGroup.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:"#203d46",side:THREE.DoubleSide})));
  }
  if(doorVertices.length){
   var d=new THREE.BufferGeometry();d.setAttribute("position",new THREE.Float32BufferAttribute(doorVertices,3));d.setIndex(doorIndices);d.computeVertexNormals();
-  windowGroup.add(new THREE.Mesh(d,new THREE.MeshLambertMaterial({color:"#9a6748",side:THREE.DoubleSide})));
+  windowGroup.add(new THREE.Mesh(d,new THREE.MeshLambertMaterial({color:"#70422e",side:THREE.DoubleSide})));
  }
 }
 function addStreetLabel(name,points){
@@ -298,7 +298,7 @@ function addTrees(osmTrees,greenPolys){
   0,0,0, 0,-1.65,-5.2, .72,-.28,-2.15
  ],3));
  leafGeo.setIndex([0,1,2,3,4,5]);leafGeo.computeVertexNormals();
- var trunkMat=material("#805438"),leafMat=new THREE.MeshLambertMaterial({color:"#4f9852",side:THREE.DoubleSide});
+ var trunkMat=material("#67432c"),leafMat=new THREE.MeshLambertMaterial({color:"#347d3e",side:THREE.DoubleSide});
  var trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,positions.length);
  var leaves=new THREE.InstancedMesh(leafGeo,leafMat,positions.length*5);
  var dummy=new THREE.Object3D();
@@ -349,22 +349,22 @@ function addStreetLights(paths){
 function setupScene(){
  // Los grupos se crean después de cargar Three.js; antes window.THREE aún no existe.
  buildingGroup=new THREE.Group();windowGroup=new THREE.Group();roadGroup=new THREE.Group();greenGroup=new THREE.Group();treeGroup=new THREE.Group();labelGroup=new THREE.Group();markerGroup=new THREE.Group();streetGroup=new THREE.Group();
- scene=new THREE.Scene();scene.background=new THREE.Color("#a9bf9b");scene.fog=new THREE.Fog("#a9bf9b",900,1900);
+ scene=new THREE.Scene();scene.background=new THREE.Color("#8ea77a");scene.fog=new THREE.Fog("#8ea77a",1450,2600);
  var w=window.innerWidth,h=window.innerHeight;
- camera=new THREE.PerspectiveCamera(43,w/h,0.1,3000);camera.position.set(630,610,690);
+ camera=new THREE.PerspectiveCamera(43,w/h,0.1,3000);camera.position.set(290,330,300);
  renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:"low-power"});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.95;renderer.setSize(w,h);
- renderer.setClearColor("#a9bf9b");document.getElementById("view").appendChild(renderer.domElement);
- var hemi=new THREE.HemisphereLight("#f1f4e2","#4b6247",1.12);scene.add(hemi);
- var sun=new THREE.DirectionalLight("#fff1d8",0.82);sun.position.set(-350,650,220);scene.add(sun);
- var ground=new THREE.Mesh(new THREE.PlaneGeometry(1700,1700),material("#829d68"));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;renderer.setSize(w,h);
+ renderer.setClearColor("#8ea77a");document.getElementById("view").appendChild(renderer.domElement);
+ var hemi=new THREE.HemisphereLight("#e7edda","#405b3b",0.52);scene.add(hemi);
+ var sun=new THREE.DirectionalLight("#fff0d2",0.62);sun.position.set(-350,650,220);scene.add(sun);
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(1700,1700),material("#718d50"));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
  scene.add(greenGroup,roadGroup,buildingGroup,windowGroup,treeGroup,labelGroup,markerGroup,streetGroup);
  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=170;controls.maxDistance=1350;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
  document.getElementById("bReset").addEventListener("click",resetCamera);
  window.addEventListener("resize",function(){camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
  animate();
 }
-function resetCamera(){camera.position.set(630,610,690);controls.target.set(0,0,0);controls.update();}
+function resetCamera(){camera.position.set(290,330,300);controls.target.set(0,0,0);controls.update();}
 function animate(){requestAnimationFrame(animate);if(controls)controls.update();if(renderer&&scene&&camera)renderer.render(scene,camera);}
 function buildFromOSM(data){
  var greenPolys=[],treePoints=[],streetNames=0,streetlightPaths=[];
@@ -385,7 +385,7 @@ function buildFromOSM(data){
    var div=Math.max(1,pts.length-1);addPlaceLabel(tags.name,{x:cx/div,z:cz/div},tags);
   }
   if(tags.highway){
-   var c=(tags.highway==="primary"||tags.highway==="secondary")?"#343d42":(tags.highway==="tertiary"?"#465057":"#596064");
+   var c=(tags.highway==="primary"||tags.highway==="secondary")?"#343b40":(tags.highway==="tertiary"?"#42494e":"#4b5256");
    var rw=roadWidth(tags);addRoad(pts,rw,c);addRoadMarkings(pts,rw);roadCount++;
    if(["primary","secondary","tertiary","residential","unclassified"].indexOf(tags.highway)>=0)streetlightPaths.push({points:pts,id:el.id});
    if(tags.name&&streetNames<34){addStreetLabel(tags.name,pts);streetNames++;}
@@ -395,10 +395,10 @@ function buildFromOSM(data){
   if(tags.building&&closed){addBuilding(pts,tags,el.id);return;}
   if(!closed)return;
   var isGreen=false,color="#a7b98e";
-  if(tags.leisure==="park"||tags.leisure==="garden"){color="#78a96a";isGreen=true;}
-  else if(tags.landuse==="forest"||tags.natural==="wood"){color="#568653";isGreen=true;}
-  else if(tags.landuse==="grass"||tags.landuse==="meadow"||tags.natural==="grassland"){color="#91bb70";isGreen=true;}
-  else if(tags.landuse==="orchard"){color="#9ebd70";isGreen=true;}
+  if(tags.leisure==="park"||tags.leisure==="garden"){color="#548c4d";isGreen=true;}
+  else if(tags.landuse==="forest"||tags.natural==="wood"){color="#356b3d";isGreen=true;}
+  else if(tags.landuse==="grass"||tags.landuse==="meadow"||tags.natural==="grassland"){color="#79a94f";isGreen=true;}
+  else if(tags.landuse==="orchard"){color="#829c43";isGreen=true;}
   else if(tags.landuse==="residential"){color="#a5b38f";}
   else if(tags.natural==="water"||tags.landuse==="reservoir"){color="#6caabd";}
   else if(tags.landuse==="farmland"){color="#aab77b";}
