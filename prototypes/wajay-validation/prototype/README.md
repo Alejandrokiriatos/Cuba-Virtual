@@ -3,6 +3,14 @@
 ## Abrir
 Abre `index.html` en un navegador moderno con conexión a internet. La página obtiene el motor MapLibre GL JS y el estilo Liberty de OpenFreeMap de sus CDN. No se ha incorporado una copia de mapas, teselas o edificios al repositorio.
 
+## Acceso HTTPS
+
+Puedes abrir la prueba servida por CDN (sin abrir un archivo local):
+
+https://cdn.jsdelivr.net/gh/Alejandrokiriatos/Cuba-Virtual@main/prototypes/wajay-validation/prototype/index.html
+
+La publicación permanente con GitHub Pages usa el workflow `.github/workflows/deploy-wajay-pages.yml`. Antes del primer despliegue, la fuente de Pages debe quedar configurada como **GitHub Actions** en Settings → Pages del repositorio.
+
 ## Qué vas a ver
 - Calles, vías, manzanas y huellas de edificios que existan en la cartografía vectorial que OpenFreeMap sirve a partir de OpenStreetMap para esa zona.
 - Extrusión 3D solo para huellas cuyo dato OSM de altura esté disponible.
