@@ -232,6 +232,10 @@ function addBuilding(points,tags,id){
   if(len<3)continue;
   if(!longest||len>longest.len)longest={a:a,b:b,dx:dx,dz:dz,len:len};
   var tx=dx/len,tz=dz/len,nx=(dz/len)*orientation,nz=(-dx/len)*orientation;
+  // Esquinas y cornisas ligeras para romper el aspecto de prisma liso.
+  pushWallQuad(frameVertices,frameIndices,a.x+dx*.055,a.z+dz*.055,tx,tz,nx,nz,.14,height,.12,.14);
+  pushWallQuad(frameVertices,frameIndices,b.x-dx*.055,b.z-dz*.055,tx,tz,nx,nz,.14,height,.12,.14);
+  if(len>5){for(var belt=1;belt<Math.min(3,Math.floor(height/3));belt++)pushWallQuad(frameVertices,frameIndices,(a.x+b.x)/2,(a.z+b.z)/2,tx,tz,nx,nz,len*.94,.065,.12+belt*3.0,.13);}
   var cols=Math.min(3,Math.max(1,Math.floor(len/3.8)));
   var floors=Math.min(3,Math.max(1,Math.floor((height-.35)/2.9)));
   for(var fl=0;fl<floors;fl++){
@@ -256,9 +260,15 @@ function addBuilding(points,tags,id){
   var balcony=new THREE.Mesh(new THREE.BoxGeometry(2.45,.20,.92),material("#c9b79b"));
   balcony.position.set((longest.a.x+longest.b.x)/2+bnx*.48,2.85,(longest.a.z+longest.b.z)/2+bnz*.48);
   balcony.rotation.y=Math.atan2(-btz,btx);buildingGroup.add(balcony);
-  var rail=new THREE.Mesh(new THREE.BoxGeometry(2.38,.58,.09),material("#f1e4cf"));
-  rail.position.set(balcony.position.x+bnx*.34,3.13,balcony.position.z+bnz*.34);
+  var rail=new THREE.Mesh(new THREE.BoxGeometry(2.38,.10,.09),material("#f1e4cf"));
+  rail.position.set(balcony.position.x+bnx*.34,3.42,balcony.position.z+bnz*.34);
   rail.rotation.y=balcony.rotation.y;buildingGroup.add(rail);
+  // Barandilla abierta con balaustres, en lugar de un bloque sólido.
+  for(var bi=0;bi<5;bi++){
+   var baluster=new THREE.Mesh(new THREE.BoxGeometry(.07,.48,.09),material("#eee0c5"));
+   baluster.position.set(balcony.position.x+btx*(bi-2)*.48+bnx*.34,3.17,balcony.position.z+btz*(bi-2)*.48+bnz*.34);
+   baluster.rotation.y=balcony.rotation.y;buildingGroup.add(baluster);
+  }
  }
  if(longest&&["yes","house","residential","detached","semidetached_house"].indexOf(kind)>=0){
   // Dintel y marco de entrada contrastados.
