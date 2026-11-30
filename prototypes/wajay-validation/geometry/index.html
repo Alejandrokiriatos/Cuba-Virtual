@@ -109,7 +109,7 @@ function addRoad(points,width,color){
   var nx=-dz/len,nz=dx/len,half=width/2,p=points[i];
   positions.push(p.x+nx*half,0.10,p.z+nz*half,p.x-nx*half,0.10,p.z-nz*half);
   if(i<points.length-1){
-   var k=i*2;indices.push(k,k+1,k+2,k+1,k+3,k+2);
+   var k=i*2;indices.push(k,k+2,k+1,k+1,k+2,k+3);
   }
  }
  var geo=new THREE.BufferGeometry();
@@ -188,25 +188,20 @@ function addTrees(osmTrees,greenPolys){
  if(!positions.length)return;
  var trunkGeo=new THREE.CylinderGeometry(.38,.55,2.8,5);trunkGeo.translate(0,1.4,0);
  var crownGeo=new THREE.ConeGeometry(2.5,5.2,6);crownGeo.translate(0,4.0,0);
- var trunkMat=material("#765b3d"),crownMats=["#47794f","#5f8a53","#71935c","#3f704c"];
- var crowns=crownMats.map(function(c){return material(c);});
+ var trunkMat=material("#765b3d"),crownMats=["#47794f","#5f8a53","#71935c","#3f704c"].map(function(c){return material(c);});
  var trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,positions.length);
- var crownMeshes=crowns.map(function(m){return new THREE.InstancedMesh(crownGeo,m,positions.length);});
+ var buckets=crownMats.map(function(){return [];});
  var dummy=new THREE.Object3D();
  positions.forEach(function(p,i){
-  var s=.75+random01(i+"tree")*.65;
-  dummy.position.set(p.x,0,p.z);dummy.rotation.set(0,random01(i+"r")*Math.PI,0);dummy.scale.setScalar(s);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
-  crownMeshes[hash(i+"crown")%crownMeshes.length].setMatrixAt(i,dummy.matrix);
+  var s=.75+random01(i+"tree")*.65,r=random01(i+"r")*Math.PI;
+  dummy.position.set(p.x,0,p.z);dummy.rotation.set(0,r,0);dummy.scale.setScalar(s);dummy.updateMatrix();
+  trunks.setMatrixAt(i,dummy.matrix);
+  buckets[hash(i+"crown")%buckets.length].push({p:p,s:s,r:r});
  });
  trunks.instanceMatrix.needsUpdate=true;treeGroup.add(trunks);
- crownMeshes.forEach(function(m){m.count=positions.length;for(var i=0;i<positions.length;i++){if(hash(i+"crown")%crownMeshes.length!==crownMeshes.indexOf(m)){} }});
- // Instanced meshes need compact matrices per selected material; rebuild each crown batch.
- treeGroup.remove.apply(treeGroup,treeGroup.children.filter(function(c){return c!==trunks;}));
- var buckets=crowns.map(function(){return [];});
- positions.forEach(function(p,i){buckets[hash(i+"crown")%buckets.length].push({p:p,s:.75+random01(i+"tree")*.65,r:random01(i+"r")*Math.PI});});
  buckets.forEach(function(bucket,j){
   if(!bucket.length)return;
-  var im=new THREE.InstancedMesh(crownGeo,crowns[j],bucket.length);
+  var im=new THREE.InstancedMesh(crownGeo,crownMats[j],bucket.length);
   bucket.forEach(function(v,i){dummy.position.set(v.p.x,0,v.p.z);dummy.rotation.set(0,v.r,0);dummy.scale.setScalar(v.s);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);});
   im.instanceMatrix.needsUpdate=true;treeGroup.add(im);
  });
