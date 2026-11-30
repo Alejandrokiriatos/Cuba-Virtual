@@ -18,7 +18,7 @@ header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:ce
 .footer{position:fixed;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));top:auto;z-index:3;color:#f0f5ed;background:#17262bd0;border:1px solid #ffffff25;border-radius:8px;padding:4px 6px;font-size:7px;max-width:155px}
 .loading{position:fixed;z-index:8;inset:0;background:#18292c;display:grid;place-items:center;padding:25px;text-align:center}.loadbox{max-width:350px;width:100%}.loadbox h2{font-size:20px;margin:0 0 8px}.loadbox p{font-size:12px;line-height:1.5;color:#c3d5cf}.spinner{width:30px;height:30px;border:3px solid #ffffff33;border-top-color:#9be2c1;border-radius:50%;margin:14px auto;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.progress-wrap{height:11px;border-radius:20px;background:#ffffff20;overflow:hidden;margin:14px 0 7px;border:1px solid #ffffff22}.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#65b995,#b5edc9);border-radius:20px;transition:width .18s}.progress-meta{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#d9e9e0}.progress-note{font-size:10px!important;color:#a9c2b7!important;margin-top:8px!important}.hidden{display:none!important}
 a{color:#bcebd7}
-@media(max-width:520px){.intro{width:min(228px,calc(100% - 20px));top:calc(58px + env(safe-area-inset-top));padding:9px 10px}.intro h1{font-size:15px}.intro p{font-size:9px}.controls{bottom:calc(9px + env(safe-area-inset-bottom));gap:4px}.controls button{font-size:9px;padding:8px}.stats{bottom:calc(65px + env(safe-area-inset-bottom));width:190px;font-size:9px}.footer{font-size:7px;max-width:160px}}
+@media(max-width:520px){.intro{width:min(228px,calc(100% - 20px));top:calc(58px + env(safe-area-inset-top));padding:9px 10px}.intro h1{font-size:15px}.intro p{font-size:9px}.controls{bottom:calc(9px + env(safe-area-inset-bottom));gap:4px}.controls button{font-size:9px;padding:8px}.stats{top:calc(66px + env(safe-area-inset-top));bottom:auto;width:190px;height:auto;max-height:58px;overflow:hidden;font-size:9px}.footer{font-size:7px;max-width:160px}}
 </style>
 </head>
 <body>
@@ -29,7 +29,7 @@ a{color:#bcebd7}
 <div class="panel controls">
 <button id="bBuildings" class="active">Casas</button><button id="bRoads" class="active">Calles</button><button id="bGreen" class="active">Verde</button><button id="bDetail">Acercar casas</button><button id="bReset">Vista general</button>
 </div>
-<div class="panel stats"><b>Geometría cargada</b><br><span id="statBuildings">Edificios: —</span><br><span id="statRoads">Vías: —</span><br><span id="statTrees">Palmeras ilustrativas: —</span><br><small id="sourceStamp">Preparando datos de Wajay…</small></div>
+<div class="panel stats"><span id="statBuildings">Edificios: —</span><br><span id="statRoads">Vías: —</span><br><span id="statTrees">Palmeras ilustrativas: —</span><small id="sourceStamp" class="hidden">Preparando datos de Wajay…</small></div>
 <div id="loading" class="loading"><div class="loadbox"><div class="logo" style="margin:0 auto 12px">CV</div><h2>Construyendo Wajay</h2><div class="spinner" id="loadSpinner"></div><p id="loadingText">Preparando conexión con los datos geográficos…</p><div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div><div class="progress-meta"><span id="progressStatus">Iniciando</span><b id="progressPercent">0%</b></div><p class="progress-note" id="progressDetail">El peso de los datos depende de lo que responda el servidor.</p></div></div>
 <script>
 (function(){
@@ -448,7 +448,7 @@ function createFacadeDetails(){
  }
 }
 function addStreetLabel(name,points){
- if(!name||points.length<3||labelGroup.children.length>34)return;
+ if(!name||points.length<3||labelGroup.children.length>18)return;
  var mid=points[Math.floor(points.length/2)];
  var canvas=document.createElement("canvas");canvas.width=512;canvas.height=128;
  var ctx=canvas.getContext("2d");ctx.clearRect(0,0,512,128);
@@ -460,7 +460,7 @@ function addStreetLabel(name,points){
  sprite.position.set(mid.x,11,mid.z);sprite.scale.set(34,8.5,1);labelGroup.add(sprite);
 }
 function addPlaceLabel(name,point,tags){
- if(!name||labelGroup.children.length>52)return;
+ if(!name||labelGroup.children.length>28)return;
  var canvas=document.createElement("canvas");canvas.width=512;canvas.height=112;
  var ctx=canvas.getContext("2d");ctx.clearRect(0,0,512,112);
  ctx.fillStyle="rgba(28,49,47,.82)";ctx.beginPath();ctx.roundRect(12,12,488,88,28);ctx.fill();
