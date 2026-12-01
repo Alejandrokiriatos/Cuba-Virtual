@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'prototypes/wajay-validation/geometry/index.html'
+      - 'prototypes/model-library/catalog.js'
       - '.github/workflows/wajay-real-capture.yml'
   workflow_dispatch:
 
@@ -17,6 +18,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - name: Make the shared model catalog available to the geometry viewer
+        run: cp prototypes/model-library/catalog.js prototypes/wajay-validation/geometry/catalog.js
       - uses: actions/setup-node@v4
         with:
           node-version: 22
