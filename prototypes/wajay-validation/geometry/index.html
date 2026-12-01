@@ -903,7 +903,7 @@ function setupScene(){
  scene.add(greenGroup,roadGroup,streetDetailGroup,buildingGroup,windowGroup,treeGroup,labelGroup,markerGroup,streetGroup);
  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,2,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=8;controls.maxDistance=3600;controls.maxPolarAngle=1.52;controls.minPolarAngle=.16;
  document.getElementById("bReset").addEventListener("click",showDetailCamera);
- document.getElementById("bDetail").addEventListener("click",resetCamera);
+ document.getElementById("bDetail").addEventListener("click",function(){if(detailCameraActive)resetCamera();else showDetailCamera();});
  document.getElementById("bLabels").addEventListener("click",function(){labelGroup.visible=!labelGroup.visible;markerGroup.visible=labelGroup.visible;this.classList.toggle("active",labelGroup.visible);this.textContent=labelGroup.visible?"Rótulos":"Rótulos ocultos";});
  document.getElementById("bTime").addEventListener("click",function(){sunsetMode=!sunsetMode;var sky=sunsetMode?"#e9a06c":"#79b9d4";scene.background.set(sky);scene.fog.color.set(sky);renderer.setClearColor(sky);this.classList.toggle("active",sunsetMode);this.textContent=sunsetMode?"Día":"Atardecer";});
  window.addEventListener("resize",function(){updateCameraFrustum();renderer.setSize(window.innerWidth,window.innerHeight);});
