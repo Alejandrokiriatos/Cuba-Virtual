@@ -2,7 +2,7 @@
 
 ## Estado del catálogo
 
-La biblioteca contiene ahora **20 casas, 20 edificios genéricos, 11 piezas de entorno, 3 vistas de calles y 24 modelos emblemáticos estilizados**. También registra **69 activos adicionales pendientes**. Los monumentos son primeras versiones geométricas para revisión, no réplicas arquitectónicas finales ni aprobaciones de precisión.
+La biblioteca contiene ahora **20 casas, 20 edificios genéricos, 11 piezas de entorno, 3 vistas de calles y 24 modelos emblemáticos estilizados**. También registra **70 activos adicionales pendientes**. Los monumentos son primeras versiones geométricas para revisión, no réplicas arquitectónicas finales ni aprobaciones de precisión.
 
 ## 24 lugares emblemáticos ya incorporados al visor
 
@@ -31,7 +31,7 @@ La biblioteca contiene ahora **20 casas, 20 edificios genéricos, 11 piezas de e
 23. Estadio Latinoamericano.
 24. Quinta de los Molinos.
 
-## 69 activos pendientes de producción
+## 70 activos pendientes de producción
 
 ### A. Transporte — 16
 1. Almendrón clásico, sedán de los años cincuenta.
@@ -115,7 +115,7 @@ La biblioteca contiene ahora **20 casas, 20 edificios genéricos, 11 piezas de e
 69. Cúpulas, torres y campanarios modulares.
 70. Interior básico de viviendas y comercios.
 
-> Nota: el inventario de trabajo registra 70 entradas si se cuentan por separado los interiores. La vista interactiva agrupa algunos elementos de la categoría de transporte e infraestructura; el contador del visor se toma del catálogo real, no de esta numeración editorial.
+El inventario suma 70 activos. El contador de Plan Habana se calcula directamente desde el catálogo interactivo.
 
 ## Orden recomendado
 
