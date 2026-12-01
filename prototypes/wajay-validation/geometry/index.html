@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#17252a">
 <title>Cuba Virtual · Wajay geométrico 3D</title>
 <style>
-:root{color-scheme:dark;--panel:rgba(20,34,39,.92);--line:#ffffff28;--mint:#9be2c1;--muted:#b6c8c7}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9caf8d;color:#f0f5ed;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+:root{color-scheme:dark;--panel:rgba(0,26,86,.78);--line:#ffffff35;--mint:#f2c230;--muted:#dce8f2}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#81cad8;color:#f7f8f5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 #view{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
 header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(9px + env(safe-area-inset-top)) 12px 9px;background:linear-gradient(180deg,rgba(14,25,29,.94),rgba(14,25,29,.72));border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:9px}.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#559b78,#234d49);display:grid;place-items:center;font-weight:900}.brand b{display:block;font-size:13px;letter-spacing:.4px}.brand small{display:block;color:var(--muted);font-size:10px}.tag{border:1px solid #80bd9b;color:#b6e9cc;border-radius:25px;padding:6px 9px;font-size:9px;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:9px}.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#cf142b,#002a8f);display:grid;place-items:center;font-weight:900}.brand b{display:block;font-size:13px;letter-spacing:.4px}.brand small{display:block;color:var(--muted);font-size:10px}.tag{border:1px solid #80bd9b;color:#b6e9cc;border-radius:25px;padding:6px 9px;font-size:9px;white-space:nowrap}
 .panel{position:fixed;z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:0 8px 25px #0004;backdrop-filter:blur(10px)}
 .intro{display:none!important}.intro h1{font-size:17px;margin:0 0 2px}.intro p{font-size:10px;line-height:1.4;color:#d5e1d8;margin:6px 0}.chip{display:inline-block;margin:2px 3px 0 0;border-radius:20px;background:#285844;padding:4px 7px;font-size:9px;color:#d9f7e8}.chip.soft{background:#3d4d4d;color:#e0e7dc}
 .controls{left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap;padding:7px;width:max-content;max-width:calc(100% - 20px)}button{font:inherit;color:#edf5ed;background:#2d4142;border:1px solid #ffffff30;border-radius:10px;padding:9px 11px;font-size:10px;cursor:pointer}button.active{border-color:var(--mint);color:#c5f4dd;background:#25493f}
@@ -37,6 +37,7 @@ a{color:#bcebd7}
 var CENTER={lon:-82.42515,lat:23.00309};
 var BBOX={s:22.9985,w:-82.4305,n:23.0077,e:-82.4195};
 var scene,camera,renderer,controls;
+var cameraBaseHeight=1120;
 var buildingGroup,windowGroup,roadGroup,streetDetailGroup,greenGroup,treeGroup,labelGroup,markerGroup,streetGroup;
 var buildingCount=0,roadCount=0,treeCount=0,porchData=[];
 var sidewalkJointSamples=[],roadDrainSamples=[],roadManholeSamples=[];
@@ -306,7 +307,7 @@ function addBuilding(points,tags,id){
  var color=buildingColor(tags,id),mesh=new THREE.Mesh(geo,facadeMaterial(color));mesh.position.y=0.12+base;buildingGroup.add(mesh);
  var roofGeo=new THREE.ShapeGeometry(shape);roofGeo.rotateX(-Math.PI/2);
  var roofRoll=hash(id+"style")%100;
-  var roofStyle=roofRoll<65?0:(roofRoll<88?1:(roofRoll<93&&height>5.5?2:3));
+  var roofStyle=roofRoll<58?0:(roofRoll<84?1:(roofRoll<91&&height>6.5?2:3));
  var taggedRoof=tags["roof:colour"]||tags["roof:color"];
  var roofColor=(typeof taggedRoof==="string"&&(/^#[0-9a-fA-F]{6}$/.test(taggedRoof)||/^[a-zA-Z]{3,18}$/.test(taggedRoof)))
   ?taggedRoof:(roofStyle===1?"#b8644a":(roofStyle===2?"#efe9dc":"#8f8b85"));
@@ -345,7 +346,7 @@ function addBuilding(points,tags,id){
  if(roofStyle===2&&points.length>=4){
   var dcx=0,dcz=0;points.forEach(function(p){dcx+=p.x;dcz+=p.z;});dcx/=points.length;dcz/=points.length;
   var minExtent=Infinity;points.forEach(function(p){minExtent=Math.min(minExtent,Math.sqrt((p.x-dcx)*(p.x-dcx)+(p.z-dcz)*(p.z-dcz)));});
-  var radius=Math.max(.72,Math.min(1.95,minExtent*.38));
+  var radius=Math.max(.55,Math.min(1.55,minExtent*.30));
   var dome=new THREE.Mesh(new THREE.SphereGeometry(radius,14,8,0,Math.PI*2,0,Math.PI/2),material("#efe9dc"));dome.position.set(dcx,.12+height+.18,dcz);buildingGroup.add(dome);
   var finial=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.48,6),material("#c9b88a"));finial.position.set(dcx,.12+height+.18+radius+.22,dcz);buildingGroup.add(finial);
  }else if(roofStyle===3&&points.length>=4){
@@ -674,29 +675,30 @@ function addStreetLife(paths){
 function setupScene(){
  // Los grupos se crean después de cargar Three.js; antes window.THREE aún no existe.
  buildingGroup=new THREE.Group();windowGroup=new THREE.Group();roadGroup=new THREE.Group();streetDetailGroup=new THREE.Group();greenGroup=new THREE.Group();treeGroup=new THREE.Group();labelGroup=new THREE.Group();markerGroup=new THREE.Group();streetGroup=new THREE.Group();
- scene=new THREE.Scene();scene.background=new THREE.Color("#8ea77a");scene.fog=new THREE.Fog("#8ea77a",5200,10500);
+ scene=new THREE.Scene();scene.background=new THREE.Color("#81cad8");scene.fog=new THREE.Fog("#81cad8",2600,6200);
  var w=window.innerWidth,h=window.innerHeight;
- camera=new THREE.PerspectiveCamera(43,w/h,0.1,12000);camera.position.set(320,950,320);
+ camera=new THREE.OrthographicCamera(-w/2,w/2,h/2,-h/2,0.1,12000);camera.position.set(350,1250,350);camera.zoom=1;cameraBaseHeight=1120;updateCameraFrustum();
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;renderer.setSize(w,h);
- renderer.setClearColor("#8ea77a");document.getElementById("view").appendChild(renderer.domElement);
- var hemi=new THREE.HemisphereLight("#e7edda","#405b3b",0.58);scene.add(hemi);
- var sun=new THREE.DirectionalLight("#fff0d2",0.66);sun.position.set(-350,650,220);scene.add(sun);
- var ground=new THREE.Mesh(new THREE.PlaneGeometry(1700,1700),material("#718d50"));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
+ renderer.setClearColor("#81cad8");document.getElementById("view").appendChild(renderer.domElement);
+ var hemi=new THREE.HemisphereLight(0xffffff,0x939b90,0.44);scene.add(hemi);
+ var sun=new THREE.DirectionalLight(0xffffff,0.82);sun.position.set(-520,820,1060);scene.add(sun);
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(1700,1700),material("#a3cf70"));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
  scene.add(greenGroup,roadGroup,streetDetailGroup,buildingGroup,windowGroup,treeGroup,labelGroup,markerGroup,streetGroup);
- controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=95;controls.maxDistance=3600;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
+ controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=300;controls.maxDistance=3600;controls.minZoom=.7;controls.maxZoom=7;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
  document.getElementById("bReset").addEventListener("click",resetCamera);
  document.getElementById("bDetail").addEventListener("click",function(){if(detailCameraActive)resetCamera();else showDetailCamera();});
- window.addEventListener("resize",function(){camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
+ window.addEventListener("resize",function(){updateCameraFrustum();renderer.setSize(window.innerWidth,window.innerHeight);});
  animate();
 }
+function updateCameraFrustum(){if(!camera||!camera.isOrthographicCamera)return;var aspect=window.innerWidth/Math.max(1,window.innerHeight),hh=cameraBaseHeight;camera.left=-hh*aspect/2;camera.right=hh*aspect/2;camera.top=hh/2;camera.bottom=-hh/2;camera.updateProjectionMatrix();}
 var detailCameraActive=false;
 function resetCamera(){
- detailCameraActive=false;camera.position.set(350,1250,350);controls.target.set(0,0,0);controls.update();
+ detailCameraActive=false;camera.zoom=1;camera.position.set(350,1250,350);controls.target.set(0,0,0);controls.update();
  labelGroup.visible=true;var b=document.getElementById("bDetail");if(b)b.textContent="Vista de calle";
 }
 function showDetailCamera(){
- detailCameraActive=true;labelGroup.visible=false;camera.position.set(115,65,115);controls.target.set(0,0,0);controls.update();
+ detailCameraActive=true;labelGroup.visible=false;camera.zoom=4.2;camera.position.set(115,65,115);controls.target.set(0,0,0);controls.update();
  var b=document.getElementById("bDetail");if(b)b.textContent="Volver al mapa";
 }
 function animate(){
@@ -705,8 +707,8 @@ function animate(){
  if(controls&&buildingGroup&&windowGroup){
   var viewDistance=camera.position.distanceTo(controls.target);
   // Los detalles pequeños aparecen solo en primer plano: a distancia generan líneas y aliasing.
-  windowGroup.visible=buildingGroup.visible&&viewDistance<760;
-  streetDetailGroup.visible=roadGroup.visible&&viewDistance<980;
+  windowGroup.visible=buildingGroup.visible&&viewDistance<900;
+  streetDetailGroup.visible=roadGroup.visible&&viewDistance<1120;
  }
  if(renderer&&scene&&camera)renderer.render(scene,camera);
 }
