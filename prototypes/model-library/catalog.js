@@ -324,8 +324,9 @@ function createStreetSegment(THREE,kind){
  box(THREE,g,1.65,.65,2.05,carX,1.27,2,"#35515b");
  box(THREE,g,.10,.15,4.05,carX,.40,2,"#d3d1c6");
  if(!oneWay){
-  box(THREE,g,2.0,.08,3.6,roadW/2-1.15,.22,-7,"#9f6c43");
-  for(var post=-1;post<=1;post+=2)cylinder(THREE,g,.07,.07,2.2,roadW/2-1.15+post*.8,1.25,-7,"#4f5b58",6);
+  var stopX=roadW/2+sw/2+.08;
+  box(THREE,g,2.55,.08,3.6,stopX,.22,-7,"#9f6c43");
+  for(var post=-1;post<=1;post+=2)cylinder(THREE,g,.07,.07,2.2,stopX+post*.92,1.25,-7,"#4f5b58",6);
  }
  g.userData={id:kind,name:oneWay?"Tramo de calle de un sentido":"Tramo de calle de dos sentidos",category:"street",dimensions:{length:length,roadWidth:roadW,sidewalkWidth:sw},features:oneWay?["calzada única","flechas en un sentido","paso peatonal","aceras y bordillos","drenajes","farolas","árboles","banco","papelera","vehículo"]:["dos carriles opuestos","doble línea central","flechas opuestas","paso peatonal","aceras y bordillos","drenajes","farolas","árboles","banco","papelera","vehículos"]};
  return g;
