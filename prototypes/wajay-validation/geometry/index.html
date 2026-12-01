@@ -31,7 +31,7 @@ a{color:#bcebd7}
 <div class="panel controls">
 <button id="bBuildings" class="active">Casas</button><button id="bRoads" class="active">Calles</button><button id="bGreen" class="active">Verde</button><button id="bLabels" class="active">Rótulos</button><button id="bTime">Atardecer</button><button id="bDetail">Acercar</button><button id="bReset">Centrar</button>
 </div>
-<div class="panel stats"><span id="statBuildings">Edificios: —</span><br><span id="statRoads">Vías: —</span><br><span id="statTrees">Palmeras ilustrativas: —</span><small id="sourceStamp" class="hidden">Preparando datos de Wajay…</small></div>
+<div class="panel stats"><span id="statBuildings">Edificios: —</span><br><span id="statRoads">Vías: —</span><br><span id="statTrees">Árboles ilustrativos: —</span><small id="sourceStamp" class="hidden">Preparando datos de Wajay…</small></div>
 <div id="loading" class="loading"><div class="loadbox"><div class="logo" style="margin:0 auto 12px">CV</div><h2>Construyendo Wajay</h2><div class="spinner" id="loadSpinner"></div><p id="loadingText">Preparando conexión con los datos geográficos…</p><div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div><div class="progress-meta"><span id="progressStatus">Iniciando</span><b id="progressPercent">0%</b></div><p class="progress-note" id="progressDetail">El peso de los datos depende de lo que responda el servidor.</p></div></div>
 <script>
 (function(){
@@ -551,22 +551,29 @@ function addStreetLabel(name,points){
 }
 function addPlaceLabel(name,point,tags){
  if(!name||labelGroup.children.length>28)return;
- var canvas=document.createElement("canvas");canvas.width=512;canvas.height=112;
- var ctx=canvas.getContext("2d");ctx.clearRect(0,0,512,112);
- ctx.fillStyle="rgba(28,49,47,.82)";ctx.beginPath();ctx.roundRect(12,12,488,88,28);ctx.fill();
- ctx.font="bold 42px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
- ctx.fillStyle="#fff1cf";ctx.fillText(name.length>24?name.slice(0,22)+"…":name,256,56);
+ var canvas=document.createElement("canvas");canvas.width=512;canvas.height=128;
+ var ctx=canvas.getContext("2d");ctx.clearRect(0,0,512,128);
+ var badge="#ffd43b",glyph="★";
+ if(tags.shop){badge="#ff8b29";glyph="$";}
+ else if(tags.public_transport){badge="#20c4df";glyph="↗";}
+ else if(tags.amenity){badge="#43d46b";glyph="+";}
+ else if(tags.leisure||tags.tourism){badge="#b84be6";glyph="◆";}
+ ctx.shadowColor="rgba(0,0,0,.38)";ctx.shadowBlur=12;ctx.fillStyle="#10385d";ctx.beginPath();ctx.roundRect(12,12,488,104,25);ctx.fill();ctx.shadowBlur=0;
+ ctx.lineWidth=6;ctx.strokeStyle="#ffe15b";ctx.stroke();
+ ctx.fillStyle=badge;ctx.beginPath();ctx.arc(65,64,31,0,Math.PI*2);ctx.fill();
+ ctx.font="bold 38px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#17334d";ctx.fillText(glyph,65,64);
+ ctx.font="bold 37px system-ui";ctx.textAlign="left";ctx.fillStyle="#fff5cc";ctx.fillText(name.length>24?name.slice(0,22)+"…":name,112,65);
  var tex=new THREE.CanvasTexture(canvas);tex.minFilter=THREE.LinearFilter;
  var sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
- sprite.position.set(point.x,13,point.z);sprite.scale.set(38,8.3,1);labelGroup.add(sprite);
+ sprite.position.set(point.x,14,point.z);sprite.scale.set(42,10.5,1);labelGroup.add(sprite);
 }
 function addPOI(name,lon,lat,color){
- var p=localPoint(lon,lat),ring=new THREE.Mesh(new THREE.TorusGeometry(2.35,.36,5,18),material(color));
- ring.rotation.x=-Math.PI/2;ring.position.set(p.x,0.38,p.z);markerGroup.add(ring);
- var pole=new THREE.Mesh(new THREE.CylinderGeometry(.25,.34,4.2,6),material("#e8dfc5"));
- pole.position.set(p.x,2.2,p.z);markerGroup.add(pole);
- var cap=new THREE.Mesh(new THREE.SphereGeometry(1.05,7,5),material(color));
- cap.position.set(p.x,4.4,p.z);markerGroup.add(cap);
+ var p=localPoint(lon,lat),ring=new THREE.Mesh(new THREE.TorusGeometry(2.8,.42,6,20),material(color));
+ ring.rotation.x=-Math.PI/2;ring.position.set(p.x,0.40,p.z);markerGroup.add(ring);
+ var pole=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,5.2,6),material("#ffe36a"));
+ pole.position.set(p.x,2.7,p.z);markerGroup.add(pole);
+ var cap=new THREE.Mesh(new THREE.IcosahedronGeometry(1.28,1),material(color));
+ cap.position.set(p.x,5.45,p.z);markerGroup.add(cap);
 }
 function addTrees(osmTrees,greenPolys){
  var positions=osmTrees.slice();
