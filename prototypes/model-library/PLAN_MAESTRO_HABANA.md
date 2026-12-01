@@ -31,6 +31,12 @@ La biblioteca contiene ahora **20 casas, 20 edificios genéricos, 11 piezas de e
 23. Estadio Latinoamericano.
 24. Quinta de los Molinos.
 
+## Nueva colección visual de vehículos
+
+Se incorporó al visor una colección inicial de **9 vehículos geométricos diferenciados**: almendrón clásico, familiar, Lada 2107, Moskvich, taxi, coco-taxi, bicitaxi, guagua y camión. Los modelos incluyen ruedas en ambos laterales para automóviles y camiones, y configuraciones de tres ruedas en los triciclos. Son prototipos estilizados que todavía deben recibir revisión de proporciones y referencias por modelo.
+
+Los vehículos visibles en el visor ya no se presentan como un único automóvil genérico. La lista de activos pendientes conserva variantes y transportes adicionales que todavía no están construidos.
+
 ## 93 activos pendientes de producción
 
 ### A. Transporte — 16
