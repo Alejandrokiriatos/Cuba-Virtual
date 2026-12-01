@@ -53,3 +53,13 @@ Se han separado dos pruebas para no confundir precisión cartográfica con apari
 - [Escena geométrica 3D](prototypes/wajay-validation/geometry/): dibuja calles, huellas de edificios extruidas, tejados y zonas verdes como geometría propia de videojuego, sin usar el mapa cartográfico como fondo.
 
 La escena geométrica es una prueba visual online, no un juego ni una reconstrucción aprobada. Las calles y huellas dependen de la cobertura OSM; alturas y vegetación no documentadas se aproximan solo para la presentación. El expediente de Wajay continúa en investigación y la aprobación geográfica exige una auditoría posterior contra fuentes verificadas.
+
+
+## Biblioteca geométrica reutilizable
+
+La biblioteca separada de modelos Three.js está en [prototypes/model-library](prototypes/model-library/):
+- [Abrir el visor 3D](prototypes/model-library/index.html).
+- [Catálogo de geometrías reutilizables](prototypes/model-library/catalog.js).
+- [Convenciones e integración](prototypes/model-library/README.md).
+
+La primera versión contiene 20 tipologías de viviendas, 20 de edificios, piezas de mobiliario urbano y módulos de calles de un sentido y doble sentido. Se perfeccionan y validan individualmente antes de poblar las zonas reales; la biblioteca no sustituye ni modifica la geografía verificada de Wajay.
