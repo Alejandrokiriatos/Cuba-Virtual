@@ -191,7 +191,7 @@ function init(){
  window.addEventListener("resize",function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
  buildList();showSelected();
  document.getElementById("loading").classList.add("hidden");
- window.__MODEL_LIBRARY_STATE={status:"ready",houses:records.houses.length,buildings:records.buildings.length,props:records.props.length,threeVersion:THREE.REVISION};
+ window.__MODEL_LIBRARY_STATE={status:"ready",houses:records.houses.length,buildings:records.buildings.length,props:records.props.length,landmarks:records.landmarks.length,plan:records.plan.length,threeVersion:THREE.REVISION};
  (function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);})();
 }
 try{init();}catch(e){document.getElementById("loadingText").textContent="Error al preparar los modelos: "+e.message;window.__MODEL_LIBRARY_STATE={status:"error",message:String(e)};}
