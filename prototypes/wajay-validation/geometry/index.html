@@ -316,8 +316,9 @@ function addBuilding(points,tags,id){
  var roofRoll=hash(id+"style")%100;
   var roofStyle=roofRoll<58?0:(roofRoll<84?1:(roofRoll<91&&height>6.5?2:3));
  var taggedRoof=tags["roof:colour"]||tags["roof:color"];
+ var flatRoofTones=["#bdb8ad","#d4cdbf","#aeb8b1","#c9b9a6","#c2c2ba","#aaa9a2"];
  var roofColor=(typeof taggedRoof==="string"&&(/^#[0-9a-fA-F]{6}$/.test(taggedRoof)||/^[a-zA-Z]{3,18}$/.test(taggedRoof)))
-  ?taggedRoof:(roofStyle===1?"#b8644a":(roofStyle===2?"#efe9dc":"#8f8b85"));
+  ?taggedRoof:(roofStyle===1?"#b8644a":(roofStyle===2?"#efe9dc":(roofStyle===3?"#a5a39a":flatRoofTones[hash(id+"roofTone")%flatRoofTones.length])));
  var roof=new THREE.Mesh(roofGeo,roofMaterial(roofColor));
  roof.position.y=0.12+height+0.18;buildingGroup.add(roof);
  // Una parte de las viviendas de huella rectangular recibe cubierta inclinada de teja.
@@ -688,9 +689,10 @@ function setupScene(){
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;renderer.setSize(w,h);
  renderer.setClearColor("#81cad8");document.getElementById("view").appendChild(renderer.domElement);
- var hemi=new THREE.HemisphereLight(0xffffff,0x8b9286,0.58);scene.add(hemi);
- var sun=new THREE.DirectionalLight(0xffffff,1.0);sun.position.set(-680,920,620);scene.add(sun);
- var ground=new THREE.Mesh(new THREE.PlaneGeometry(1700,1700),material("#a3cf70"));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
+ var hemi=new THREE.HemisphereLight(0xffffff,0x939b90,0.44);scene.add(hemi);
+ var sun=new THREE.DirectionalLight(0xffffff,0.82);sun.position.set(-520,820,1060);scene.add(sun);
+ // El terreno conserva el verde de la referencia sin quedar lavado por la iluminación Lambert.
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(4200,4200),new THREE.MeshBasicMaterial({color:"#7fb552"}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
  scene.add(greenGroup,roadGroup,streetDetailGroup,buildingGroup,windowGroup,treeGroup,labelGroup,markerGroup,streetGroup);
  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=100;controls.maxDistance=3600;controls.minZoom=.7;controls.maxZoom=7;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
  document.getElementById("bReset").addEventListener("click",resetCamera);
@@ -709,9 +711,9 @@ function resetCamera(){
  labelGroup.visible=true;var b=document.getElementById("bDetail");if(b)b.textContent="Vista de calle";
 }
 function showDetailCamera(){
- detailCameraActive=true;labelGroup.visible=false;var focus=getBuildingFocus();camera.zoom=2.6;
- // Distancia mayor que minDistance y ángulo isométrico real: evita que OrbitControls aleje la cámara.
- controls.target.set(focus.x,2.5,focus.z);camera.position.set(focus.x+250,242.5,focus.z+250);controls.minDistance=100;controls.update();
+ detailCameraActive=true;labelGroup.visible=false;var focus=getBuildingFocus();camera.zoom=5.0;
+ // Encuadre de manzanas, con distancia suficiente para que OrbitControls no expulse la cámara.
+ controls.target.set(focus.x,2.5,focus.z);camera.position.set(focus.x+280,398,focus.z+280);controls.minDistance=100;controls.update();
  var b=document.getElementById("bDetail");if(b)b.textContent="Volver al mapa";
 }
 function animate(){
