@@ -60,6 +60,7 @@ La escena geométrica es una prueba visual online, no un juego ni una reconstruc
 La biblioteca separada de modelos Three.js está en [prototypes/model-library](prototypes/model-library/):
 - [Abrir el visor 3D](prototypes/model-library/index.html).
 - [Catálogo de geometrías reutilizables](prototypes/model-library/catalog.js).
+- [Plan maestro de modelos de La Habana](prototypes/model-library/PLAN_MAESTRO_HABANA.md).
 - [Convenciones e integración](prototypes/model-library/README.md).
 
-La primera versión contiene 20 tipologías de viviendas, 20 de edificios, piezas de mobiliario urbano y módulos de calles de un sentido y doble sentido. Se perfeccionan y validan individualmente antes de poblar las zonas reales; la biblioteca no sustituye ni modifica la geografía verificada de Wajay.
+La biblioteca reúne 20 tipologías de viviendas, 20 de edificios, 11 piezas de entorno, módulos de calles y 24 modelos emblemáticos estilizados. El plan maestro enumera otros 93 activos por crear, incluidos vehículos, comercios, infraestructura y otros hitos patrimoniales. Los monumentos son primeras versiones geométricas: deben refinarse con referencias visuales antes de aprobarlos. La biblioteca no sustituye ni modifica la geografía verificada de Wajay.
