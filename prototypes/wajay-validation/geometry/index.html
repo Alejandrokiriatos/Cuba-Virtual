@@ -78,7 +78,7 @@ function material(color,extra){
 function roofMaterial(color){
  if(roofMaterials[color])return roofMaterials[color];
  // Color limpio: sin patrones repetidos que produzcan moiré al alejar la cámara.
- roofMaterials[color]=new THREE.MeshLambertMaterial({color:color,side:THREE.DoubleSide});
+ roofMaterials[color]=new THREE.MeshBasicMaterial({color:color,side:THREE.DoubleSide});
  return roofMaterials[color];
 }
 var facadeMaterials={};
