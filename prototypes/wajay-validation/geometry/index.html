@@ -692,7 +692,7 @@ function setupScene(){
  var hemi=new THREE.HemisphereLight(0xffffff,0x939b90,0.44);scene.add(hemi);
  var sun=new THREE.DirectionalLight(0xffffff,0.82);sun.position.set(-520,820,1060);scene.add(sun);
  // El terreno conserva el verde de la referencia sin quedar lavado por la iluminación Lambert.
- var ground=new THREE.Mesh(new THREE.PlaneGeometry(4200,4200),new THREE.MeshBasicMaterial({color:"#7fb552"}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),new THREE.MeshBasicMaterial({color:"#7fb552"}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
  scene.add(greenGroup,roadGroup,streetDetailGroup,buildingGroup,windowGroup,treeGroup,labelGroup,markerGroup,streetGroup);
  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=100;controls.maxDistance=3600;controls.minZoom=.7;controls.maxZoom=7;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
  document.getElementById("bReset").addEventListener("click",resetCamera);
@@ -706,12 +706,12 @@ function getBuildingFocus(){
  return buildingFocusCount?{x:buildingFocusX/buildingFocusCount,z:buildingFocusZ/buildingFocusCount}:{x:0,z:0};
 }
 function resetCamera(){
- detailCameraActive=false;var focus=getBuildingFocus();camera.zoom=1;
+ detailCameraActive=false;var focus=getBuildingFocus();camera.zoom=1;camera.updateProjectionMatrix();
  camera.position.set(focus.x+860,950,focus.z+860);controls.target.set(focus.x,2,focus.z);controls.minDistance=100;controls.update();
  labelGroup.visible=true;var b=document.getElementById("bDetail");if(b)b.textContent="Vista de calle";
 }
 function showDetailCamera(){
- detailCameraActive=true;labelGroup.visible=false;var focus=getBuildingFocus();camera.zoom=5.0;
+ detailCameraActive=true;labelGroup.visible=false;var focus=getBuildingFocus();camera.zoom=5.0;camera.updateProjectionMatrix();
  // Encuadre de manzanas, con distancia suficiente para que OrbitControls no expulse la cámara.
  controls.target.set(focus.x,2.5,focus.z);camera.position.set(focus.x+280,398,focus.z+280);controls.minDistance=100;controls.update();
  var b=document.getElementById("bDetail");if(b)b.textContent="Volver al mapa";
