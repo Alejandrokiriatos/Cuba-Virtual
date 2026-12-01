@@ -2,7 +2,7 @@
 
 ## Estado del catálogo
 
-La biblioteca contiene ahora **20 casas, 20 edificios genéricos, 11 piezas de entorno, 3 vistas de calles y 24 modelos emblemáticos estilizados**. También registra **70 activos adicionales pendientes**. Los monumentos son primeras versiones geométricas para revisión, no réplicas arquitectónicas finales ni aprobaciones de precisión.
+La biblioteca contiene ahora **20 casas, 20 edificios genéricos, 11 piezas de entorno, 3 vistas de calles y 24 modelos emblemáticos estilizados**. También registra **93 activos adicionales pendientes**. Los monumentos son primeras versiones geométricas para revisión, no réplicas arquitectónicas finales ni aprobaciones de precisión.
 
 ## 24 lugares emblemáticos ya incorporados al visor
 
@@ -31,7 +31,7 @@ La biblioteca contiene ahora **20 casas, 20 edificios genéricos, 11 piezas de e
 23. Estadio Latinoamericano.
 24. Quinta de los Molinos.
 
-## 70 activos pendientes de producción
+## 93 activos pendientes de producción
 
 ### A. Transporte — 16
 1. Almendrón clásico, sedán de los años cincuenta.
@@ -103,7 +103,7 @@ La biblioteca contiene ahora **20 casas, 20 edificios genéricos, 11 piezas de e
 59. Músicos y artistas callejeros.
 60. Animales urbanos: perros, gatos y aves comunes.
 
-### F. Detalles arquitectónicos y patrimonio — 9
+### F. Detalles arquitectónicos y patrimonio — 10
 61. Casa solar o ciudadela habanera, con patio, pasillos y cuarterías.
 62. Portal corrido típico de Centro Habana.
 63. Rejas, cancelas y portones coloniales.
@@ -115,7 +115,32 @@ La biblioteca contiene ahora **20 casas, 20 edificios genéricos, 11 piezas de e
 69. Cúpulas, torres y campanarios modulares.
 70. Interior básico de viviendas y comercios.
 
-El inventario suma 70 activos. El contador de Plan Habana se calcula directamente desde el catálogo interactivo.
+El inventario suma 93 activos. El contador de Plan Habana se calcula directamente desde el catálogo interactivo.
+
+### G. Otros hitos patrimoniales de La Habana — 23
+71. Castillo de San Salvador de la Punta.
+72. Hotel Habana Riviera.
+73. Hotel Iberostar Grand Packard.
+74. Hotel Inglaterra.
+75. Hotel Sevilla.
+76. Hotel Ambos Mundos.
+77. Hotel Saratoga.
+78. Edificio López Serrano.
+79. Palacio Aldama.
+80. Palacio de las Convenciones.
+81. Teatro Nacional de Cuba.
+82. Edificio Seguro Médico.
+83. Fábrica de Tabacos Partagás.
+84. Iglesia y Convento de San Francisco de Asís.
+85. Iglesia de Paula.
+86. El Templete.
+87. Fuente de la India.
+88. Monumento a los Ocho Estudiantes de Medicina.
+89. Antiguos Almacenes San José.
+90. Palacio del Segundo Cabo.
+91. Casa Natal de José Martí.
+92. Fábrica de Arte Cubano.
+93. Edificio Radiocentro y Cine Yara.
 
 ## Orden recomendado
 
