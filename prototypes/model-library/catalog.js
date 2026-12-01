@@ -49,10 +49,24 @@ var BUILDINGS=[
 {id:"b19",name:"Estación de servicio",era:"Servicios",floors:1,w:12,d:9,h:4.2,color:"#ded8c6",trim:"#f5eee0",roof:"flat",windows:3,canopy:true,shop:true,description:"Pabellón pequeño con marquesina independiente para surtidores."},
 {id:"b20",name:"Edificio mixto con soportales",era:"Mixto",floors:4,w:17,d:12,h:14.0,color:"#d5b79d",trim:"#f1dfca",roof:"flat",windows:5,portal:true,columns:5,shop:true,balcony:true,balconyFloors:[2,3],description:"Soportales comerciales abajo y viviendas con balcones arriba."}
 ];
+
+/* Paleta caribeña de alto contraste: cada volumen conserva su tipología,
+ * pero las fachadas ganan color para una lectura de videojuego.
+ */
+var HOUSE_PALETTE=["#f2bd55","#4fb8c5","#e77d67","#7dbb66","#be8fd2","#edd16b","#d98b51","#58a7dd","#cf6f9c","#79c4ae","#d8a35d","#8cb6e8","#ec8d91","#a4bd63","#b699d8","#e3bd78","#6fc0bc","#dc7861","#a7bbd3","#e5a45a"];
+var BUILDING_PALETTE=["#e9b75b","#62b7c7","#d98468","#9dbb61","#b997d8","#e4c36c","#789dcc","#d68b9c","#73b9a5","#d5a16e","#8aabc8","#d7c16c","#78aab5","#d98d5d","#a9b67a","#c29bd1","#75b8a0","#ddaa62","#7f9ec4","#c8a77b"];
+HOUSES.forEach(function(item,index){item.color=HOUSE_PALETTE[index%HOUSE_PALETTE.length];});
+BUILDINGS.forEach(function(item,index){item.color=BUILDING_PALETTE[index%BUILDING_PALETTE.length];});
+
 var mats={};
+function vividColor(THREE,color){
+ var c=new THREE.Color(color),hsl={};c.getHSL(hsl);
+ if(hsl.s>.10&&hsl.l>.13&&hsl.l<.94){hsl.s=Math.min(.96,hsl.s*1.58);hsl.l=Math.min(.88,Math.max(.16,hsl.l*1.025));c.setHSL(hsl.h,hsl.s,hsl.l);}
+ return c;
+}
 function mat(THREE,color,extra){
  var key=color+"|"+(extra&&extra.key||"");
- if(!mats[key])mats[key]=new THREE.MeshLambertMaterial(Object.assign({color:color},extra&&extra.options||{}));
+ if(!mats[key])mats[key]=new THREE.MeshLambertMaterial(Object.assign({color:vividColor(THREE,color)},extra&&extra.options||{}));
  return mats[key];
 }
 function box(THREE,parent,w,h,d,x,y,z,color,opts){
