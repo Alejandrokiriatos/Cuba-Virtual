@@ -114,8 +114,10 @@ function polyShape(points){
 function addArea(points,color,opacity){
  var shape=polyShape(points);if(!shape)return;
  var geo=new THREE.ShapeGeometry(shape);geo.rotateX(-Math.PI/2);
- var mat=material(color,opacity===undefined?"":String(opacity));
- if(opacity!==undefined){mat=material(color,{transparent:true,opacity:opacity,depthWrite:false});}
+ // Las superficies de uso del suelo suelen solaparse en OSM; no deben pelear por el mismo píxel del z-buffer.
+ var mat=material(color).clone();
+ if(opacity!==undefined){mat.transparent=true;mat.opacity=opacity;}
+ mat.depthWrite=false;mat.polygonOffset=true;mat.polygonOffsetFactor=-1;mat.polygonOffsetUnits=-1;
  var mesh=new THREE.Mesh(geo,mat);mesh.position.y=0.035;mesh.receiveShadow=false;greenGroup.add(mesh);
 }
 function pointInPolygon(p,poly){
