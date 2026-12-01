@@ -583,6 +583,8 @@ function addTrees(osmTrees,greenPolys){
  if(!positions.length)return;
  // Palmeras low-poly: troncos y hojas reutilizados mediante instancias para mantener buen rendimiento móvil.
  positions=positions.slice(0,220);
+ var shadePositions=positions.filter(function(p,i){return i%4===0;});
+ positions=positions.filter(function(p,i){return i%4!==0;});
  var trunkGeo=new THREE.CylinderGeometry(.36,.62,7.3,6);trunkGeo.translate(0,3.65,0);
  // Cada fronda se forma con segmentos curvos y anchos variables, no con dos triángulos simples.
  var leafGeo=new THREE.BufferGeometry(),leafPositions=[],leafIndices=[];
@@ -596,7 +598,7 @@ function addTrees(osmTrees,greenPolys){
  }
  leafGeo.setAttribute("position",new THREE.Float32BufferAttribute(leafPositions,3));
  leafGeo.setIndex(leafIndices);leafGeo.computeVertexNormals();
- var trunkMat=material("#67432c"),leafMat=new THREE.MeshLambertMaterial({color:"#347d3e",side:THREE.DoubleSide});
+ var trunkMat=material("#744326"),leafMat=new THREE.MeshLambertMaterial({color:"#28b943",side:THREE.DoubleSide});
  var trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,positions.length);
  var leaves=new THREE.InstancedMesh(leafGeo,leafMat,positions.length*7);
  var crowns=new THREE.InstancedMesh(new THREE.SphereGeometry(.66,7,5),leafMat,positions.length);
@@ -614,7 +616,20 @@ function addTrees(osmTrees,greenPolys){
  trunks.instanceMatrix.needsUpdate=true;treeGroup.add(trunks);
  leaves.instanceMatrix.needsUpdate=true;treeGroup.add(leaves);
  crowns.instanceMatrix.needsUpdate=true;treeGroup.add(crowns);
- treeCount=positions.length;
+ // Árboles de sombra de copa ancha, con tres tonos verdes para dar volumen y variedad.
+ if(shadePositions.length){
+  var shadeTrunkGeo=new THREE.CylinderGeometry(.30,.48,4.0,6);shadeTrunkGeo.translate(0,2,0);
+  var shadeTrunks=new THREE.InstancedMesh(shadeTrunkGeo,material("#80502d"),shadePositions.length),crownGeo=new THREE.IcosahedronGeometry(1,1);
+  var crownA=new THREE.InstancedMesh(crownGeo,material("#249d43"),shadePositions.length),crownB=new THREE.InstancedMesh(crownGeo,material("#48c93d"),shadePositions.length),crownC=new THREE.InstancedMesh(crownGeo,material("#168b55"),shadePositions.length),d2=new THREE.Object3D();
+  shadePositions.forEach(function(p,i){var sc=.90+random01(i+"shade")*.55;
+   d2.position.set(p.x,0,p.z);d2.scale.setScalar(sc);d2.updateMatrix();shadeTrunks.setMatrixAt(i,d2.matrix);
+   d2.position.set(p.x,4.35*sc,p.z);d2.scale.set(2.05*sc,1.55*sc,1.85*sc);d2.updateMatrix();crownA.setMatrixAt(i,d2.matrix);
+   d2.position.set(p.x-1.05*sc,3.95*sc,p.z+.32*sc);d2.scale.set(1.30*sc,1.15*sc,1.35*sc);d2.updateMatrix();crownB.setMatrixAt(i,d2.matrix);
+   d2.position.set(p.x+1.0*sc,4.0*sc,p.z-.25*sc);d2.scale.set(1.28*sc,1.18*sc,1.32*sc);d2.updateMatrix();crownC.setMatrixAt(i,d2.matrix);
+  });
+  shadeTrunks.instanceMatrix.needsUpdate=true;crownA.instanceMatrix.needsUpdate=true;crownB.instanceMatrix.needsUpdate=true;crownC.instanceMatrix.needsUpdate=true;treeGroup.add(shadeTrunks,crownA,crownB,crownC);
+ }
+ treeCount=positions.length+shadePositions.length;
 }
 function addStreetLights(paths){
  var samples=[];
