@@ -92,12 +92,12 @@ function facadeMaterial(color){
 }
 function roadSurfaceMaterial(){
  if(roadTextureMaterial)return roadTextureMaterial;
- roadTextureMaterial=new THREE.MeshLambertMaterial({color:"#454b4d"});
+ roadTextureMaterial=new THREE.MeshLambertMaterial({color:"#35434d"});
  return roadTextureMaterial;
 }
 function sidewalkSurfaceMaterial(){
  if(sidewalkTextureMaterial)return sidewalkTextureMaterial;
- sidewalkTextureMaterial=new THREE.MeshLambertMaterial({color:"#c9c3b5"});
+ sidewalkTextureMaterial=new THREE.MeshLambertMaterial({color:"#e7cb85"});
  return sidewalkTextureMaterial;
 }
 function polyShape(points){
@@ -180,13 +180,13 @@ function addRoad(points,width,color){
  // Acera de hormigón en ambos lados: losas visibles, textura fina y unión con el bordillo.
  if(width>=3.2){
   var sidewalkMat=sidewalkSurfaceMaterial();
-  makeStrip(.92,.095,"#c9c3b5",-(width/2+.58),sidewalkMat);
-  makeStrip(.92,.095,"#c9c3b5", width/2+.58,sidewalkMat);
+  makeStrip(1.30,.095,"#e7cb85",-(width/2+.74),sidewalkMat);
+  makeStrip(1.30,.095,"#e7cb85", width/2+.74,sidewalkMat);
   // Bordillo bajo y estrecho, con la acera pegada a su canto exterior.
-  makeStrip(.22,.151,"#858579",-(width/2+.06));
-  makeStrip(.22,.151,"#858579", width/2+.06);
-  makeStrip(.045,.158,"#ded7c4",-(width/2+.17));
-  makeStrip(.045,.158,"#ded7c4", width/2+.17);
+  makeStrip(.22,.151,"#d0a951",-(width/2+.06));
+  makeStrip(.22,.151,"#d0a951", width/2+.06);
+  makeStrip(.045,.158,"#fff0ae",-(width/2+.17));
+  makeStrip(.045,.158,"#fff0ae", width/2+.17);
  }
  // Calzada con grano fino y variación tonal; caminos estrechos conservan su acabado sencillo.
  makeStrip(width,.118,color,0,width>=3.2?roadSurfaceMaterial():null);
@@ -201,7 +201,7 @@ function addStreetSurfaceDetails(points,width){
   var nx=-dz/len,nz=dx/len,angle=Math.atan2(-dz,dx);
   while(distance+len>=nextJoint){
    var t=(nextJoint-distance)/len,x=a.x+dx*t,z=a.z+dz*t;
-   var offset=width/2+.58;
+   var offset=width/2+.74;
    sidewalkJointSamples.push({x:x+nx*offset,z:z+nz*offset,angle:angle});
    sidewalkJointSamples.push({x:x-nx*offset,z:z-nz*offset,angle:angle});
    nextJoint+=5.2;
@@ -685,16 +685,16 @@ function addStreetLife(paths){
 function setupScene(){
  // Los grupos se crean después de cargar Three.js; antes window.THREE aún no existe.
  buildingGroup=new THREE.Group();windowGroup=new THREE.Group();roadGroup=new THREE.Group();streetDetailGroup=new THREE.Group();greenGroup=new THREE.Group();treeGroup=new THREE.Group();labelGroup=new THREE.Group();markerGroup=new THREE.Group();streetGroup=new THREE.Group();
- scene=new THREE.Scene();scene.background=new THREE.Color("#81cad8");scene.fog=new THREE.Fog("#81cad8",2600,6200);
+ scene=new THREE.Scene();scene.background=new THREE.Color("#45c6ec");scene.fog=new THREE.Fog("#45c6ec",2600,6200);
  var w=window.innerWidth,h=window.innerHeight;
- camera=new THREE.OrthographicCamera(-w/2,w/2,h/2,-h/2,0.1,12000);camera.position.set(860,950,860);camera.zoom=1;cameraBaseHeight=1400;updateCameraFrustum();
+ camera=new THREE.OrthographicCamera(-w/2,w/2,h/2,-h/2,0.1,12000);camera.position.set(820,1120,820);camera.zoom=1;cameraBaseHeight=1400;updateCameraFrustum();
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;renderer.setSize(w,h);
- renderer.setClearColor("#81cad8");document.getElementById("view").appendChild(renderer.domElement);
- var hemi=new THREE.HemisphereLight(0xffffff,0x939b90,0.44);scene.add(hemi);
- var sun=new THREE.DirectionalLight(0xffffff,0.82);sun.position.set(-520,820,1060);scene.add(sun);
+ renderer.setClearColor("#45c6ec");document.getElementById("view").appendChild(renderer.domElement);
+ var hemi=new THREE.HemisphereLight(0xffffff,0x4a7540,0.72);scene.add(hemi);
+ var sun=new THREE.DirectionalLight(0xfff0cb,1.04);sun.position.set(-520,820,1060);scene.add(sun);
  // El terreno conserva el verde de la referencia sin quedar lavado por la iluminación Lambert.
- var ground=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),new THREE.MeshBasicMaterial({color:"#7fb552"}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),new THREE.MeshBasicMaterial({color:"#72c943"}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
  scene.add(greenGroup,roadGroup,streetDetailGroup,buildingGroup,windowGroup,treeGroup,labelGroup,markerGroup,streetGroup);
  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=100;controls.maxDistance=3600;controls.minZoom=.7;controls.maxZoom=7;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
  document.getElementById("bReset").addEventListener("click",resetCamera);
@@ -709,7 +709,7 @@ function getBuildingFocus(){
 }
 function resetCamera(){
  detailCameraActive=false;var focus=getBuildingFocus();camera.zoom=1;camera.updateProjectionMatrix();
- camera.position.set(focus.x+860,950,focus.z+860);controls.target.set(focus.x,2,focus.z);controls.minDistance=100;controls.update();
+ camera.position.set(focus.x+820,1120,focus.z+820);controls.target.set(focus.x,2,focus.z);controls.minDistance=100;controls.update();
  labelGroup.visible=true;var b=document.getElementById("bDetail");if(b)b.textContent="Vista de calle";
 }
 function showDetailCamera(){
@@ -753,7 +753,7 @@ function buildFromOSM(data){
    var roadId=roadKey<roadReverse?roadKey:roadReverse;
    if(seenRoads[roadId])return;
    seenRoads[roadId]=true;
-   var c=(tags.highway==="primary"||tags.highway==="secondary")?"#343b40":(tags.highway==="tertiary"?"#42494e":"#4b5256");
+   var c=(tags.highway==="primary"||tags.highway==="secondary")?"#293b49":(tags.highway==="tertiary"?"#344b56":"#3c515a");
    var rw=roadWidth(tags);addRoad(pts,rw,c);addRoadMarkings(pts,rw);collectRoadJunctions(pts,rw,roadJunctions);roadCount++;
    if(["primary","secondary","tertiary","residential","unclassified"].indexOf(tags.highway)>=0)streetlightPaths.push({points:pts,id:el.id,width:rw});
    if(tags.name&&streetNames<34){addStreetLabel(tags.name,pts);streetNames++;}
@@ -763,13 +763,13 @@ function buildFromOSM(data){
   if(tags.building&&closed){addBuilding(pts,tags,el.id);return;}
   if(!closed)return;
   var isGreen=false,color="#a7b98e";
-  if(tags.leisure==="park"||tags.leisure==="garden"){color="#548c4d";isGreen=true;}
-  else if(tags.landuse==="forest"||tags.natural==="wood"){color="#356b3d";isGreen=true;}
-  else if(tags.landuse==="grass"||tags.landuse==="meadow"||tags.natural==="grassland"){color="#79a94f";isGreen=true;}
-  else if(tags.landuse==="orchard"){color="#829c43";isGreen=true;}
-  else if(tags.landuse==="residential"){color="#a5b38f";}
-  else if(tags.natural==="water"||tags.landuse==="reservoir"){color="#6caabd";}
-  else if(tags.landuse==="farmland"){color="#aab77b";}
+  if(tags.leisure==="park"||tags.leisure==="garden"){color="#39b94a";isGreen=true;}
+  else if(tags.landuse==="forest"||tags.natural==="wood"){color="#258b45";isGreen=true;}
+  else if(tags.landuse==="grass"||tags.landuse==="meadow"||tags.natural==="grassland"){color="#8add3e";isGreen=true;}
+  else if(tags.landuse==="orchard"){color="#b7d82c";isGreen=true;}
+  else if(tags.landuse==="residential"){color="#c6b95d";}
+  else if(tags.natural==="water"||tags.landuse==="reservoir"){color="#20b9d7";}
+  else if(tags.landuse==="farmland"){color="#d5c43e";}
   else return;
   addArea(pts,color);
   if(isGreen)greenPolys.push(pts);
