@@ -701,7 +701,7 @@ function animate(){
  requestAnimationFrame(animate);
  if(controls)controls.update();
  if(controls&&buildingGroup&&windowGroup){
-  var viewDistance=controls.getDistance();
+  var viewDistance=camera.position.distanceTo(controls.target);
   // Los detalles pequeños aparecen solo en primer plano: a distancia generan líneas y aliasing.
   windowGroup.visible=buildingGroup.visible&&viewDistance<760;
   streetDetailGroup.visible=roadGroup.visible&&viewDistance<980;
