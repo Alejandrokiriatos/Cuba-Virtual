@@ -45,8 +45,8 @@ var sidewalkJointSamples=[],roadDrainSamples=[],roadManholeSamples=[];
 var windowVertices=[],windowIndices=[],doorVertices=[],doorIndices=[],frameVertices=[],frameIndices=[];
 var glassVertices=[],glassIndices=[],shutterVertices=[],shutterIndices=[],accentVertices=[],accentIndices=[];
 var materials={},roofMaterials={},facadeMaterials={},roadTextureMaterial=null,sidewalkTextureMaterial=null;
-var CUBITA_PALETTES=[["#f3f2ee","#cfcdc6","#ffffff"],["#2b2b31","#1b1b20","#3d3d46"],["#cf3a45","#a02630","#e55560"],["#f0e3c6","#cdbf9f","#faf0d8"],["#2f9ea4","#237c82","#4bbcc2"],["#28345f","#1a2345","#3a4a80"]];
-var CUBITA_AWNING_COLORS=["#e04a55","#2fb0a8","#f2c230","#3b6fc0","#e58ab0"];
+var CUBITA_PALETTES=[["#ff654d","#c83c36","#ff9575"],["#10b9d6","#087e9c","#55e1ed"],["#ffad18","#d87408","#ffda55"],["#59d63f","#2f9631","#9bf16a"],["#b94bdf","#7830a8","#e08bff"],["#2878ed","#174a9e","#72b5ff"],["#f33f88","#aa285b","#ff8fbd"],["#12b995","#087b70","#5ce6bd"],["#ef7130","#b44320","#ffb16c"],["#d9c52c","#9a8615","#f5e66b"],["#f34a3b","#a92e32","#ff9585"],["#318fcb","#225b9b","#73d2ef"],["#8ccf28","#4c8d1e","#c4ed57"],["#e35baf","#9b347d","#ffa0df"]];
+var CUBITA_AWNING_COLORS=["#ff3e65","#08c5c8","#ffcf20","#2878ed","#f35ca8","#ff7a22","#54d63f"];
 var loading=document.getElementById("loading"),loadingText=document.getElementById("loadingText");
 window.__WAJAY_RENDER_STATE={status:"loading",message:"Preparando motor 3D"};
 function setProgress(percent,status,detail,indeterminate){
@@ -287,8 +287,9 @@ function parseHeight(tags,id){
 }
 function buildingColor(tags,id){
  var kind=tags.building||"yes",tagged=tags["building:colour"]||tags["building:color"]||tags.colour||tags.color;
- if(typeof tagged==="string"&&(/^#[0-9a-fA-F]{6}$/.test(tagged)||/^[a-zA-Z]{3,18}$/.test(tagged)))return tagged;
- if(kind==="industrial"||kind==="warehouse")return ["#aebdb7","#b8b7ad","#9eafa8"][hash(id)%3];
+ // Colores etiquetados solo si ya son intensos; blancos y grises se reemplazan por tonos de juego.
+ if(typeof tagged==="string"&&(/^#[0-9a-fA-F]{6}$/.test(tagged)||/^[a-zA-Z]{3,18}$/.test(tagged))){try{var tc=new THREE.Color(tagged),th={};tc.getHSL(th);if(th.s>.22&&th.l>.22&&th.l<.84)return tagged;}catch(e){}}
+ if(kind==="industrial"||kind==="warehouse")return ["#ff922e","#16b9d0","#ed4e42","#78c943"][hash(id)%4];
  return CUBITA_PALETTES[hash(id)%CUBITA_PALETTES.length][0];
 }
 function pushWallQuad(vertices,indices,cx,cz,tx,tz,nx,nz,width,height,yBottom,customOffset){
@@ -316,9 +317,10 @@ function addBuilding(points,tags,id){
  var roofRoll=hash(id+"style")%100;
   var roofStyle=roofRoll<58?0:(roofRoll<84?1:(roofRoll<91&&height>6.5?2:3));
  var taggedRoof=tags["roof:colour"]||tags["roof:color"];
- var flatRoofTones=["#bdb8ad","#d4cdbf","#aeb8b1","#c9b9a6","#c2c2ba","#aaa9a2"];
- var roofColor=(typeof taggedRoof==="string"&&(/^#[0-9a-fA-F]{6}$/.test(taggedRoof)||/^[a-zA-Z]{3,18}$/.test(taggedRoof)))
-  ?taggedRoof:(roofStyle===1?"#b8644a":(roofStyle===2?"#efe9dc":(roofStyle===3?"#a5a39a":flatRoofTones[hash(id+"roofTone")%flatRoofTones.length])));
+ var flatRoofTones=["#c94c35","#e66b25","#1d78bc","#0eaaa2","#a947c7","#d9b820","#4f913c","#bd3f72","#3155a9"];
+ var roofTagged=false;
+ if(typeof taggedRoof==="string"&&(/^#[0-9a-fA-F]{6}$/.test(taggedRoof)||/^[a-zA-Z]{3,18}$/.test(taggedRoof))){try{var trc=new THREE.Color(taggedRoof),trh={};trc.getHSL(trh);roofTagged=trh.s>.20&&trh.l>.18&&trh.l<.86;}catch(e){}}
+ var roofColor=roofTagged?taggedRoof:(roofStyle===1?"#c94c35":(roofStyle===2?"#ffca32":(roofStyle===3?"#246db2":flatRoofTones[hash(id+"roofTone")%flatRoofTones.length])));
  var roof=new THREE.Mesh(roofGeo,roofMaterial(roofColor));
  roof.position.y=0.12+height+0.18;buildingGroup.add(roof);
  // Una parte de las viviendas de huella rectangular recibe cubierta inclinada de teja.
@@ -355,7 +357,7 @@ function addBuilding(points,tags,id){
   var dcx=0,dcz=0;points.forEach(function(p){dcx+=p.x;dcz+=p.z;});dcx/=points.length;dcz/=points.length;
   var minExtent=Infinity;points.forEach(function(p){minExtent=Math.min(minExtent,Math.sqrt((p.x-dcx)*(p.x-dcx)+(p.z-dcz)*(p.z-dcz)));});
   var radius=Math.max(.55,Math.min(1.55,minExtent*.30));
-  var dome=new THREE.Mesh(new THREE.SphereGeometry(radius,14,8,0,Math.PI*2,0,Math.PI/2),material("#efe9dc"));dome.position.set(dcx,.12+height+.18,dcz);buildingGroup.add(dome);
+  var dome=new THREE.Mesh(new THREE.SphereGeometry(radius,14,8,0,Math.PI*2,0,Math.PI/2),material("#ffc83c"));dome.position.set(dcx,.12+height+.18,dcz);buildingGroup.add(dome);
   var finial=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.48,6),material("#c9b88a"));finial.position.set(dcx,.12+height+.18+radius+.22,dcz);buildingGroup.add(finial);
  }else if(roofStyle===3&&points.length>=4){
   var ucx=0,ucz=0;points.forEach(function(p){ucx+=p.x;ucz+=p.z;});ucx/=points.length;ucz/=points.length;
@@ -365,14 +367,14 @@ function addBuilding(points,tags,id){
    var upperGeo=new THREE.ExtrudeGeometry(upperShape,{depth:upperHeight,bevelEnabled:false,steps:1,curveSegments:1});upperGeo.rotateX(-Math.PI/2);
    var upper=new THREE.Mesh(upperGeo,facadeMaterial(color));upper.position.y=.12+height;buildingGroup.add(upper);
    var upperRoofGeo=new THREE.ShapeGeometry(upperShape);upperRoofGeo.rotateX(-Math.PI/2);
-   var upperRoof=new THREE.Mesh(upperRoofGeo,roofMaterial("#8f8b85"));upperRoof.position.y=.12+height+upperHeight+.16;buildingGroup.add(upperRoof);
+   var upperRoof=new THREE.Mesh(upperRoofGeo,roofMaterial("#205b91"));upperRoof.position.y=.12+height+upperHeight+.16;buildingGroup.add(upperRoof);
   }
  }else if(roofStyle===0&&hash(id+"service")%100<35){
   var cxRoof=0,czRoof=0,roofPointCount=points.length;
   if(roofPointCount>1&&Math.abs(points[0].x-points[roofPointCount-1].x)<.02&&Math.abs(points[0].z-points[roofPointCount-1].z)<.02)roofPointCount--;
   for(var rp=0;rp<roofPointCount;rp++){cxRoof+=points[rp].x;czRoof+=points[rp].z;}
   cxRoof/=Math.max(1,roofPointCount);czRoof/=Math.max(1,roofPointCount);
-  var serviceBox=new THREE.Mesh(new THREE.BoxGeometry(.82,.30,.70),material("#dededb"));serviceBox.position.set(cxRoof,.12+height+.33,czRoof);buildingGroup.add(serviceBox);
+  var serviceBox=new THREE.Mesh(new THREE.BoxGeometry(.82,.30,.70),material("#16b6c6"));serviceBox.position.set(cxRoof,.12+height+.33,czRoof);buildingGroup.add(serviceBox);
  }
  // Depósitos de agua centrados sobre la cubierta, no sobre un vértice de la huella.
  if(["yes","house","residential","apartments","detached","semidetached_house"].indexOf(tags.building||"yes")>=0&&hash(id+"tank")%7===0&&height>3.5){
@@ -494,8 +496,8 @@ function addBuilding(points,tags,id){
 }
 function createPorches(){
  if(!porchData.length)return;
- var roofs=new THREE.InstancedMesh(new THREE.BoxGeometry(2.9,.16,1.02),material("#cdbb9e"),porchData.length);
- var columns=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,2.18,.13),material("#e8dcc6"),porchData.length*2);
+ var roofs=new THREE.InstancedMesh(new THREE.BoxGeometry(2.9,.16,1.02),material("#ffca3c"),porchData.length);
+ var columns=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,2.18,.13),material("#ffe36b"),porchData.length*2);
  var dummy=new THREE.Object3D();
  porchData.forEach(function(p,i){
   dummy.position.set(p.x+p.nx*.52,2.34,p.z+p.nz*.52);
@@ -510,7 +512,7 @@ function createPorches(){
  buildingGroup.add(roofs,columns);
 }
 function createFacadeDetails(){
- if(frameVertices.length){var fg=new THREE.BufferGeometry();fg.setAttribute("position",new THREE.Float32BufferAttribute(frameVertices,3));fg.setIndex(frameIndices);fg.computeVertexNormals();windowGroup.add(new THREE.Mesh(fg,new THREE.MeshLambertMaterial({color:"#f6f6f2",side:THREE.DoubleSide})));}
+ if(frameVertices.length){var fg=new THREE.BufferGeometry();fg.setAttribute("position",new THREE.Float32BufferAttribute(frameVertices,3));fg.setIndex(frameIndices);fg.computeVertexNormals();windowGroup.add(new THREE.Mesh(fg,new THREE.MeshLambertMaterial({color:"#ffe45a",side:THREE.DoubleSide})));}
  if(windowVertices.length){
   var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(windowVertices,3));g.setIndex(windowIndices);g.computeVertexNormals();
   windowGroup.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:"#141c33",side:THREE.DoubleSide})));
@@ -521,15 +523,15 @@ function createFacadeDetails(){
  }
  if(glassVertices.length){
   var gg=new THREE.BufferGeometry();gg.setAttribute("position",new THREE.Float32BufferAttribute(glassVertices,3));gg.setIndex(glassIndices);gg.computeVertexNormals();
-  windowGroup.add(new THREE.Mesh(gg,new THREE.MeshLambertMaterial({color:"#5d8291",side:THREE.DoubleSide,transparent:true,opacity:.72})));
+  windowGroup.add(new THREE.Mesh(gg,new THREE.MeshLambertMaterial({color:"#28c3df",side:THREE.DoubleSide,transparent:true,opacity:.88})));
  }
  if(shutterVertices.length){
   var sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.Float32BufferAttribute(shutterVertices,3));sg.setIndex(shutterIndices);sg.computeVertexNormals();
-  windowGroup.add(new THREE.Mesh(sg,new THREE.MeshLambertMaterial({color:"#477b68",side:THREE.DoubleSide})));
+  windowGroup.add(new THREE.Mesh(sg,new THREE.MeshLambertMaterial({color:"#21b56a",side:THREE.DoubleSide})));
  }
  if(accentVertices.length){
   var ag=new THREE.BufferGeometry();ag.setAttribute("position",new THREE.Float32BufferAttribute(accentVertices,3));ag.setIndex(accentIndices);ag.computeVertexNormals();
-  windowGroup.add(new THREE.Mesh(ag,new THREE.MeshLambertMaterial({color:"#d8c7a9",side:THREE.DoubleSide})));
+  windowGroup.add(new THREE.Mesh(ag,new THREE.MeshLambertMaterial({color:"#ff7a35",side:THREE.DoubleSide})));
  }
 }
 function addStreetLabel(name,points){
