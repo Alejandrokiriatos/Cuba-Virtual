@@ -146,16 +146,16 @@ function changeCategory(next){
 }
 function init(){
  if(!window.THREE||!THREE.OrbitControls||!library){document.getElementById("loadingText").textContent="No se pudo cargar Three.js o catalog.js. Revisa la conexión y vuelve a abrir esta página.";window.__MODEL_LIBRARY_STATE={status:"error"};return;}
- scene=new THREE.Scene();scene.background=new THREE.Color("#8bc9d4");scene.fog=new THREE.Fog("#8bc9d4",100,250);
+ scene=new THREE.Scene();scene.background=new THREE.Color("#8bc9d4");scene.fog=new THREE.Fog("#8bc9d4",650,1450);
  camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,2000);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;root.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xffffff,0x7e8c70,.85));
- var sun=new THREE.DirectionalLight(0xfff2d5,1.12);sun.position.set(-40,70,45);scene.add(sun);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x76815f,.48));
+ var sun=new THREE.DirectionalLight(0xfff2d5,.68);sun.position.set(-40,70,45);scene.add(sun);
  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;controls.maxPolarAngle=Math.PI*.49;controls.minPolarAngle=.18;
- var ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshBasicMaterial({color:"#7fb552"}));ground.rotation.x=-Math.PI/2;ground.position.y=-.22;scene.add(ground);
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshBasicMaterial({color:"#689849"}));ground.rotation.x=-Math.PI/2;ground.position.y=-.22;scene.add(ground);
  // Plataforma neutra para que se lean las proporciones y los detalles de cada modelo.
- var pad=new THREE.Mesh(new THREE.CircleGeometry(55,48),new THREE.MeshBasicMaterial({color:"#91bd65"}));pad.rotation.x=-Math.PI/2;pad.position.y=-.18;scene.add(pad);
+ var pad=new THREE.Mesh(new THREE.CircleGeometry(55,48),new THREE.MeshBasicMaterial({color:"#7eaa50"}));pad.rotation.x=-Math.PI/2;pad.position.y=-.18;scene.add(pad);
  document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){changeCategory(b.dataset.category);});});
  document.getElementById("resetView").addEventListener("click",function(){if(activeGroup)fitCamera(activeGroup,category==="streets"?1.65:2.45);});
  document.getElementById("nextModel").addEventListener("click",function(){var total=category==="streets"?3:records[category].length;selectedIndex=(selectedIndex+1)%total;showSelected();});
