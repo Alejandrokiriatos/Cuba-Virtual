@@ -21,6 +21,7 @@ a{color:#bcebd7}
 @media(max-width:520px){.intro{width:min(228px,calc(100% - 20px));top:calc(58px + env(safe-area-inset-top));padding:9px 10px}.intro h1{font-size:15px}.intro p{font-size:9px}.controls{bottom:calc(9px + env(safe-area-inset-bottom));gap:4px}.controls button{font-size:9px;padding:8px}.stats{top:calc(66px + env(safe-area-inset-top));bottom:auto;width:190px;height:auto;max-height:58px;overflow:hidden;font-size:9px}.footer{font-size:7px;max-width:160px}}
 .game-mission{position:fixed;z-index:4;left:12px;top:calc(68px + env(safe-area-inset-top));width:235px;padding:11px 13px;border-radius:15px;background:linear-gradient(135deg,rgba(9,51,95,.96),rgba(7,108,106,.94));border:2px solid #ffe15b;box-shadow:0 6px 0 rgba(7,37,61,.4),0 12px 28px #09253d66;color:#fff4ce;pointer-events:none}.game-mission .mission-kicker{font-size:8px;letter-spacing:1.1px;color:#ffdf48;font-weight:900;margin-bottom:4px}.game-mission b{display:block;font-size:16px;text-shadow:0 2px 3px #07223e}.game-mission small{display:block;margin-top:3px;font-size:10px;color:#e0f8f1}.mission-bits{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}.mission-bits span{font-size:8px;padding:4px 6px;border-radius:20px;background:#ffca39;color:#163b55;font-weight:850}.controls{background:linear-gradient(110deg,rgba(8,47,81,.96),rgba(11,88,83,.96));border:2px solid #ffe15b;box-shadow:0 6px 0 #102f4c99,0 12px 28px #09253d66}.controls button{background:linear-gradient(135deg,#286a83,#205d60);border:1px solid #a3e5d066;color:#fff6d9;font-weight:800;box-shadow:0 3px 0 #102f48}.controls button.active{background:linear-gradient(135deg,#ffdc42,#ff8b28);border-color:#fff1a5;color:#1d3850;box-shadow:0 3px 0 #994d25}.stats{background:linear-gradient(145deg,rgba(8,52,91,.96),rgba(7,99,89,.94));border:2px solid #ffe15b;box-shadow:0 5px 0 #092e4b99}.stats span{color:#ffe35b;font-weight:800}.brand .logo{background:linear-gradient(145deg,#ff3d53,#ffb42e 55%,#2378e8);box-shadow:0 3px 12px #0006}@media(max-width:520px){.game-mission{left:8px;top:calc(65px + env(safe-area-inset-top));width:185px;padding:8px 9px}.game-mission b{font-size:13px}.game-mission small{font-size:8px}.mission-bits{gap:3px;margin-top:5px}.mission-bits span{font-size:7px;padding:3px 5px}.stats{top:calc(68px + env(safe-area-inset-top));right:8px;width:142px;max-height:none;padding:6px 7px}.controls{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;justify-content:center;gap:4px;padding:6px}.controls button{font-size:8px;padding:7px 8px}}
 </style>
+<script src="catalog.js"></script>
 </head>
 <body>
 <div id="view"></div>
@@ -304,7 +305,80 @@ function pushWallQuad(vertices,indices,cx,cz,tx,tz,nx,nz,width,height,yBottom,cu
  vertices.push(p1[0],p1[1],p1[2],p2[0],p2[1],p2[2],p3[0],p3[1],p3[2],p4[0],p4[1],p4[2]);
  indices.push(base,base+1,base+2,base,base+2,base+3);
 }
+function clampValue(value,min,max){return Math.max(min,Math.min(max,value));}
+function libraryBuildingChoice(tags,id,width,depth,height){
+ var lib=window.CubaVirtualModelLibrary;if(!lib)return null;
+ var kind=String(tags.building||"yes").toLowerCase();
+ var levels=parseFloat(tags["building:levels"]||"");
+ var houseKinds=["yes","house","detached","semidetached_house","bungalow","cabin","terrace","residential"];
+ var useHouse=houseKinds.indexOf(kind)>=0&&(!(isFinite(levels))||levels<=2.5)&&height<9.5;
+ var list=useHouse?lib.houses:lib.buildings;
+ if(!list||!list.length)return null;
+ var targetRatio=width/Math.max(.1,depth),targetArea=width*depth;
+ var expectedFloors=isFinite(levels)&&levels>0?levels:Math.max(1,Math.round(height/3.25));
+ var ranked=list.map(function(item){
+  var dims=item.dimensions||{},mw=dims.width||10,md=dims.depth||9,mh=dims.height||4;
+  var ratio=Math.abs(Math.log((mw/md)/targetRatio));
+  var area=Math.abs(Math.log((mw*md)/Math.max(1,targetArea)));
+  var floorDiff=Math.abs((item.floors||Math.max(1,Math.round(mh/3.2)))-expectedFloors);
+  return {item:item,score:ratio*1.25+area*.18+floorDiff*.42};
+ }).sort(function(a,b){return a.score-b.score;});
+ var choices=ranked.slice(0,Math.min(5,ranked.length));
+ return choices[hash(id+"library-style")%choices.length].item;
+}
+function addLibraryBuilding(points,tags,id){
+ var lib=window.CubaVirtualModelLibrary;
+ if(!lib||!lib.createHouse||!lib.createBuilding)return false;
+ var ring=points.slice();
+ if(ring.length>3&&Math.abs(ring[0].x-ring[ring.length-1].x)<.02&&Math.abs(ring[0].z-ring[ring.length-1].z)<.02)ring.pop();
+ if(ring.length<3)return false;
+ // Ajusta la caja orientada a la huella real OSM: la fachada principal sigue su arista más larga.
+ var edge=null;
+ for(var i=0;i<ring.length;i++){
+  var a=ring[i],b=ring[(i+1)%ring.length],dx=b.x-a.x,dz=b.z-a.z,len=Math.sqrt(dx*dx+dz*dz);
+  if(!edge||len>edge.len)edge={ux:dx/Math.max(.001,len),uz:dz/Math.max(.001,len),len:len};
+ }
+ if(!edge||edge.len<1.8)return false;
+ var minU=Infinity,maxU=-Infinity,minV=Infinity,maxV=-Infinity;
+ ring.forEach(function(p){var u=p.x*edge.ux+p.z*edge.uz,v=p.x*(-edge.uz)+p.z*edge.ux;minU=Math.min(minU,u);maxU=Math.max(maxU,u);minV=Math.min(minV,v);maxV=Math.max(maxV,v);});
+ var targetW=maxU-minU,targetD=maxV-minV;
+ if(targetW<1.5||targetD<1.5)return false;
+ var midU=(minU+maxU)/2,midV=(minV+maxV)/2;
+ var cx=edge.ux*midU-edge.uz*midV,cz=edge.uz*midU+edge.ux*midV;
+ var focusLength=ring.length,focusX=0,focusZ=0;
+ for(var fi=0;fi<focusLength;fi++){focusX+=ring[fi].x;focusZ+=ring[fi].z;}
+ buildingFocusX+=focusX/focusLength;buildingFocusZ+=focusZ/focusLength;buildingFocusCount++;
+ var height=parseHeight(tags,id),choice=libraryBuildingChoice(tags,id,targetW,targetD,height);
+ if(!choice)return false;
+ var model;
+ try{
+  var kind=String(tags.building||"yes").toLowerCase();
+  var isHouse=lib.houses.some(function(x){return x.id===choice.id;});
+  model=isHouse?lib.createHouse(THREE,choice.id):lib.createBuilding(THREE,choice.id);
+ }catch(error){console.warn("Biblioteca Cuba Virtual: no se pudo crear "+id,error);return false;}
+ if(!model)return false;
+ var dims=choice.dimensions||{width:10,depth:9,height:4};
+ var sx=clampValue(targetW/Math.max(1,dims.width)*.90,.20,3.5);
+ var sz=clampValue(targetD/Math.max(1,dims.depth)*.90,.20,3.5);
+ var sy=clampValue(height/Math.max(1,dims.height),.70,1.38);
+ // La placa conserva la huella exacta; el modelo de biblioteca se ajusta dentro de ella.
+ var footprintShape=polyShape(points);
+ if(footprintShape){
+  var fpGeo=new THREE.ShapeGeometry(footprintShape);fpGeo.rotateX(-Math.PI/2);
+  var fpMat=material("#d7b56b");fpMat.depthWrite=true;fpMat.polygonOffset=true;fpMat.polygonOffsetFactor=-1;
+  var footprint=new THREE.Mesh(fpGeo,fpMat);footprint.position.y=.075;buildingGroup.add(footprint);
+ }
+ model.position.set(cx,.10,cz);
+ model.rotation.y=Math.atan2(-edge.uz,edge.ux);
+ model.scale.set(sx,sy,sz);
+ model.userData=model.userData||{};
+ model.userData.osmId=id;model.userData.libraryModel=true;model.userData.sourceFootprint="OpenStreetMap";
+ buildingGroup.add(model);
+ buildingCount++;
+ return true;
+}
 function addBuilding(points,tags,id){
+ if(addLibraryBuilding(points,tags,id))return;
  var shape=polyShape(points);if(!shape)return;
  // Centro medio de las huellas OSM: se usa para encuadrar el barrio construido, no para alterar su trazado.
  var focusLength=points.length;
