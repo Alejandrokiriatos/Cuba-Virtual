@@ -255,12 +255,12 @@ function roadMark(THREE,parent,x,z,angle,color,w,l){
 }
 function arrow(THREE,parent,x,z,angle,color){
  var shaft=box(THREE,parent,.18,.035,1.25,x,.04,z,color);shaft.rotation.y=angle;
- var a=new THREE.Mesh(new THREE.ConeGeometry(.43,.85,3),mat(THREE,color));a.rotation.x=Math.PI/2;a.rotation.z=Math.PI; a.position.set(x,.05,z+0.78);a.rotation.y=angle;parent.add(a);
+ var a=new THREE.Mesh(new THREE.ConeGeometry(.43,.85,3),mat(THREE,color));a.rotation.x=Math.PI/2;a.position.set(x,.05,z+0.78);a.rotation.y=angle;parent.add(a);
 }
-function addRoadSide(THREE,g,xSide,length,sidewalkWidth){
- var sx=xSide*(sidewalkWidth/2+0.08);
+function addRoadSide(THREE,g,xSide,length,sidewalkWidth,roadWidth){
+ var sx=xSide*(roadWidth/2+sidewalkWidth/2+.08);
  box(THREE,g,sidewalkWidth,.24,length,sx,.03,0,"#c9c1b1");
- box(THREE,g,.20,.30,length,xSide*(sidewalkWidth+.02),.06,0,"#8d8b80");
+ box(THREE,g,.20,.30,length,xSide*(roadWidth/2+.04),.06,0,"#8d8b80");
  for(var j=-length/2+2;j<length/2;j+=3.5){
   box(THREE,g,sidewalkWidth-.12,.025,.045,sx,.17,j,"#b6ad9d");
  }
@@ -272,7 +272,7 @@ function createStreetSegment(THREE,kind){
  ground(THREE,g,total+3,length+4);
  // Calzada continua y aceras modulares separadas del pavimento por un bordillo.
  box(THREE,g,roadW,.20,length,0,0,0,"#41494d");
- addRoadSide(THREE,g,-1,length,sw);addRoadSide(THREE,g,1,length,sw);
+ addRoadSide(THREE,g,-1,length,sw,roadW);addRoadSide(THREE,g,1,length,sw,roadW);
  // Cunetas y sumideros.
  for(var side=-1;side<=1;side+=2){
   box(THREE,g,.13,.10,length,side*roadW/2,.12,0,"#d5cbb8");
@@ -294,7 +294,7 @@ function createStreetSegment(THREE,kind){
   }
  }
  // Paso peatonal en el extremo frontal.
- for(var stripe=-4;stripe<=4;stripe++)box(THREE,g,.55,.045,3.3,stripe*.78,.13,-length/2+3,"#f3f0e7");
+ for(var stripe=-4;stripe<=4;stripe++)box(THREE,g,roadW*.76,.045,.48,0,.13,-length/2+3+stripe*.72,"#f3f0e7");
  box(THREE,g,roadW,.04,.18,0,.14,-length/2+5.0,"#d8bd5d");
  // Farolas, árboles de acera, bancos y papeleras: todos son geometría.
  for(var side2=-1;side2<=1;side2+=2){
@@ -319,12 +319,13 @@ function createStreetSegment(THREE,kind){
   box(THREE,g,.48,.85,.48,bx+side2*.65,.55,11,"#47665d");
  }
  // Vehículo aparcado y parada ligera de transporte.
- var car=box(THREE,g,2.0,.82,4.1,-roadW/2-1.18,.68,2,"#c75c43");
- box(THREE,g,1.65,.65,2.05,-roadW/2-1.18,1.27,2,"#35515b");
- box(THREE,g,.10,.15,4.05,-roadW/2-1.18,.40,2,"#d3d1c6");
+ var carX=-roadW/2+1.20;
+ box(THREE,g,2.0,.82,4.1,carX,.68,2,"#c75c43");
+ box(THREE,g,1.65,.65,2.05,carX,1.27,2,"#35515b");
+ box(THREE,g,.10,.15,4.05,carX,.40,2,"#d3d1c6");
  if(!oneWay){
-  box(THREE,g,2.0,.08,3.6,roadW/2+1.15,.22,-7,"#9f6c43");
-  for(var post=-1;post<=1;post+=2)cylinder(THREE,g,.07,.07,2.2,roadW/2+1.15+post*.8,1.25,-7,"#4f5b58",6);
+  box(THREE,g,2.0,.08,3.6,roadW/2-1.15,.22,-7,"#9f6c43");
+  for(var post=-1;post<=1;post+=2)cylinder(THREE,g,.07,.07,2.2,roadW/2-1.15+post*.8,1.25,-7,"#4f5b58",6);
  }
  g.userData={id:kind,name:oneWay?"Tramo de calle de un sentido":"Tramo de calle de dos sentidos",category:"street",dimensions:{length:length,roadWidth:roadW,sidewalkWidth:sw},features:oneWay?["calzada única","flechas en un sentido","paso peatonal","aceras y bordillos","drenajes","farolas","árboles","banco","papelera","vehículo"]:["dos carriles opuestos","doble línea central","flechas opuestas","paso peatonal","aceras y bordillos","drenajes","farolas","árboles","banco","papelera","vehículos"]};
  return g;
@@ -388,7 +389,7 @@ function createRoadPair(THREE){
 }
 function metadata(list){return list.map(function(x){return {id:x.id,name:x.name,era:x.era,description:x.description,dimensions:{width:x.w,depth:x.d,height:x.h},floors:x.floors};});}
 root.CubaVirtualModelLibrary={
- version:"1.0.0",
+ version:"1.0.1",
  houses:metadata(HOUSES),
  buildings:metadata(BUILDINGS),
  props:[{id:"palm",name:"Palmera tropical"},{id:"tree",name:"Árbol de copa"},{id:"lamp",name:"Farola"},{id:"bench",name:"Banco"},{id:"bin",name:"Papelera"},{id:"pole",name:"Poste eléctrico"},{id:"busstop",name:"Parada de ómnibus"},{id:"fence",name:"Reja de jardín"},{id:"car",name:"Automóvil"},{id:"water-tank",name:"Depósito de agua"},{id:"hydrant",name:"Hidrante"}],
