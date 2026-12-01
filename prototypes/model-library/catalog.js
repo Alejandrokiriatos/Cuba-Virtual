@@ -53,9 +53,9 @@ var BUILDINGS=[
 /* Paleta caribeña de alto contraste: cada volumen conserva su tipología,
  * pero las fachadas ganan color para una lectura de videojuego.
  */
-var HOUSE_PALETTE=["#ff3b30","#00c9d8","#ff8a00","#42d62b","#c43cff","#ffe600","#ff4f9a","#168cff","#a8e000","#ff5a36","#00b7a8","#7a4dff","#ffb000","#e82d70","#00a6ff","#8fdc00","#ff6b00","#16c5ef","#d52bff","#ffd12a"];
-var BUILDING_PALETTE=["#ff7a00","#00bfe8","#f04438","#65d62e","#bd42ff","#ffd400","#2878ff","#ff3d8e","#00c995","#ff9f1c","#345bff","#e7df00","#08a9c4","#fa4b24","#85d600","#a12cff","#00b3ff","#ffbd00","#e52d79","#36c95b"];
-var TRIM_PALETTE=["#ffe45c","#ff6b35","#36e0d0","#ffdf38","#ff78b7","#52e34b","#42baff","#ff9c2a","#e8f34a","#45d9ff"];
+var HOUSE_PALETTE=["#c96d5b","#4e9290","#c39758","#72966f","#a95f50","#6386a1","#c58a6b","#b5a17f","#6f9b89","#b17b83","#7d9dac","#8a995c","#bb7959","#5d8d87","#9b7b95","#c0a06a","#7793ae","#a56f5e","#83a17b","#b18e61"];
+var BUILDING_PALETTE=["#b98d70","#5e8b98","#ba6858","#71966d","#8f79a3","#b99b68","#587d9a","#b47c78","#5f9a88","#ba875e","#6d83a0","#9b956b","#588b91","#ad6d58","#78966f","#907b91","#648ba3","#b18f62","#a56c78","#6f9582"];
+var TRIM_PALETTE=["#9e927f","#b09a84","#80958d","#a99784","#ad8d92","#829488","#8999a5","#ad967f","#9ba18c","#8d9a98"];
 HOUSES.forEach(function(item,index){item.color=HOUSE_PALETTE[index%HOUSE_PALETTE.length];item.trim=TRIM_PALETTE[index%TRIM_PALETTE.length];});
 BUILDINGS.forEach(function(item,index){item.color=BUILDING_PALETTE[index%BUILDING_PALETTE.length];item.trim=TRIM_PALETTE[(index+3)%TRIM_PALETTE.length];});
 
@@ -63,8 +63,8 @@ var mats={};
 function vividColor(THREE,color){
  var c=new THREE.Color(color),hsl={};c.getHSL(hsl);
  // Tratamiento cartoon: colores saturados, luminosos y legibles incluso en móvil.
- if(hsl.s>.06){hsl.s=Math.min(1,hsl.s*1.65);hsl.l=Math.min(.68,Math.max(.28,hsl.l*1.04));}
- else{hsl.h=.13;hsl.s=.78;hsl.l=Math.min(.76,Math.max(.34,hsl.l));}
+ if(hsl.s>.06){hsl.s=Math.min(.82,hsl.s*1.10);hsl.l=Math.min(.63,Math.max(.25,hsl.l));}
+ else{hsl.l=Math.min(.70,Math.max(.28,hsl.l));}
  c.setHSL(hsl.h,hsl.s,hsl.l);return c;
 }
 function mat(THREE,color,extra){
@@ -266,7 +266,7 @@ function architecture(THREE,config,isHouse){
 }
 function createHouse(THREE,id){var c=HOUSES.find(function(x){return x.id===id;})||HOUSES[0];return architecture(THREE,c,true);}
 function createBuilding(THREE,id){var c=BUILDINGS.find(function(x){return x.id===id;})||BUILDINGS[0];return architecture(THREE,c,false);}
-function ground(THREE,parent,w,d){box(THREE,parent,w,.12,d,0,-.16,0,"#7fb552");}
+function ground(THREE,parent,w,d){box(THREE,parent,w,.12,d,0,-.16,0,"#3f8744");}
 function roadMark(THREE,parent,x,z,angle,color,w,l){
  var m=box(THREE,parent,w,.035,l,x,.02,z,color);m.rotation.y=angle;return m;
 }
