@@ -44,6 +44,7 @@ var cameraBaseHeight=1120;
 var buildingGroup,windowGroup,roadGroup,streetDetailGroup,greenGroup,treeGroup,labelGroup,markerGroup,streetGroup;
 var buildingCount=0,roadCount=0,treeCount=0,porchData=[];
 var sunsetMode=false,libraryStats={buildings:0,vehicles:0,props:0};
+var libraryBuildBuckets=Object.create(null),libraryTemplateCache=Object.create(null),libraryFootprints=[];
 var buildingFocusX=0,buildingFocusZ=0,buildingFocusCount=0;
 var sidewalkJointSamples=[],roadDrainSamples=[],roadManholeSamples=[];
 var windowVertices=[],windowIndices=[],doorVertices=[],doorIndices=[],frameVertices=[],frameIndices=[];
@@ -326,13 +327,69 @@ function libraryBuildingChoice(tags,id,width,depth,height){
  var choices=ranked.slice(0,Math.min(5,ranked.length));
  return choices[hash(id+"library-style")%choices.length].item;
 }
+function mergeModelGeometryParts(root){
+ var buckets=Object.create(null);root.updateMatrixWorld(true);
+ root.traverse(function(obj){
+  if(!obj.isMesh||!obj.geometry||!obj.material||Array.isArray(obj.material))return;
+  var geometry=obj.geometry.clone();geometry.applyMatrix4(obj.matrixWorld);
+  if(!geometry.getAttribute("normal"))geometry.computeVertexNormals();
+  var position=geometry.getAttribute("position"),normal=geometry.getAttribute("normal");if(!position)return;
+  var key=obj.material.uuid||String(obj.material.color&&obj.material.color.getHex?obj.material.color.getHex():"material");
+  var bucket=buckets[key]||(buckets[key]={material:obj.material,positions:[],normals:[],indices:[]}),offset=bucket.positions.length/3;
+  for(var i=0;i<position.count;i++){bucket.positions.push(position.getX(i),position.getY(i),position.getZ(i));if(normal)bucket.normals.push(normal.getX(i),normal.getY(i),normal.getZ(i));}
+  if(geometry.index){for(var j=0;j<geometry.index.count;j++)bucket.indices.push(offset+geometry.index.getX(j));}
+  else{for(var k=0;k<position.count;k++)bucket.indices.push(offset+k);}
+  geometry.dispose();
+ });
+ return Object.keys(buckets).map(function(key){
+  var b=buckets[key],geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(b.positions,3));
+  if(b.normals.length)geometry.setAttribute("normal",new THREE.Float32BufferAttribute(b.normals,3));
+  geometry.setIndex(b.indices);geometry.computeBoundingSphere();return {geometry:geometry,material:b.material};
+ });
+}
+function mergeLibraryGeometryList(geometries){
+ var positions=[],normals=[],indices=[];
+ geometries.forEach(function(geometry){
+  var p=geometry.getAttribute("position"),n=geometry.getAttribute("normal"),offset=positions.length/3;
+  for(var i=0;i<p.count;i++){positions.push(p.getX(i),p.getY(i),p.getZ(i));if(n)normals.push(n.getX(i),n.getY(i),n.getZ(i));}
+  if(geometry.index){for(var j=0;j<geometry.index.count;j++)indices.push(offset+geometry.index.getX(j));}
+  else{for(var k=0;k<p.count;k++)indices.push(offset+k);}
+  geometry.dispose();
+ });
+ var merged=new THREE.BufferGeometry();
+ merged.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+ if(normals.length)merged.setAttribute("normal",new THREE.Float32BufferAttribute(normals,3));
+ merged.setIndex(indices);merged.computeBoundingSphere();return merged;
+}
+function libraryTemplate(id){
+ if(libraryTemplateCache[id])return libraryTemplateCache[id];
+ var lib=window.CubaVirtualModelLibrary,isHouse=lib.houses.some(function(x){return x.id===id;});
+ var root=isHouse?lib.createHouse(THREE,id):lib.createBuilding(THREE,id);
+ var parts=mergeModelGeometryParts(root);
+ root.traverse(function(obj){if(obj.isMesh&&obj.geometry)obj.geometry.dispose();});
+ libraryTemplateCache[id]={parts:parts,isHouse:isHouse};return libraryTemplateCache[id];
+}
+function addInstancedLibraryProps(propId,placements,targetGroup){
+ if(!placements.length)return 0;
+ var lib=window.CubaVirtualModelLibrary,prototype=lib.createProp(THREE,propId),templates=[];
+ prototype.updateMatrixWorld(true);
+ prototype.traverse(function(obj){if(obj.isMesh&&obj.geometry&&obj.material&&!Array.isArray(obj.material))templates.push(obj);});
+ templates.forEach(function(template){
+  var instances=new THREE.InstancedMesh(template.geometry,template.material,placements.length),root=new THREE.Object3D(),matrix=new THREE.Matrix4();
+  placements.forEach(function(p,index){
+   root.position.set(p.x,p.y||0,p.z);root.rotation.set(0,p.angle||0,0);root.scale.setScalar(p.scale===undefined?1:p.scale);root.updateMatrix();
+   matrix.multiplyMatrices(root.matrix,template.matrixWorld);instances.setMatrixAt(index,matrix);
+  });
+  instances.instanceMatrix.needsUpdate=true;instances.frustumCulled=false;targetGroup.add(instances);
+ });
+ return placements.length;
+}
 function addLibraryBuilding(points,tags,id){
- var lib=window.CubaVirtualModelLibrary;
- if(!lib||!lib.createHouse||!lib.createBuilding)return false;
+ var lib=window.CubaVirtualModelLibrary;if(!lib||!lib.createHouse||!lib.createBuilding)return false;
  var ring=points.slice();
  if(ring.length>3&&Math.abs(ring[0].x-ring[ring.length-1].x)<.02&&Math.abs(ring[0].z-ring[ring.length-1].z)<.02)ring.pop();
  if(ring.length<3)return false;
- // Ajusta la caja orientada a la huella real OSM: la fachada principal sigue su arista más larga.
  var edge=null;
  for(var i=0;i<ring.length;i++){
   var a=ring[i],b=ring[(i+1)%ring.length],dx=b.x-a.x,dz=b.z-a.z,len=Math.sqrt(dx*dx+dz*dz);
@@ -341,41 +398,40 @@ function addLibraryBuilding(points,tags,id){
  if(!edge||edge.len<1.8)return false;
  var minU=Infinity,maxU=-Infinity,minV=Infinity,maxV=-Infinity;
  ring.forEach(function(p){var u=p.x*edge.ux+p.z*edge.uz,v=p.x*(-edge.uz)+p.z*edge.ux;minU=Math.min(minU,u);maxU=Math.max(maxU,u);minV=Math.min(minV,v);maxV=Math.max(maxV,v);});
- var targetW=maxU-minU,targetD=maxV-minV;
- if(targetW<1.5||targetD<1.5)return false;
- var midU=(minU+maxU)/2,midV=(minV+maxV)/2;
- var cx=edge.ux*midU-edge.uz*midV,cz=edge.uz*midU+edge.ux*midV;
- var focusLength=ring.length,focusX=0,focusZ=0;
- for(var fi=0;fi<focusLength;fi++){focusX+=ring[fi].x;focusZ+=ring[fi].z;}
- buildingFocusX+=focusX/focusLength;buildingFocusZ+=focusZ/focusLength;buildingFocusCount++;
- var height=parseHeight(tags,id),choice=libraryBuildingChoice(tags,id,targetW,targetD,height);
- if(!choice)return false;
- var model;
- try{
-  var kind=String(tags.building||"yes").toLowerCase();
-  var isHouse=lib.houses.some(function(x){return x.id===choice.id;});
-  model=isHouse?lib.createHouse(THREE,choice.id):lib.createBuilding(THREE,choice.id);
- }catch(error){console.warn("Biblioteca Cuba Virtual: no se pudo crear "+id,error);return false;}
- if(!model)return false;
- var dims=choice.dimensions||{width:10,depth:9,height:4};
- var sx=clampValue(targetW/Math.max(1,dims.width)*.90,.20,3.5);
- var sz=clampValue(targetD/Math.max(1,dims.depth)*.90,.20,3.5);
- var sy=clampValue(height/Math.max(1,dims.height),.70,1.38);
- // La placa conserva la huella exacta; el modelo de biblioteca se ajusta dentro de ella.
+ var targetW=maxU-minU,targetD=maxV-minV;if(targetW<1.5||targetD<1.5)return false;
+ var midU=(minU+maxU)/2,midV=(minV+maxV)/2,cx=edge.ux*midU-edge.uz*midV,cz=edge.uz*midU+edge.ux*midV;
+ var focusX=0,focusZ=0;for(var fi=0;fi<ring.length;fi++){focusX+=ring[fi].x;focusZ+=ring[fi].z;}
+ buildingFocusX+=focusX/ring.length;buildingFocusZ+=focusZ/ring.length;buildingFocusCount++;
+ var height=parseHeight(tags,id),choice=libraryBuildingChoice(tags,id,targetW,targetD,height);if(!choice)return false;
+ var dims=choice.dimensions||{width:10,depth:9,height:4},sx=clampValue(targetW/Math.max(1,dims.width)*.90,.20,3.5);
+ var sz=clampValue(targetD/Math.max(1,dims.depth)*.90,.20,3.5),sy=clampValue(height/Math.max(1,dims.height),.70,1.38);
+ var bucket=libraryBuildBuckets[choice.id];
+ if(!bucket){var template=libraryTemplate(choice.id);bucket=libraryBuildBuckets[choice.id]={parts:template.parts,matrices:[]};}
+ var transform=new THREE.Object3D();transform.position.set(cx,.10,cz);transform.rotation.y=Math.atan2(-edge.uz,edge.ux);transform.scale.set(sx,sy,sz);transform.updateMatrix();
+ bucket.matrices.push(transform.matrix.clone());
  var footprintShape=polyShape(points);
- if(footprintShape){
-  var fpGeo=new THREE.ShapeGeometry(footprintShape);fpGeo.rotateX(-Math.PI/2);
-  var fpMat=material("#d7b56b");fpMat.depthWrite=true;fpMat.polygonOffset=true;fpMat.polygonOffsetFactor=-1;
-  var footprint=new THREE.Mesh(fpGeo,fpMat);footprint.position.y=.075;buildingGroup.add(footprint);
+ if(footprintShape){var fpGeo=new THREE.ShapeGeometry(footprintShape);fpGeo.rotateX(-Math.PI/2);fpGeo.translate(0,.075,0);libraryFootprints.push(fpGeo);}
+ buildingCount++;return true;
+}
+function finalizeLibraryBuildings(){
+ var modelCount=0;
+ Object.keys(libraryBuildBuckets).forEach(function(id){
+  var bucket=libraryBuildBuckets[id],matrices=bucket.matrices;
+  bucket.parts.forEach(function(part){
+   var instances=new THREE.InstancedMesh(part.geometry,part.material,matrices.length);
+   matrices.forEach(function(matrix,index){instances.setMatrixAt(index,matrix);});
+   instances.instanceMatrix.needsUpdate=true;instances.frustumCulled=false;
+   instances.userData={libraryModel:true,modelId:id,instances:matrices.length};buildingGroup.add(instances);
+  });
+  modelCount+=matrices.length;
+ });
+ if(libraryFootprints.length){
+  var geometry=mergeLibraryGeometryList(libraryFootprints),surface=material("#d7b56b");
+  surface.depthWrite=true;surface.polygonOffset=true;surface.polygonOffsetFactor=-1;
+  var footprintMesh=new THREE.Mesh(geometry,surface);footprintMesh.userData={libraryFootprint:true};buildingGroup.add(footprintMesh);
  }
- model.position.set(cx,.10,cz);
- model.rotation.y=Math.atan2(-edge.uz,edge.ux);
- model.scale.set(sx,sy,sz);
- model.userData=model.userData||{};
- model.userData.osmId=id;model.userData.libraryModel=true;model.userData.sourceFootprint="OpenStreetMap";
- buildingGroup.add(model);
- libraryStats.buildings++;buildingCount++;
- return true;
+ libraryStats.buildings=modelCount;libraryStats.buildingTypes=Object.keys(libraryBuildBuckets).length;
+ libraryBuildBuckets=Object.create(null);libraryFootprints=[];libraryTemplateCache=Object.create(null);
 }
 function addBuilding(points,tags,id){
  if(addLibraryBuilding(points,tags,id))return;
@@ -670,15 +726,14 @@ function addTrees(osmTrees,greenPolys){
  // Reemplaza los árboles provisionales por los modelos aprobados de la biblioteca.
  var modelLibrary=window.CubaVirtualModelLibrary;
  if(modelLibrary&&modelLibrary.createProp){
-  var placements=positions.slice(0,150);
+  var placements=positions.slice(0,150),palms=[],canopies=[];
   placements.forEach(function(p,i){
-   var propId=(i%4===0||i%7===0)?"tree":"palm";
-   var prop=modelLibrary.createProp(THREE,propId);
-   var scale=propId==="palm"?.82+random01(i+"library-palm")*.30:.78+random01(i+"library-tree")*.34;
-   prop.position.set(p.x,0,p.z);prop.rotation.y=random01(i+"library-turn")*Math.PI*2;prop.scale.setScalar(scale);
-   prop.userData=prop.userData||{};prop.userData.libraryModel=true;treeGroup.add(prop);libraryStats.props++;
+   var prop={x:p.x,y:0,z:p.z,angle:random01(i+"library-turn")*Math.PI*2,scale:1};
+   if(i%4===0||i%7===0){prop.scale=.78+random01(i+"library-tree")*.34;canopies.push(prop);}
+   else{prop.scale=.82+random01(i+"library-palm")*.30;palms.push(prop);}
   });
-  treeCount=placements.length;return;
+  addInstancedLibraryProps("palm",palms,treeGroup);addInstancedLibraryProps("tree",canopies,treeGroup);
+  treeCount=placements.length;libraryStats.props+=placements.length;return;
  }
  var shadePositions=positions.filter(function(p,i){return i%4===0;});
  positions=positions.filter(function(p,i){return i%4!==0;});
@@ -744,6 +799,18 @@ function addStreetLights(paths){
   }
  });
  if(!samples.length)return;
+ var modelLibrary=window.CubaVirtualModelLibrary;
+ if(modelLibrary&&modelLibrary.createProp){
+  samples=samples.slice(0,52);
+  var lampPlaces=[],benchPlaces=[],binPlaces=[];
+  samples.forEach(function(p,i){
+   lampPlaces.push({x:p.x,y:0,z:p.z,angle:p.angle,scale:.92});
+   if(i%5===2)benchPlaces.push({x:p.x+Math.cos(p.angle)*3.1,y:0,z:p.z+Math.sin(p.angle)*3.1,angle:p.angle+Math.PI/2,scale:.9});
+   if(i%4===1)binPlaces.push({x:p.x-Math.cos(p.angle)*2.4,y:0,z:p.z-Math.sin(p.angle)*2.4,angle:p.angle,scale:.85});
+  });
+  addInstancedLibraryProps("lamp",lampPlaces,streetGroup);addInstancedLibraryProps("bench",benchPlaces,streetGroup);addInstancedLibraryProps("bin",binPlaces,streetGroup);
+  libraryStats.props+=lampPlaces.length+benchPlaces.length+binPlaces.length;return;
+ }
  var modelLibrary=window.CubaVirtualModelLibrary;
  if(modelLibrary&&modelLibrary.createProp){
   samples=samples.slice(0,52);
@@ -916,6 +983,8 @@ function buildFromOSM(data){
   addArea(pts,color);
   if(isGreen)greenPolys.push(pts);
  });
+ // Finaliza las viviendas como instancias compartidas para mantener buen rendimiento móvil.
+ finalizeLibraryBuildings();
  // Une las calzadas que comparten nodos OSM y prepara los detalles de proximidad.
  createRoadJunctions(roadJunctions);
  createStreetSurfaceDetails();
