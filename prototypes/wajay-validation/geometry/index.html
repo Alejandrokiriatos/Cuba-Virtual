@@ -667,6 +667,19 @@ function addTrees(osmTrees,greenPolys){
  if(!positions.length)return;
  // Palmeras low-poly: troncos y hojas reutilizados mediante instancias para mantener buen rendimiento móvil.
  positions=positions.slice(0,220);
+ // Reemplaza los árboles provisionales por los modelos aprobados de la biblioteca.
+ var modelLibrary=window.CubaVirtualModelLibrary;
+ if(modelLibrary&&modelLibrary.createProp){
+  var placements=positions.slice(0,150);
+  placements.forEach(function(p,i){
+   var propId=(i%4===0||i%7===0)?"tree":"palm";
+   var prop=modelLibrary.createProp(THREE,propId);
+   var scale=propId==="palm"?.82+random01(i+"library-palm")*.30:.78+random01(i+"library-tree")*.34;
+   prop.position.set(p.x,0,p.z);prop.rotation.y=random01(i+"library-turn")*Math.PI*2;prop.scale.setScalar(scale);
+   prop.userData=prop.userData||{};prop.userData.libraryModel=true;treeGroup.add(prop);
+  });
+  treeCount=placements.length;return;
+ }
  var shadePositions=positions.filter(function(p,i){return i%4===0;});
  positions=positions.filter(function(p,i){return i%4!==0;});
  var trunkGeo=new THREE.CylinderGeometry(.36,.62,7.3,6);trunkGeo.translate(0,3.65,0);
@@ -731,6 +744,22 @@ function addStreetLights(paths){
   }
  });
  if(!samples.length)return;
+ var modelLibrary=window.CubaVirtualModelLibrary;
+ if(modelLibrary&&modelLibrary.createProp){
+  samples=samples.slice(0,52);
+  samples.forEach(function(p,i){
+   var lamp=modelLibrary.createProp(THREE,"lamp");
+   lamp.position.set(p.x,0,p.z);lamp.rotation.y=p.angle;lamp.scale.setScalar(.92);
+   lamp.userData=lamp.userData||{};lamp.userData.libraryModel=true;streetGroup.add(lamp);
+   if(i%5===2){
+    var bench=modelLibrary.createProp(THREE,"bench");bench.position.set(p.x+Math.cos(p.angle)*3.1,0,p.z+Math.sin(p.angle)*3.1);bench.rotation.y=p.angle+Math.PI/2;bench.scale.setScalar(.9);streetGroup.add(bench);
+   }
+   if(i%4===1){
+    var bin=modelLibrary.createProp(THREE,"bin");bin.position.set(p.x-Math.cos(p.angle)*2.4,0,p.z-Math.sin(p.angle)*2.4);bin.rotation.y=p.angle;bin.scale.setScalar(.85);streetGroup.add(bin);
+   }
+  });
+  return;
+ }
  var poleGeo=new THREE.CylinderGeometry(.12,.16,5.8,5);poleGeo.translate(0,2.9,0);
  var armGeo=new THREE.BoxGeometry(1.65,.13,.16);armGeo.translate(.72,5.55,0);
  var lampGeo=new THREE.SphereGeometry(.24,6,5);
@@ -754,7 +783,7 @@ function addStreetLife(paths){
   var pts=path.points,travel=0,nextCar=48+(hash(path.id+"car")%75),nextPerson=28+(hash(path.id+"person")%95);
   for(var i=1;i<pts.length;i++){
    var a=pts[i-1],b=pts[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.sqrt(dx*dx+dz*dz);if(len<1)continue;
-   while(travel+len>=nextCar&&cars.length<22){var t=(nextCar-travel)/len;cars.push({x:a.x+dx*t,z:a.z+dz*t,angle:Math.atan2(-dz,dx),color:carColors[hash(path.id+":"+nextCar)%carColors.length]});nextCar+=170;}
+   while(travel+len>=nextCar&&cars.length<22){var t=(nextCar-travel)/len;cars.push({x:a.x+dx*t,z:a.z+dz*t,angle:Math.atan2(-dz,dx),color:carColors[hash(path.id+":"+nextCar)%carColors.length],width:path.width||6,id:path.id});nextCar+=170;}
    while(travel+len>=nextPerson&&people.length<25){
     var t2=(nextPerson-travel)/len,nx=-dz/len,nz=dx/len,side=hash(path.id+":"+nextPerson)%2?1:-1,offset=(path.width||6)/2+.58;
     people.push({x:a.x+dx*t2+nx*side*offset,z:a.z+dz*t2+nz*side*offset,angle:Math.atan2(-dz,dx),tone:hash(path.id+"skin"+nextPerson)%4,shirt:hash(path.id+"shirt"+nextPerson)%5});nextPerson+=145;
@@ -762,23 +791,26 @@ function addStreetLife(paths){
    travel+=len;
   }
  });
- cars.forEach(function(p){
-  var g=new THREE.Group(),style=hash(Math.round(p.x)+":"+Math.round(p.z))%3;
-  var length=style===1?4.65:(style===2?3.55:4.05),width=style===1?1.95:1.82;
-  var body=new THREE.Mesh(new THREE.BoxGeometry(length,.82,width),material(p.color));body.position.y=.69;g.add(body);
-  var cabinLength=style===1?2.75:(style===2?1.72:2.05),cabinHeight=style===1?.86:.72;
-  var cabin=new THREE.Mesh(new THREE.BoxGeometry(cabinLength,cabinHeight,width*.83),material("#183c59"));cabin.position.set(-.10,1.43,0);g.add(cabin);
-  var roof=new THREE.Mesh(new THREE.BoxGeometry(cabinLength*.88,.15,width*.80),material(p.color));roof.position.set(-.10,1.87,0);g.add(roof);
-  // Ventanas laterales, luces y parachoques: coches de juguete con siluetas distintas.
-  for(var side=-1;side<=1;side+=2)for(var pane=-1;pane<=1;pane+=2){var glassPane=new THREE.Mesh(new THREE.BoxGeometry(cabinLength*.34,.36,.045),material("#42cbe6"));glassPane.position.set(-.10+pane*cabinLength*.25,1.47,side*(width*.43));g.add(glassPane);}
-  var bumperFront=new THREE.Mesh(new THREE.BoxGeometry(.14,.18,width+.12),material("#e6dfc7"));bumperFront.position.set(length/2,.45,0);g.add(bumperFront);
-  var bumperRear=new THREE.Mesh(new THREE.BoxGeometry(.14,.16,width+.10),material("#d9dbd1"));bumperRear.position.set(-length/2,.45,0);g.add(bumperRear);
-  for(var lampSide=-1;lampSide<=1;lampSide+=2){var headlamp=new THREE.Mesh(new THREE.BoxGeometry(.10,.25,.32),material("#fff06a"));headlamp.position.set(length/2+.02,.76,lampSide*width*.33);g.add(headlamp);var tailLamp=new THREE.Mesh(new THREE.BoxGeometry(.10,.22,.28),material("#f0443c"));tailLamp.position.set(-length/2-.02,.73,lampSide*width*.34);g.add(tailLamp);}
-  var wheelGeo=new THREE.CylinderGeometry(.37,.37,.24,10),hubGeo=new THREE.CylinderGeometry(.17,.17,.255,8);
-  // Cuatro ruedas visibles, dos a cada lado del vehículo.
-  for(var wx=-1;wx<=1;wx+=2)for(var wz=-1;wz<=1;wz+=2){var wheel=new THREE.Mesh(wheelGeo,material("#18232e"));wheel.rotation.x=Math.PI/2;wheel.position.set(wx*length*.32,.39,wz*width*.50);g.add(wheel);var hub=new THREE.Mesh(hubGeo,material("#f0c64a"));hub.rotation.x=Math.PI/2;hub.position.set(wx*length*.32,.39,wz*(width*.50+.015));g.add(hub);}
-  if(style===1){var taxiSign=new THREE.Mesh(new THREE.BoxGeometry(.66,.18,.36),material("#ffe044"));taxiSign.position.set(-.1,2.0,0);g.add(taxiSign);}
-  g.position.set(p.x,0,p.z);g.rotation.y=p.angle;g.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});streetGroup.add(g);
+ cars.forEach(function(p,i){
+  var modelLibrary=window.CubaVirtualModelLibrary;
+  if(modelLibrary&&modelLibrary.createVehicle){
+   var ids=(p.width||6)>=8
+    ?["almendron","station-wagon","lada","moskvich","taxi","guagua","camion","coco-taxi"]
+    :["almendron","station-wagon","lada","moskvich","taxi","coco-taxi","bicitaxi"];
+   var vehicleId=ids[hash(p.id+":"+Math.round(p.x)+":"+Math.round(p.z))%ids.length];
+   var vehicle=modelLibrary.createVehicle(THREE,vehicleId);
+   var scale=(vehicleId==="guagua"||vehicleId==="camion")?.53:.68;
+   vehicle.scale.setScalar(scale);
+   // Los modelos de la biblioteca miran a +Z; este giro alinea su frontal con la vía OSM.
+   vehicle.position.set(p.x,.10,p.z);vehicle.rotation.y=p.angle+Math.PI/2;
+   vehicle.userData=vehicle.userData||{};vehicle.userData.libraryModel=true;streetGroup.add(vehicle);
+  }else{
+   var fallback=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(4.05,.78,1.82),material(p.color));body.position.y=.68;fallback.add(body);
+   var cabin=new THREE.Mesh(new THREE.BoxGeometry(2.05,.72,1.52),material("#22304a"));cabin.position.set(-.12,1.38,0);fallback.add(cabin);
+   var wheelGeo=new THREE.CylinderGeometry(.34,.34,.20,10);
+   for(var wx=-1;wx<=1;wx+=2)for(var wz=-1;wz<=1;wz+=2){var wheel=new THREE.Mesh(wheelGeo,material("#17191b"));wheel.rotation.x=Math.PI/2;wheel.position.set(wx*1.25,.38,wz*.86);fallback.add(wheel);}
+   fallback.position.set(p.x,0,p.z);fallback.rotation.y=p.angle;streetGroup.add(fallback);
+  }
  });
 var skins=["#e6bf9a","#c68642","#8d5524","#f1c27d"],shirts=["#d9363e","#2f6fd0","#f0b429","#3d9a5f","#f4f4f0"];
  people.forEach(function(p){
