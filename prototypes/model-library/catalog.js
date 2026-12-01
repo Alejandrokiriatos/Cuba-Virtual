@@ -53,18 +53,19 @@ var BUILDINGS=[
 /* Paleta caribeña de alto contraste: cada volumen conserva su tipología,
  * pero las fachadas ganan color para una lectura de videojuego.
  */
-var HOUSE_PALETTE=["#f2bd55","#4fb8c5","#e77d67","#7dbb66","#be8fd2","#edd16b","#d98b51","#58a7dd","#cf6f9c","#79c4ae","#d8a35d","#8cb6e8","#ec8d91","#a4bd63","#b699d8","#e3bd78","#6fc0bc","#dc7861","#a7bbd3","#e5a45a"];
-var BUILDING_PALETTE=["#e9b75b","#62b7c7","#d98468","#9dbb61","#b997d8","#e4c36c","#789dcc","#d68b9c","#73b9a5","#d5a16e","#8aabc8","#d7c16c","#78aab5","#d98d5d","#a9b67a","#c29bd1","#75b8a0","#ddaa62","#7f9ec4","#c8a77b"];
-HOUSES.forEach(function(item,index){item.color=HOUSE_PALETTE[index%HOUSE_PALETTE.length];});
-BUILDINGS.forEach(function(item,index){item.color=BUILDING_PALETTE[index%BUILDING_PALETTE.length];});
+var HOUSE_PALETTE=["#ff3b30","#00c9d8","#ff8a00","#42d62b","#c43cff","#ffe600","#ff4f9a","#168cff","#a8e000","#ff5a36","#00b7a8","#7a4dff","#ffb000","#e82d70","#00a6ff","#8fdc00","#ff6b00","#16c5ef","#d52bff","#ffd12a"];
+var BUILDING_PALETTE=["#ff7a00","#00bfe8","#f04438","#65d62e","#bd42ff","#ffd400","#2878ff","#ff3d8e","#00c995","#ff9f1c","#345bff","#e7df00","#08a9c4","#fa4b24","#85d600","#a12cff","#00b3ff","#ffbd00","#e52d79","#36c95b"];
+var TRIM_PALETTE=["#ffe45c","#ff6b35","#36e0d0","#ffdf38","#ff78b7","#52e34b","#42baff","#ff9c2a","#e8f34a","#45d9ff"];
+HOUSES.forEach(function(item,index){item.color=HOUSE_PALETTE[index%HOUSE_PALETTE.length];item.trim=TRIM_PALETTE[index%TRIM_PALETTE.length];});
+BUILDINGS.forEach(function(item,index){item.color=BUILDING_PALETTE[index%BUILDING_PALETTE.length];item.trim=TRIM_PALETTE[(index+3)%TRIM_PALETTE.length];});
 
 var mats={};
 function vividColor(THREE,color){
  var c=new THREE.Color(color),hsl={};c.getHSL(hsl);
- // Los neutros arquitectónicos conservan lectura de piedra; los colores de juego
- // ganan saturación sin quemar las luces ni borrar las sombras.
- if(hsl.s>.10){hsl.s=Math.min(.88,hsl.s*2.15);hsl.l=Math.min(.79,Math.max(.19,hsl.l*1.07));c.setHSL(hsl.h,hsl.s,hsl.l);}
- return c;
+ // Tratamiento cartoon: colores saturados, luminosos y legibles incluso en móvil.
+ if(hsl.s>.06){hsl.s=Math.min(1,hsl.s*1.65);hsl.l=Math.min(.68,Math.max(.28,hsl.l*1.04));}
+ else{hsl.s=.72;hsl.l=Math.min(.76,Math.max(.34,hsl.l));}
+ c.setHSL(hsl.h,hsl.s,hsl.l);return c;
 }
 function mat(THREE,color,extra){
  var key=color+"|"+(extra&&extra.key||"");
@@ -609,7 +610,7 @@ function landmarkArch(THREE,g,x,y,z,r,color){
  arch.rotation.z=Math.PI;arch.position.set(x,y,z);g.add(arch);return arch;
 }
 function createLandmark(THREE,id){
- var g=new THREE.Group(),stone="#d5c3a1",cream="#f0dfbd",white="#f2ead8",roof="#a9563d",green="#398a4c",gold="#e9c34e",blue="#4ab5d9",dark="#39464b";
+ var g=new THREE.Group(),stone="#e99b45",cream="#ffd447",white="#ffdf52",roof="#e84435",green="#31c943",gold="#ffe600",blue="#08bfe8",dark="#263b63";
  function b(w,h,d,x,y,z,c){return box(THREE,g,w,h,d,x,y,z,c);}
  function c(rt,rb,h,x,y,z,col,n){return cylinder(THREE,g,rt,rb,h,x,y,z,col,n||10);}
  function palm(x,z){var prop=createProp(THREE,"palm");prop.position.set(x,0,z);prop.scale.set(.9,.9,.9);g.add(prop);}
@@ -834,7 +835,8 @@ function createLandmark(THREE,id){
  var plinth=new THREE.Mesh(new THREE.BoxGeometry(padW,.65,padD),mat(THREE,"#f7d65b"));plinth.position.set(0,-.34,0);g.add(plinth);
  var rim=new THREE.Mesh(new THREE.BoxGeometry(padW+.8,.22,padD+.8),mat(THREE,accent));rim.position.set(0,-.76,0);g.add(rim);
  for(var corner=-1;corner<=1;corner+=2){var marker=new THREE.Mesh(new THREE.CylinderGeometry(.38,.52,1.35,7),mat(THREE,"#fff0a3"));marker.position.set(corner*(padW/2-2),.55,corner*(padD/2-2));g.add(marker);var cap=new THREE.Mesh(new THREE.SphereGeometry(.48,8,6),mat(THREE,accent));cap.position.set(corner*(padW/2-2),1.35,corner*(padD/2-2));g.add(cap);}
- g.userData={id:id,category:"landmark",name:(LANDMARKS.find(function(x){return x.id===id;})||{}).name||id,detailPass:true,visualTier:"enhanced-cartoon"};
+ g.scale.set(1.48,1.48,1.48);
+ g.userData={id:id,category:"landmark",name:(LANDMARKS.find(function(x){return x.id===id;})||{}).name||id,detailPass:true,visualTier:"enhanced-cartoon",scaleBoost:1.48};
  return g;
 }
 /* Catálogo de piezas todavía necesarias para dar variedad a toda La Habana.
