@@ -37,7 +37,7 @@ a{color:#bcebd7}
 var CENTER={lon:-82.42515,lat:23.00309};
 var BBOX={s:22.9985,w:-82.4305,n:23.0077,e:-82.4195};
 var scene,camera,renderer,controls;
-var buildingGroup,windowGroup,roadGroup,greenGroup,treeGroup,labelGroup,markerGroup,streetGroup;
+var buildingGroup,windowGroup,roadGroup,streetDetailGroup,greenGroup,treeGroup,labelGroup,markerGroup,streetGroup;
 var buildingCount=0,roadCount=0,treeCount=0,porchData=[];
 var sidewalkJointSamples=[],roadDrainSamples=[],roadManholeSamples=[];
 var windowVertices=[],windowIndices=[],doorVertices=[],doorIndices=[],frameVertices=[],frameIndices=[];
@@ -77,85 +77,26 @@ function material(color,extra){
 }
 function roofMaterial(color){
  if(roofMaterials[color])return roofMaterials[color];
- var canvas=document.createElement("canvas");canvas.width=128;canvas.height=128;
- var ctx=canvas.getContext("2d");ctx.fillStyle=color;ctx.fillRect(0,0,128,128);
- // Cubierta envejecida: grano y reparaciones discretas, sin una cuadrícula de tejas dominante.
- var state=hash(color+"roof");
- function noise(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;}
- for(var i=0;i<680;i++){
-  var light=noise()>.52,alpha=.018+noise()*.042;
-  ctx.fillStyle=light?"rgba(255,235,205,"+alpha+")":"rgba(45,38,34,"+alpha+")";
-  var size=.45+noise()*2.1;ctx.fillRect(noise()*128,noise()*128,size,size);
- }
- for(var row=0;row<4;row++){
-  var y=18+row*31+noise()*8;
-  ctx.strokeStyle="rgba(53,45,39,.075)";ctx.lineWidth=.55;
-  ctx.beginPath();ctx.moveTo(noise()*20,y);ctx.lineTo(128,y+(noise()-.5)*2);ctx.stroke();
- }
- for(var patch=0;patch<7;patch++){
-  ctx.fillStyle="rgba(235,221,190,"+(.025+noise()*.035)+")";
-  ctx.fillRect(noise()*112,noise()*112,7+noise()*17,4+noise()*11);
- }
- var tex=new THREE.CanvasTexture(canvas);tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;
- tex.repeat.set(1.15,1.15);tex.encoding=THREE.sRGBEncoding;
- roofMaterials[color]=new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide});return roofMaterials[color];
+ // Color limpio: sin patrones repetidos que produzcan moiré al alejar la cámara.
+ roofMaterials[color]=new THREE.MeshLambertMaterial({color:color,side:THREE.DoubleSide});
+ return roofMaterials[color];
 }
 var facadeMaterials={};
 function facadeMaterial(color){
  if(facadeMaterials[color])return facadeMaterials[color];
- var canvas=document.createElement("canvas");canvas.width=128;canvas.height=128;
- var ctx=canvas.getContext("2d");ctx.fillStyle=color;ctx.fillRect(0,0,128,128);
- // Estuco mate de grano fino: variación sutil, sin fotografías ni archivos externos.
- var seed=hash(color),state=seed||1;
- function noise(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;}
- for(var i=0;i<520;i++){
-  var light=noise()>.48,alpha=.025+noise()*.055;
-  ctx.fillStyle=light?"rgba(255,245,220,"+alpha+")":"rgba(58,43,35,"+alpha+")";
-  var size=.6+noise()*2.2;ctx.fillRect(noise()*128,noise()*128,size,size);
- }
- // Marcas horizontales casi imperceptibles, como acabado de pintura sobre repello.
- for(var y=18;y<128;y+=31){ctx.fillStyle="rgba(255,255,255,.035)";ctx.fillRect(0,y,128,1);}
- var tex=new THREE.CanvasTexture(canvas);tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;
- tex.repeat.set(1.4,1.2);tex.encoding=THREE.sRGBEncoding;
- facadeMaterials[color]=new THREE.MeshLambertMaterial({map:tex});return facadeMaterials[color];
+ // La variación visual procede de la geometría de fachada, no de ruido repetido.
+ facadeMaterials[color]=new THREE.MeshLambertMaterial({color:color});
+ return facadeMaterials[color];
 }
 function roadSurfaceMaterial(){
  if(roadTextureMaterial)return roadTextureMaterial;
- var canvas=document.createElement("canvas");canvas.width=128;canvas.height=128;
- var ctx=canvas.getContext("2d");ctx.fillStyle="#454b4d";ctx.fillRect(0,0,128,128);
- var state=0x51f15e;
- function noise(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;}
- for(var i=0;i<1700;i++){
-  var v=75+Math.floor(noise()*42);
-  ctx.fillStyle="rgba("+v+","+v+","+v+","+(0.035+noise()*.12)+")";
-  var size=.4+noise()*1.8;ctx.fillRect(noise()*128,noise()*128,size,size);
- }
- for(var j=0;j<9;j++){
-  ctx.strokeStyle="rgba(27,31,32,.10)";ctx.lineWidth=.5+noise();
-  ctx.beginPath();var x=noise()*128,y=noise()*128;ctx.moveTo(x,y);ctx.lineTo(x+(noise()-.5)*28,y+(noise()-.5)*28);ctx.stroke();
- }
- var tex=new THREE.CanvasTexture(canvas);tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;
- tex.repeat.set(2,7);tex.encoding=THREE.sRGBEncoding;
- roadTextureMaterial=new THREE.MeshLambertMaterial({map:tex});return roadTextureMaterial;
+ roadTextureMaterial=new THREE.MeshLambertMaterial({color:"#454b4d"});
+ return roadTextureMaterial;
 }
 function sidewalkSurfaceMaterial(){
  if(sidewalkTextureMaterial)return sidewalkTextureMaterial;
- var canvas=document.createElement("canvas");canvas.width=128;canvas.height=128;
- var ctx=canvas.getContext("2d");ctx.fillStyle="#c4c0b3";ctx.fillRect(0,0,128,128);
- var state=0x42a91d;
- function noise(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;}
- for(var i=0;i<1250;i++){
-  var v=105+Math.floor(noise()*55);
-  ctx.fillStyle="rgba("+v+","+v+","+v+","+(.035+noise()*.10)+")";
-  var size=.5+noise()*1.5;ctx.fillRect(noise()*128,noise()*128,size,size);
- }
- // Juntas suaves de losas de hormigón, repetidas a lo largo de la acera.
- ctx.strokeStyle="rgba(78,79,73,.22)";ctx.lineWidth=1;
- for(var x=0;x<=128;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,128);ctx.stroke();}
- for(var y=0;y<=128;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(128,y);ctx.stroke();}
- var tex=new THREE.CanvasTexture(canvas);tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;
- tex.repeat.set(2.2,3.2);tex.encoding=THREE.sRGBEncoding;
- sidewalkTextureMaterial=new THREE.MeshLambertMaterial({map:tex});return sidewalkTextureMaterial;
+ sidewalkTextureMaterial=new THREE.MeshLambertMaterial({color:"#c9c3b5"});
+ return sidewalkTextureMaterial;
 }
 function polyShape(points){
  var clean=points.slice();
@@ -192,6 +133,26 @@ function roadWidth(tags){
  var widths={motorway:13,trunk:12,primary:10,secondary:8.5,tertiary:7.2,unclassified:6.3,residential:6,service:4.2,living_street:4.8,track:3.2,footway:1.5,path:1.4,cycleway:1.8,steps:1.2};
  return widths[kind]||5;
 }
+function collectRoadJunctions(points,width,junctions){
+ if(width<3.2||points.length<2)return;
+ var visited=Object.create(null);
+ points.forEach(function(p){
+  var key=Math.round(p.x*10)+","+Math.round(p.z*10);
+  if(visited[key])return;visited[key]=true;
+  if(!junctions[key])junctions[key]={x:p.x,z:p.z,count:0,radius:0};
+  junctions[key].count++;junctions[key].radius=Math.max(junctions[key].radius,Math.min(4.6,width*.58));
+ });
+}
+function createRoadJunctions(junctions){
+ var nodes=Object.keys(junctions).map(function(k){return junctions[k];}).filter(function(p){return p.count>1;});
+ if(!nodes.length)return;
+ var geo=new THREE.CircleGeometry(1,14);
+ var pads=new THREE.InstancedMesh(geo,roadSurfaceMaterial(),nodes.length),dummy=new THREE.Object3D();
+ nodes.forEach(function(p,i){
+  dummy.position.set(p.x,.12,p.z);dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.set(p.radius,p.radius,1);dummy.updateMatrix();pads.setMatrixAt(i,dummy.matrix);
+ });
+ pads.instanceMatrix.needsUpdate=true;roadGroup.add(pads);
+}
 function addRoad(points,width,color){
  if(points.length<2)return;
  function makeStrip(stripWidth,y,stripColor,sideOffset,mat){
@@ -215,13 +176,13 @@ function addRoad(points,width,color){
  // Acera de hormigón en ambos lados: losas visibles, textura fina y unión con el bordillo.
  if(width>=3.2){
   var sidewalkMat=sidewalkSurfaceMaterial();
-  makeStrip(1.70,.095,"#c4c0b3",-(width/2+.90),sidewalkMat);
-  makeStrip(1.70,.095,"#c4c0b3", width/2+.90,sidewalkMat);
-  // Bordillo oscuro y canto claro, algo más alto que la calzada.
-  makeStrip(.30,.151,"#858579",-(width/2+.10));
-  makeStrip(.30,.151,"#858579", width/2+.10);
-  makeStrip(.065,.158,"#ded7c4",-(width/2+.10));
-  makeStrip(.065,.158,"#ded7c4", width/2+.10);
+  makeStrip(.92,.095,"#c9c3b5",-(width/2+.58),sidewalkMat);
+  makeStrip(.92,.095,"#c9c3b5", width/2+.58,sidewalkMat);
+  // Bordillo bajo y estrecho, con la acera pegada a su canto exterior.
+  makeStrip(.22,.151,"#858579",-(width/2+.06));
+  makeStrip(.22,.151,"#858579", width/2+.06);
+  makeStrip(.045,.158,"#ded7c4",-(width/2+.17));
+  makeStrip(.045,.158,"#ded7c4", width/2+.17);
  }
  // Calzada con grano fino y variación tonal; caminos estrechos conservan su acabado sencillo.
  makeStrip(width,.118,color,0,width>=3.2?roadSurfaceMaterial():null);
@@ -236,7 +197,7 @@ function addStreetSurfaceDetails(points,width){
   var nx=-dz/len,nz=dx/len,angle=Math.atan2(-dz,dx);
   while(distance+len>=nextJoint){
    var t=(nextJoint-distance)/len,x=a.x+dx*t,z=a.z+dz*t;
-   var offset=width/2+.86;
+   var offset=width/2+.58;
    sidewalkJointSamples.push({x:x+nx*offset,z:z+nz*offset,angle:angle});
    sidewalkJointSamples.push({x:x-nx*offset,z:z-nz*offset,angle:angle});
    nextJoint+=5.2;
@@ -259,33 +220,33 @@ function addStreetSurfaceDetails(points,width){
 function createStreetSurfaceDetails(){
  var dummy=new THREE.Object3D();
  if(sidewalkJointSamples.length){
-  var joints=new THREE.InstancedMesh(new THREE.BoxGeometry(.065,.018,1.78),material("#77766d"),sidewalkJointSamples.length);
+  var joints=new THREE.InstancedMesh(new THREE.BoxGeometry(.045,.012,.84),material("#aaa596"),sidewalkJointSamples.length);
   sidewalkJointSamples.forEach(function(p,i){
-   dummy.position.set(p.x,.104,p.z);dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();joints.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(p.x,.103,p.z);dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();joints.setMatrixAt(i,dummy.matrix);
   });
-  joints.instanceMatrix.needsUpdate=true;roadGroup.add(joints);
+  joints.instanceMatrix.needsUpdate=true;streetDetailGroup.add(joints);
  }
  if(roadDrainSamples.length){
-  var drains=new THREE.InstancedMesh(new THREE.BoxGeometry(.72,.026,.24),material("#303638"),roadDrainSamples.length);
-  var bars=new THREE.InstancedMesh(new THREE.BoxGeometry(.038,.022,.22),material("#a1a69e"),roadDrainSamples.length*5);
+  var drains=new THREE.InstancedMesh(new THREE.BoxGeometry(.52,.018,.17),material("#303638"),roadDrainSamples.length);
+  var bars=new THREE.InstancedMesh(new THREE.BoxGeometry(.028,.016,.15),material("#969b95"),roadDrainSamples.length*4);
   roadDrainSamples.forEach(function(p,i){
-   dummy.position.set(p.x,.137,p.z);dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();drains.setMatrixAt(i,dummy.matrix);
-   for(var k=0;k<5;k++){
-    var along=(k-2)*.115;
-    dummy.position.set(p.x+Math.cos(p.angle)*along,.157,p.z-Math.sin(p.angle)*along);
-    dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();bars.setMatrixAt(i*5+k,dummy.matrix);
+   dummy.position.set(p.x,.132,p.z);dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();drains.setMatrixAt(i,dummy.matrix);
+   for(var k=0;k<4;k++){
+    var along=(k-1.5)*.105;
+    dummy.position.set(p.x+Math.cos(p.angle)*along,.145,p.z-Math.sin(p.angle)*along);
+    dummy.rotation.set(0,p.angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();bars.setMatrixAt(i*4+k,dummy.matrix);
    }
   });
-  drains.instanceMatrix.needsUpdate=true;bars.instanceMatrix.needsUpdate=true;roadGroup.add(drains,bars);
+  drains.instanceMatrix.needsUpdate=true;bars.instanceMatrix.needsUpdate=true;streetDetailGroup.add(drains,bars);
  }
  if(roadManholeSamples.length){
-  var rims=new THREE.InstancedMesh(new THREE.CylinderGeometry(.36,.36,.028,16),material("#3e4544"),roadManholeSamples.length);
-  var lids=new THREE.InstancedMesh(new THREE.CylinderGeometry(.29,.29,.022,16),material("#92948a"),roadManholeSamples.length);
+  var rims=new THREE.InstancedMesh(new THREE.CylinderGeometry(.31,.31,.018,12),material("#3e4544"),roadManholeSamples.length);
+  var lids=new THREE.InstancedMesh(new THREE.CylinderGeometry(.25,.25,.016,12),material("#92948a"),roadManholeSamples.length);
   roadManholeSamples.forEach(function(p,i){
-   dummy.position.set(p.x,.137,p.z);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();rims.setMatrixAt(i,dummy.matrix);
-   dummy.position.set(p.x,.158,p.z);dummy.updateMatrix();lids.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(p.x,.132,p.z);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();rims.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(p.x,.148,p.z);dummy.updateMatrix();lids.setMatrixAt(i,dummy.matrix);
   });
-  rims.instanceMatrix.needsUpdate=true;lids.instanceMatrix.needsUpdate=true;roadGroup.add(rims,lids);
+  rims.instanceMatrix.needsUpdate=true;lids.instanceMatrix.needsUpdate=true;streetDetailGroup.add(rims,lids);
  }
 }
 function addRoadMarkings(points,width){
@@ -307,7 +268,7 @@ function addRoadMarkings(points,width){
  var marks=new THREE.InstancedMesh(geo,material("#eee2bd"),dashes.length);
  var d=new THREE.Object3D();
  dashes.forEach(function(p,i){d.position.set(p.x,.17,p.z);d.rotation.set(0,p.angle,0);d.updateMatrix();marks.setMatrixAt(i,d.matrix);});
- marks.instanceMatrix.needsUpdate=true;roadGroup.add(marks);
+ marks.instanceMatrix.needsUpdate=true;streetDetailGroup.add(marks);
 }
 function parseHeight(tags,id){
  var h=parseFloat(String(tags.height||"").replace(",","."));
@@ -342,16 +303,13 @@ function addBuilding(points,tags,id){
  var geo=new THREE.ExtrudeGeometry(shape,{depth:height-base,bevelEnabled:false,steps:1,curveSegments:1});geo.rotateX(-Math.PI/2);
  var color=buildingColor(tags,id),mesh=new THREE.Mesh(geo,facadeMaterial(color));mesh.position.y=0.12+base;buildingGroup.add(mesh);
  var roofGeo=new THREE.ShapeGeometry(shape);roofGeo.rotateX(-Math.PI/2);
- var roofStyle=hash(id+"style")%4;
+ var roofRoll=hash(id+"style")%100;
+  var roofStyle=roofRoll<65?0:(roofRoll<88?1:(roofRoll<93&&height>5.5?2:3));
  var taggedRoof=tags["roof:colour"]||tags["roof:color"];
  var roofColor=(typeof taggedRoof==="string"&&(/^#[0-9a-fA-F]{6}$/.test(taggedRoof)||/^[a-zA-Z]{3,18}$/.test(taggedRoof)))
   ?taggedRoof:(roofStyle===1?"#b8644a":(roofStyle===2?"#efe9dc":"#8f8b85"));
  var roof=new THREE.Mesh(roofGeo,roofMaterial(roofColor));
  roof.position.y=0.12+height+0.18;buildingGroup.add(roof);
- // Remate perimetral oscuro: separa visualmente la azotea de la fachada y evita el parpadeo entre superficies.
- var edgeGeo=new THREE.EdgesGeometry(roofGeo);
- var roofEdge=new THREE.LineSegments(edgeGeo,new THREE.LineBasicMaterial({color:"#69483a"}));
- roofEdge.position.y=0.12+height+0.19;buildingGroup.add(roofEdge);
  // Una parte de las viviendas de huella rectangular recibe cubierta inclinada de teja.
  var ringForRoof=points.slice();
  if(ringForRoof.length>4&&Math.abs(ringForRoof[0].x-ringForRoof[ringForRoof.length-1].x)<.02&&Math.abs(ringForRoof[0].z-ringForRoof[ringForRoof.length-1].z)<.02)ringForRoof.pop();
@@ -385,7 +343,7 @@ function addBuilding(points,tags,id){
  if(roofStyle===2&&points.length>=4){
   var dcx=0,dcz=0;points.forEach(function(p){dcx+=p.x;dcz+=p.z;});dcx/=points.length;dcz/=points.length;
   var minExtent=Infinity;points.forEach(function(p){minExtent=Math.min(minExtent,Math.sqrt((p.x-dcx)*(p.x-dcx)+(p.z-dcz)*(p.z-dcz)));});
-  var radius=Math.max(.9,Math.min(3.1,minExtent*.48));
+  var radius=Math.max(.72,Math.min(1.95,minExtent*.38));
   var dome=new THREE.Mesh(new THREE.SphereGeometry(radius,14,8,0,Math.PI*2,0,Math.PI/2),material("#efe9dc"));dome.position.set(dcx,.12+height+.18,dcz);buildingGroup.add(dome);
   var finial=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.48,6),material("#c9b88a"));finial.position.set(dcx,.12+height+.18+radius+.22,dcz);buildingGroup.add(finial);
  }else if(roofStyle===3&&points.length>=4){
@@ -398,17 +356,25 @@ function addBuilding(points,tags,id){
    var upperRoofGeo=new THREE.ShapeGeometry(upperShape);upperRoofGeo.rotateX(-Math.PI/2);
    var upperRoof=new THREE.Mesh(upperRoofGeo,roofMaterial("#8f8b85"));upperRoof.position.y=.12+height+upperHeight+.16;buildingGroup.add(upperRoof);
   }
- }else if(roofStyle===0){
-  var cxRoof=0,czRoof=0;points.forEach(function(p){cxRoof+=p.x;czRoof+=p.z;});cxRoof/=points.length;czRoof/=points.length;
-  var serviceBox=new THREE.Mesh(new THREE.BoxGeometry(.95,.34,.82),material("#dededb"));serviceBox.position.set(cxRoof,.12+height+.35,czRoof);buildingGroup.add(serviceBox);
+ }else if(roofStyle===0&&hash(id+"service")%100<35){
+  var cxRoof=0,czRoof=0,roofPointCount=points.length;
+  if(roofPointCount>1&&Math.abs(points[0].x-points[roofPointCount-1].x)<.02&&Math.abs(points[0].z-points[roofPointCount-1].z)<.02)roofPointCount--;
+  for(var rp=0;rp<roofPointCount;rp++){cxRoof+=points[rp].x;czRoof+=points[rp].z;}
+  cxRoof/=Math.max(1,roofPointCount);czRoof/=Math.max(1,roofPointCount);
+  var serviceBox=new THREE.Mesh(new THREE.BoxGeometry(.82,.30,.70),material("#dededb"));serviceBox.position.set(cxRoof,.12+height+.33,czRoof);buildingGroup.add(serviceBox);
  }
- // Depósitos de agua sencillos en azoteas seleccionadas, un rasgo frecuente de viviendas cubanas.
- if(["yes","house","residential","apartments","detached","semidetached_house"].indexOf(tags.building||"yes")>=0&&hash(id+"tank")%5===0&&height>3.5){
+ // Depósitos de agua centrados sobre la cubierta, no sobre un vértice de la huella.
+ if(["yes","house","residential","apartments","detached","semidetached_house"].indexOf(tags.building||"yes")>=0&&hash(id+"tank")%7===0&&height>3.5){
+  var tankCount=points.length;
+  if(tankCount>1&&Math.abs(points[0].x-points[tankCount-1].x)<.02&&Math.abs(points[0].z-points[tankCount-1].z)<.02)tankCount--;
+  var tankX=0,tankZ=0;
+  for(var ti=0;ti<tankCount;ti++){tankX+=points[ti].x;tankZ+=points[ti].z;}
+  tankX/=Math.max(1,tankCount);tankZ/=Math.max(1,tankCount);
   var tankMat=material(hash(id+"tankcolor")%2?"#b9c5bb":"#d0c7ae");
-  var tank=new THREE.Mesh(new THREE.CylinderGeometry(.72,.78,1.55,7),tankMat);
-  tank.position.set(points[0].x,height+.95,points[0].z);buildingGroup.add(tank);
-  var tankTop=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.12,7),material("#8b9a91"));
-  tankTop.position.set(points[0].x,height+1.78,points[0].z);buildingGroup.add(tankTop);
+  var tank=new THREE.Mesh(new THREE.CylinderGeometry(.58,.64,1.25,7),tankMat);
+  tank.position.set(tankX,.12+height+.78,tankZ);buildingGroup.add(tank);
+  var tankTop=new THREE.Mesh(new THREE.CylinderGeometry(.61,.61,.10,7),material("#8b9a91"));
+  tankTop.position.set(tankX,.12+height+1.45,tankZ);buildingGroup.add(tankTop);
  }
  var ring=points.slice();
  if(ring.length>2&&Math.abs(ring[0].x-ring[ring.length-1].x)<.02&&Math.abs(ring[0].z-ring[ring.length-1].z)<.02)ring.pop();
@@ -647,7 +613,7 @@ function addStreetLights(paths){
    travel+=len;
    if(travel-last>=72&&samples.length<80){
     var t=.55,side=(hash(path.id+i)%2?1:-1),nx=-dz/len,nz=dx/len;
-    samples.push({x:a.x+dx*t+nx*side*Math.max(3.5,(path.width||6)/2+1.85),z:a.z+dz*t+nz*side*Math.max(3.5,(path.width||6)/2+1.85),angle:Math.atan2(dx,dz)});
+    samples.push({x:a.x+dx*t+nx*side*((path.width||6)/2+.72),z:a.z+dz*t+nz*side*((path.width||6)/2+.72),angle:Math.atan2(dx,dz)});
     last=travel;
    }
   }
@@ -678,7 +644,7 @@ function addStreetLife(paths){
    var a=pts[i-1],b=pts[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.sqrt(dx*dx+dz*dz);if(len<1)continue;
    while(travel+len>=nextCar&&cars.length<16){var t=(nextCar-travel)/len;cars.push({x:a.x+dx*t,z:a.z+dz*t,angle:Math.atan2(-dz,dx),color:carColors[hash(path.id+":"+nextCar)%carColors.length]});nextCar+=210;}
    while(travel+len>=nextPerson&&people.length<18){
-    var t2=(nextPerson-travel)/len,nx=-dz/len,nz=dx/len,side=hash(path.id+":"+nextPerson)%2?1:-1,offset=(path.width||6)/2+1.12;
+    var t2=(nextPerson-travel)/len,nx=-dz/len,nz=dx/len,side=hash(path.id+":"+nextPerson)%2?1:-1,offset=(path.width||6)/2+.58;
     people.push({x:a.x+dx*t2+nx*side*offset,z:a.z+dz*t2+nz*side*offset,angle:Math.atan2(-dz,dx),tone:hash(path.id+"skin"+nextPerson)%4,shirt:hash(path.id+"shirt"+nextPerson)%5});nextPerson+=165;
    }
    travel+=len;
@@ -705,18 +671,18 @@ function addStreetLife(paths){
 }
 function setupScene(){
  // Los grupos se crean después de cargar Three.js; antes window.THREE aún no existe.
- buildingGroup=new THREE.Group();windowGroup=new THREE.Group();roadGroup=new THREE.Group();greenGroup=new THREE.Group();treeGroup=new THREE.Group();labelGroup=new THREE.Group();markerGroup=new THREE.Group();streetGroup=new THREE.Group();
- scene=new THREE.Scene();scene.background=new THREE.Color("#8ea77a");scene.fog=new THREE.Fog("#8ea77a",2600,5200);
+ buildingGroup=new THREE.Group();windowGroup=new THREE.Group();roadGroup=new THREE.Group();streetDetailGroup=new THREE.Group();greenGroup=new THREE.Group();treeGroup=new THREE.Group();labelGroup=new THREE.Group();markerGroup=new THREE.Group();streetGroup=new THREE.Group();
+ scene=new THREE.Scene();scene.background=new THREE.Color("#8ea77a");scene.fog=new THREE.Fog("#8ea77a",5200,10500);
  var w=window.innerWidth,h=window.innerHeight;
- camera=new THREE.PerspectiveCamera(43,w/h,0.1,3000);camera.position.set(320,950,320);
- renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:"low-power"});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;renderer.setSize(w,h);
+ camera=new THREE.PerspectiveCamera(43,w/h,0.1,12000);camera.position.set(320,950,320);
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;renderer.setSize(w,h);
  renderer.setClearColor("#8ea77a");document.getElementById("view").appendChild(renderer.domElement);
- var hemi=new THREE.HemisphereLight("#e7edda","#405b3b",0.52);scene.add(hemi);
- var sun=new THREE.DirectionalLight("#fff0d2",0.62);sun.position.set(-350,650,220);scene.add(sun);
+ var hemi=new THREE.HemisphereLight("#e7edda","#405b3b",0.58);scene.add(hemi);
+ var sun=new THREE.DirectionalLight("#fff0d2",0.66);sun.position.set(-350,650,220);scene.add(sun);
  var ground=new THREE.Mesh(new THREE.PlaneGeometry(1700,1700),material("#718d50"));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
- scene.add(greenGroup,roadGroup,buildingGroup,windowGroup,treeGroup,labelGroup,markerGroup,streetGroup);
- controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=95;controls.maxDistance=1700;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
+ scene.add(greenGroup,roadGroup,streetDetailGroup,buildingGroup,windowGroup,treeGroup,labelGroup,markerGroup,streetGroup);
+ controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=95;controls.maxDistance=3600;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
  document.getElementById("bReset").addEventListener("click",resetCamera);
  document.getElementById("bDetail").addEventListener("click",function(){if(detailCameraActive)resetCamera();else showDetailCamera();});
  window.addEventListener("resize",function(){camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
@@ -731,9 +697,19 @@ function showDetailCamera(){
  detailCameraActive=true;labelGroup.visible=false;camera.position.set(115,65,115);controls.target.set(0,0,0);controls.update();
  var b=document.getElementById("bDetail");if(b)b.textContent="Volver al mapa";
 }
-function animate(){requestAnimationFrame(animate);if(controls)controls.update();if(renderer&&scene&&camera)renderer.render(scene,camera);}
+function animate(){
+ requestAnimationFrame(animate);
+ if(controls)controls.update();
+ if(controls&&buildingGroup&&windowGroup){
+  var viewDistance=controls.getDistance();
+  // Los detalles pequeños aparecen solo en primer plano: a distancia generan líneas y aliasing.
+  windowGroup.visible=buildingGroup.visible&&viewDistance<760;
+  streetDetailGroup.visible=roadGroup.visible&&viewDistance<980;
+ }
+ if(renderer&&scene&&camera)renderer.render(scene,camera);
+}
 function buildFromOSM(data){
- var greenPolys=[],treePoints=[],streetNames=0,streetlightPaths=[],seenRoads=Object.create(null);
+ var greenPolys=[],treePoints=[],streetNames=0,streetlightPaths=[],seenRoads=Object.create(null),roadJunctions=Object.create(null);
  data.elements.forEach(function(el){
   var tags=el.tags||{};
   if(el.type==="node"&&typeof el.lon==="number"){
@@ -757,7 +733,7 @@ function buildFromOSM(data){
    if(seenRoads[roadId])return;
    seenRoads[roadId]=true;
    var c=(tags.highway==="primary"||tags.highway==="secondary")?"#343b40":(tags.highway==="tertiary"?"#42494e":"#4b5256");
-   var rw=roadWidth(tags);addRoad(pts,rw,c);addRoadMarkings(pts,rw);roadCount++;
+   var rw=roadWidth(tags);addRoad(pts,rw,c);addRoadMarkings(pts,rw);collectRoadJunctions(pts,rw,roadJunctions);roadCount++;
    if(["primary","secondary","tertiary","residential","unclassified"].indexOf(tags.highway)>=0)streetlightPaths.push({points:pts,id:el.id,width:rw});
    if(tags.name&&streetNames<34){addStreetLabel(tags.name,pts);streetNames++;}
    return;
@@ -777,7 +753,8 @@ function buildFromOSM(data){
   addArea(pts,color);
   if(isGreen)greenPolys.push(pts);
  });
- // Acabados urbanos ligeros: juntas de acera, rejillas y tapas de registro.
+ // Une las calzadas que comparten nodos OSM y prepara los detalles de proximidad.
+ createRoadJunctions(roadJunctions);
  createStreetSurfaceDetails();
  // Dibujar las ventanas, los marcos y las puertas acumuladas durante la creación de cada edificio.
  createFacadeDetails();
