@@ -6,6 +6,7 @@ on:
     paths:
       - "prototypes/wajay-validation/prototype/**"
       - "prototypes/wajay-validation/geometry/**"
+      - "prototypes/model-library/catalog.js"
       - ".github/workflows/deploy-wajay-pages.yml"
   workflow_dispatch:
 
@@ -38,6 +39,7 @@ jobs:
           mkdir -p _site/geometry
           cp -a prototypes/wajay-validation/prototype/. _site/
           cp -a prototypes/wajay-validation/geometry/. _site/geometry/
+          cp prototypes/model-library/catalog.js _site/geometry/catalog.js
           touch _site/.nojekyll
 
       - name: Upload Wajay prototype and 3D geometry viewer
