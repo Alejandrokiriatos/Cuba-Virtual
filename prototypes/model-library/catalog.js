@@ -61,12 +61,12 @@ BUILDINGS.forEach(function(item,index){item.color=BUILDING_PALETTE[index%BUILDIN
 var mats={};
 function vividColor(THREE,color){
  var c=new THREE.Color(color),hsl={};c.getHSL(hsl);
- if(hsl.s>.10&&hsl.l>.13&&hsl.l<.94){hsl.s=Math.min(.96,hsl.s*1.58);hsl.l=Math.min(.88,Math.max(.16,hsl.l*1.025));c.setHSL(hsl.h,hsl.s,hsl.l);}
+ if(hsl.s>.10&&hsl.l>.13&&hsl.l<.94){hsl.s=Math.min(1,hsl.s*1.95);hsl.l=Math.min(.82,Math.max(.20,hsl.l*1.10));c.setHSL(hsl.h,hsl.s,hsl.l);}
  return c;
 }
 function mat(THREE,color,extra){
  var key=color+"|"+(extra&&extra.key||"");
- if(!mats[key])mats[key]=new THREE.MeshLambertMaterial(Object.assign({color:vividColor(THREE,color)},extra&&extra.options||{}));
+ if(!mats[key])mats[key]=new THREE.MeshLambertMaterial(Object.assign({color:vividColor(THREE,color),flatShading:true},extra&&extra.options||{}));
  return mats[key];
 }
 function box(THREE,parent,w,h,d,x,y,z,color,opts){
@@ -590,6 +590,12 @@ function createLandmark(THREE,id){
   for(var qt=-12;qt<=12;qt+=6){palm(qt,12);palm(qt,-12);}
   b(1,.6,12,-10,.4,0,"#b5a487");b(1,.6,12,10,.4,0,"#b5a487");break;
  }
+ // Colorida base de diorama para lectura de videojuego.
+ var bounds=new THREE.Box3().setFromObject(g),size=bounds.getSize(new THREE.Vector3());
+ var padW=Math.max(24,size.x+8),padD=Math.max(24,size.z+8),palette=["#ffca3a","#28c5d7","#ff765e","#8bd448","#b58bea"],accent=palette[parseInt(id.slice(1,3),10)%palette.length];
+ var plinth=new THREE.Mesh(new THREE.BoxGeometry(padW,.65,padD),mat(THREE,"#f7d65b"));plinth.position.set(0,-.34,0);g.add(plinth);
+ var rim=new THREE.Mesh(new THREE.BoxGeometry(padW+.8,.22,padD+.8),mat(THREE,accent));rim.position.set(0,-.76,0);g.add(rim);
+ for(var corner=-1;corner<=1;corner+=2){var marker=new THREE.Mesh(new THREE.CylinderGeometry(.38,.52,1.35,7),mat(THREE,"#fff0a3"));marker.position.set(corner*(padW/2-2),.55,corner*(padD/2-2));g.add(marker);var cap=new THREE.Mesh(new THREE.SphereGeometry(.48,8,6),mat(THREE,accent));cap.position.set(corner*(padW/2-2),1.35,corner*(padD/2-2));g.add(cap);}
  g.userData={id:id,category:"landmark",name:(LANDMARKS.find(function(x){return x.id===id;})||{}).name||id};
  return g;
 }
@@ -706,10 +712,31 @@ var ASSET_ROADMAP=[
 ]}
 ];
 function createRoadmapPreview(THREE,id){
- var g=new THREE.Group();box(THREE,g,12,.35,10,0,.18,0,"#334b50");
- var colors=["#f2c14e","#36b5c7","#e86a52","#8dc85b","#a88be0"];
- for(var i=0;i<5;i++){var h=1.4+(i%3)*1.3;box(THREE,g,1.4,h,1.4,(i-2)*2.1,h/2+.4,0,colors[i]);}
- box(THREE,g,7,.18,.3,0,5.1,0,"#fff0bd");
+ var g=new THREE.Group(),colors=["#ffbd38","#28b9d2","#ed6658","#78c94a","#aa83dc"];
+ var accent=colors[id.length%colors.length];
+ function add(m){g.add(m);return m;}
+ function box(w,h,d,x,y,z,color){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(THREE,color));m.position.set(x,y,z);return add(m);}
+ function cyl(rt,rb,h,x,y,z,color,n){var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n||10),mat(THREE,color));m.position.set(x,y,z);return add(m);}
+ box(16,.7,12,0,-.25,0,"#f7d44b");
+ if(id.indexOf("transporte")>=0){
+  box(7,1.5,3.1,0,1.35,0,"#ed594c");box(3.8,1.25,2.8,-.3,2.55,0,"#35b9d1");
+  for(var w=-1;w<=1;w+=2){var wheel=cyl(.72,.72,.5,w*2.35,.75,1.35,"#273541",12);wheel.rotation.z=Math.PI/2;}
+  box(3.8,.22,2.8,-.3,3.28,0,accent);
+ }else if(id.indexOf("calles-e-infraestructura")>=0){
+  box(13,.25,5,0,.25,0,"#414b55");for(var l=-1;l<=1;l++)box(1.1,.08,.25,l*3,.42,0,"#fff3cf");
+  for(var s=-1;s<=1;s+=2){box(13,.45,2,0,.45,s*4,"#d8c6a2");cyl(.18,.2,3,s*5.6,1.8,s*4,"#f5d24d",8);}
+ }else if(id.indexOf("comercio-y-servicios")>=0){
+  box(7,3.5,5,0,2,0,accent);box(7.5,.5,5.5,0,4,0,"#ffcf42");box(3.4,1.8,.18,0,1.8,2.58,"#72d8e9");
+  for(var a=-1;a<=1;a++)box(2,.45,1.1,a*2.2,3.2,3.1,"#ff765e");
+ }else if(id.indexOf("espacios-publicos")>=0){
+  box(12,.25,8,0,.3,0,"#78c94c");for(var t=-1;t<=1;t+=2){cyl(.22,.35,2,t*3,1.3,0,"#98613b",7);var crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,1),mat(THREE,"#25b86a"));crown.position.set(t*3,3,0);add(crown);}box(3,.35,.7,0,1.15,2,"#9b633d");
+ }else if(id.indexOf("personajes")>=0){
+  for(var p=-1;p<=1;p++){cyl(.48,.55,1.5,p*2,1.1,0,p===0?"#ff765e":"#287fc5",8);var head=new THREE.Mesh(new THREE.SphereGeometry(.48,8,6),mat(THREE,"#f2bd8c"));head.position.set(p*2,2.15,0);add(head);}
+ }else if(id.indexOf("detalles-arquitectonicos")>=0){
+  box(8,2.5,4,0,1.7,0,"#f2b94b");box(6,.35,.35,0,3.1,2.1,"#28b9d2");for(var d=-2;d<=2;d+=2)cyl(.12,.12,2,d,1.5,2.15,"#fff0b2",8);
+ }else{
+  box(7,3.2,5,0,2,0,"#e5a45a");box(7.5,.45,5.5,0,3.85,0,accent);box(2.5,4.2,2.5,0,5.8,0,"#f3d9a1");cyl(1.3,1.6,1.2,0,8.5,0,"#ffcf42",8);
+ }
  g.userData={id:id,category:"planned-asset",status:"pending-model"};return g;
 }
 
