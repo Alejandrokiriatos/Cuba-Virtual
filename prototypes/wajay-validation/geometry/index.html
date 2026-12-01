@@ -40,6 +40,7 @@ var scene,camera,renderer,controls;
 var cameraBaseHeight=1120;
 var buildingGroup,windowGroup,roadGroup,streetDetailGroup,greenGroup,treeGroup,labelGroup,markerGroup,streetGroup;
 var buildingCount=0,roadCount=0,treeCount=0,porchData=[];
+var buildingFocusX=0,buildingFocusZ=0,buildingFocusCount=0;
 var sidewalkJointSamples=[],roadDrainSamples=[],roadManholeSamples=[];
 var windowVertices=[],windowIndices=[],doorVertices=[],doorIndices=[],frameVertices=[],frameIndices=[];
 var glassVertices=[],glassIndices=[],shutterVertices=[],shutterIndices=[],accentVertices=[],accentIndices=[];
@@ -301,6 +302,12 @@ function pushWallQuad(vertices,indices,cx,cz,tx,tz,nx,nz,width,height,yBottom,cu
 }
 function addBuilding(points,tags,id){
  var shape=polyShape(points);if(!shape)return;
+ // Centro medio de las huellas OSM: se usa para encuadrar el barrio construido, no para alterar su trazado.
+ var focusLength=points.length;
+ if(focusLength>1&&Math.abs(points[0].x-points[focusLength-1].x)<.02&&Math.abs(points[0].z-points[focusLength-1].z)<.02)focusLength--;
+ var focusX=0,focusZ=0;
+ for(var fi=0;fi<focusLength;fi++){focusX+=points[fi].x;focusZ+=points[fi].z;}
+ if(focusLength){buildingFocusX+=focusX/focusLength;buildingFocusZ+=focusZ/focusLength;buildingFocusCount++;}
  var height=parseHeight(tags,id),base=parseFloat(tags.min_height||"0");
  if(!isFinite(base)||base<0||base>height)base=0;
  var geo=new THREE.ExtrudeGeometry(shape,{depth:height-base,bevelEnabled:false,steps:1,curveSegments:1});geo.rotateX(-Math.PI/2);
@@ -677,15 +684,15 @@ function setupScene(){
  buildingGroup=new THREE.Group();windowGroup=new THREE.Group();roadGroup=new THREE.Group();streetDetailGroup=new THREE.Group();greenGroup=new THREE.Group();treeGroup=new THREE.Group();labelGroup=new THREE.Group();markerGroup=new THREE.Group();streetGroup=new THREE.Group();
  scene=new THREE.Scene();scene.background=new THREE.Color("#81cad8");scene.fog=new THREE.Fog("#81cad8",2600,6200);
  var w=window.innerWidth,h=window.innerHeight;
- camera=new THREE.OrthographicCamera(-w/2,w/2,h/2,-h/2,0.1,12000);camera.position.set(350,1250,350);camera.zoom=1;cameraBaseHeight=1120;updateCameraFrustum();
+ camera=new THREE.OrthographicCamera(-w/2,w/2,h/2,-h/2,0.1,12000);camera.position.set(860,950,860);camera.zoom=1;cameraBaseHeight=1400;updateCameraFrustum();
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;renderer.setSize(w,h);
  renderer.setClearColor("#81cad8");document.getElementById("view").appendChild(renderer.domElement);
- var hemi=new THREE.HemisphereLight(0xffffff,0x939b90,0.44);scene.add(hemi);
- var sun=new THREE.DirectionalLight(0xffffff,0.82);sun.position.set(-520,820,1060);scene.add(sun);
+ var hemi=new THREE.HemisphereLight(0xffffff,0x8b9286,0.58);scene.add(hemi);
+ var sun=new THREE.DirectionalLight(0xffffff,1.0);sun.position.set(-680,920,620);scene.add(sun);
  var ground=new THREE.Mesh(new THREE.PlaneGeometry(1700,1700),material("#a3cf70"));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
  scene.add(greenGroup,roadGroup,streetDetailGroup,buildingGroup,windowGroup,treeGroup,labelGroup,markerGroup,streetGroup);
- controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=300;controls.maxDistance=3600;controls.minZoom=.7;controls.maxZoom=7;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
+ controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=100;controls.maxDistance=3600;controls.minZoom=.7;controls.maxZoom=7;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
  document.getElementById("bReset").addEventListener("click",resetCamera);
  document.getElementById("bDetail").addEventListener("click",function(){if(detailCameraActive)resetCamera();else showDetailCamera();});
  window.addEventListener("resize",function(){updateCameraFrustum();renderer.setSize(window.innerWidth,window.innerHeight);});
@@ -693,22 +700,28 @@ function setupScene(){
 }
 function updateCameraFrustum(){if(!camera||!camera.isOrthographicCamera)return;var aspect=window.innerWidth/Math.max(1,window.innerHeight),hh=cameraBaseHeight;camera.left=-hh*aspect/2;camera.right=hh*aspect/2;camera.top=hh/2;camera.bottom=-hh/2;camera.updateProjectionMatrix();}
 var detailCameraActive=false;
+function getBuildingFocus(){
+ return buildingFocusCount?{x:buildingFocusX/buildingFocusCount,z:buildingFocusZ/buildingFocusCount}:{x:0,z:0};
+}
 function resetCamera(){
- detailCameraActive=false;camera.zoom=1;camera.position.set(350,1250,350);controls.target.set(0,0,0);controls.update();
+ detailCameraActive=false;var focus=getBuildingFocus();camera.zoom=1;
+ camera.position.set(focus.x+860,950,focus.z+860);controls.target.set(focus.x,2,focus.z);controls.minDistance=100;controls.update();
  labelGroup.visible=true;var b=document.getElementById("bDetail");if(b)b.textContent="Vista de calle";
 }
 function showDetailCamera(){
- detailCameraActive=true;labelGroup.visible=false;camera.zoom=4.2;camera.position.set(115,65,115);controls.target.set(0,0,0);controls.update();
+ detailCameraActive=true;labelGroup.visible=false;var focus=getBuildingFocus();camera.zoom=2.6;
+ // Distancia mayor que minDistance y ángulo isométrico real: evita que OrbitControls aleje la cámara.
+ controls.target.set(focus.x,2.5,focus.z);camera.position.set(focus.x+250,242.5,focus.z+250);controls.minDistance=100;controls.update();
  var b=document.getElementById("bDetail");if(b)b.textContent="Volver al mapa";
 }
 function animate(){
  requestAnimationFrame(animate);
  if(controls)controls.update();
  if(controls&&buildingGroup&&windowGroup){
-  var viewDistance=camera.position.distanceTo(controls.target);
-  // Los detalles pequeños aparecen solo en primer plano: a distancia generan líneas y aliasing.
-  windowGroup.visible=buildingGroup.visible&&viewDistance<900;
-  streetDetailGroup.visible=roadGroup.visible&&viewDistance<1120;
+  var viewDistance=camera.position.distanceTo(controls.target),detailScale=viewDistance/Math.max(.7,camera.zoom);
+  // LOD según escala real de pantalla: ventanas y detalles viales no desaparecen al cambiar solo el zoom.
+  windowGroup.visible=buildingGroup.visible&&detailScale<1850;
+  streetDetailGroup.visible=roadGroup.visible&&detailScale<1650;
  }
  if(renderer&&scene&&camera)renderer.render(scene,camera);
 }
@@ -774,6 +787,7 @@ function buildFromOSM(data){
  var stamp=data.osm3s&&data.osm3s.timestamp_osm_base?data.osm3s.timestamp_osm_base:"fecha no indicada";
  document.getElementById("sourceStamp").textContent=data.sourceLabel?"Datos consultados: "+data.sourceLabel:"Instantánea consultada: "+stamp;
  setProgress(100,"Escena lista",buildingCount+" edificios · "+roadCount+" vías · "+treeCount+" árboles ilustrativos",false);
+ resetCamera();
  window.__WAJAY_RENDER_STATE={status:"rendered",message:"Escena construida",buildings:buildingCount,roads:roadCount,trees:treeCount};
 }
 async function loadOSMStandardApi(){
