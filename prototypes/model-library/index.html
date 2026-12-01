@@ -71,7 +71,7 @@ html,body{background:#43c9f4}
 .catalog h2{font-size:14px;color:#fff17a}.info{background:linear-gradient(145deg,#073f75f5,#087c69f5)}
 .info h1{font-size:18px;color:#fff6c7}.items button{border-radius:12px;box-shadow:0 3px 0 #102f48}
 .items button.active{transform:translateY(-1px);box-shadow:0 4px 0 #9d4a26}.version{letter-spacing:.5px}
-#scene canvas{filter:saturate(1.22) contrast(1.05)}
+#scene canvas{filter:saturate(1.28) contrast(1.09)}
 </style>
 </head>
 <body>
@@ -81,7 +81,7 @@ html,body{background:#43c9f4}
 <button data-category="houses" class="active">Casas · 20</button>
 <button data-category="buildings">Edificios · 20</button>
 <button data-category="streets">Calles</button>
-<button data-category="props">Entorno</button><button data-category="landmarks">Emblemáticos · 24</button><button data-category="plan">Plan Habana</button>
+<button data-category="props">Entorno</button><button data-category="vehicles">Vehículos · 9</button><button data-category="landmarks">Emblemáticos · 24</button><button data-category="plan">Plan Habana</button>
 </nav>
 <aside class="panel catalog"><h2 id="catalogTitle">20 modelos de viviendas</h2><p id="catalogIntro">Cada casa tiene su propia combinación de volumen, fachada, cubierta y detalles.</p><div class="count" id="catalogCount">20 modelos</div><div class="items" id="items"></div></aside>
 <div class="hint">Arrastra para girar · Pellizca para acercar · Doble toque para centrar</div>
@@ -98,15 +98,15 @@ window.__MODEL_LIBRARY_STATE={status:"loading"};
 </script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/Alejandrokiriatos/Cuba-Virtual@d336f77fdb2362d2258286a6483d2b0cbfd735e8/prototypes/model-library/catalog.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/Alejandrokiriatos/Cuba-Virtual@b31c286d85aa6e804a43c9f8410f91774f8ab1d2/prototypes/model-library/catalog.js"></script>
 <script>
 (function(){
 "use strict";
 var scene,camera,renderer,controls,activeGroup,category="houses",selectedIndex=0;
 var root=document.getElementById("scene"),items=document.getElementById("items");
 var library=window.CubaVirtualModelLibrary;
-var records={houses:library?library.houses:[],buildings:library?library.buildings:[],props:library?library.props:[],landmarks:library?library.landmarks:[],plan:library?library.assetRoadmap:[]};
-var categoryLabels={houses:"Vivienda cubana",buildings:"Edificio urbano",streets:"Infraestructura vial",props:"Mobiliario y entorno",landmarks:"Lugar emblemático",plan:"Plan de producción"};
+var records={houses:library?library.houses:[],buildings:library?library.buildings:[],props:library?library.props:[],vehicles:library?library.vehicles:[],landmarks:library?library.landmarks:[],plan:library?library.assetRoadmap:[]};
+var categoryLabels={houses:"Vivienda cubana",buildings:"Edificio urbano",streets:"Infraestructura vial",props:"Mobiliario y entorno",vehicles:"Transporte cubano",landmarks:"Lugar emblemático",plan:"Plan de producción"};
 function addBox(parent,w,h,d,x,y,z,color){
  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:color}));
  m.position.set(x,y,z);parent.add(m);return m;
@@ -135,7 +135,7 @@ function setStage(object){
  var bounds=new THREE.Box3().setFromObject(object),min=bounds.min;
  object.position.y-=min.y;
  scene.add(object);
- fitCamera(object,category==="streets"?1.65:2.45);
+ fitCamera(object,category==="streets"?1.72:(category==="vehicles"?2.75:2.45));
 }
 function buildList(){
  items.innerHTML="";
@@ -152,8 +152,8 @@ function buildList(){
   b.addEventListener("click",function(){selectedIndex=index;showSelected();});
   items.appendChild(b);
  });
- document.getElementById("catalogTitle").textContent=category==="houses"?"20 modelos de viviendas":category==="buildings"?"20 modelos de edificios":category==="streets"?"Módulos de calle":category==="landmarks"?"24 lugares emblemáticos":category==="plan"?"Modelos que faltan para La Habana":"Modelos del entorno";
- document.getElementById("catalogIntro").textContent=category==="houses"?"Diseños distintos: colonial, ecléctico, popular, rural y moderno.":category==="buildings"?"Residencial, comercial, industrial, educativo, sanitario y cívico.":category==="streets"?"Tramos completos con calzada, aceras, bordillos, drenajes y señalización.":category==="landmarks"?"Monumentos y edificios reconocibles; modelos estilizados que se irán afinando con referencias.":category==="plan"?"Listado priorizado de vehículos, servicios, mobiliario, vegetación y detalles que aún faltan.":"Piezas reutilizables para poblar calles, portales y espacios públicos.";
+ document.getElementById("catalogTitle").textContent=category==="houses"?"20 modelos de viviendas":category==="buildings"?"20 modelos de edificios":category==="streets"?"Módulos de calle":category==="vehicles"?"9 vehículos distintos":category==="landmarks"?"24 lugares emblemáticos":category==="plan"?"Modelos que faltan para La Habana":"Modelos del entorno";
+ document.getElementById("catalogIntro").textContent=category==="houses"?"Diseños distintos: colonial, ecléctico, popular, rural y moderno.":category==="buildings"?"Residencial, comercial, industrial, educativo, sanitario y cívico.":category==="streets"?"Calzadas, aceras anchas, bordillos, baldosas, rampas táctiles y vehículos.":category==="vehicles"?"Siluetas diferentes: almendrón, Lada, taxi, coco-taxi, bicitaxi, guagua y camión.":category==="landmarks"?"Monumentos con más volumen, fachadas, ventanas, remates y detalles propios.":category==="plan"?"Listado priorizado de vehículos, servicios, mobiliario, vegetación y detalles aún pendientes.":"Piezas reutilizables para poblar calles, portales y espacios públicos.";
  document.getElementById("catalogCount").textContent=(category==="streets"?"3 módulos":category==="plan"?records.plan.length+" piezas por crear":records[category].length+" modelos");
 }
 function showSelected(){
@@ -167,6 +167,8 @@ function showSelected(){
   var choice=["one-way","two-way","compare"][selectedIndex];
   if(choice==="compare"){object=library.createRoadPair(THREE);name="Comparación: un sentido y dos sentidos";desc="Los dos módulos están dibujados a escala relativa para revisar anchuras, sentidos de circulación y elementos urbanos.";detail=["42 m de tramo","aceras en ambos lados","marcas viales","paso peatonal","mobiliario urbano"];}
   else{object=library.createStreetSegment(THREE,choice);name=choice==="one-way"?"Calle de un sentido":"Calle de dos sentidos";desc=choice==="one-way"?"Calzada de circulación única con flechas de avance, cruce peatonal, aceras y mobiliario.":"Dos carriles con sentidos opuestos, línea central, flechas, cruce peatonal y aceras.";detail=object.userData.features;}
+ }else if(category==="vehicles"){
+  var recV=records.vehicles[selectedIndex];object=library.createVehicle(THREE,recV.id);name=recV.name;desc=recV.description;detail=[recV.type,"ruedas visibles a ambos lados","modelo 3D estilizado"];
  }else if(category==="landmarks"){
   var recL=records.landmarks[selectedIndex];object=library.createLandmark(THREE,recL.id);name=recL.name;desc=recL.description;detail=[recL.area,recL.style,"modelo 3D estilizado"];
  }else if(category==="plan"){
@@ -183,14 +185,15 @@ function changeCategory(next){
 }
 function init(){
  if(!window.THREE||!THREE.OrbitControls||!library){document.getElementById("loadingText").textContent="No se pudo cargar Three.js o catalog.js. Revisa la conexión y vuelve a abrir esta página.";window.__MODEL_LIBRARY_STATE={status:"error"};return;}
- scene=new THREE.Scene();scene.background=new THREE.Color("#43c9f4");scene.fog=new THREE.Fog("#43c9f4",650,1450);
+ scene=new THREE.Scene();scene.background=new THREE.Color("#35bdf4");scene.fog=new THREE.Fog("#35bdf4",650,1450);
  camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,2000);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;root.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xffffff,0x6b8f48,.95));
- var sun=new THREE.DirectionalLight(0xfff0cf,1.35);sun.position.set(-40,70,45);scene.add(sun);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x456c3d,1.02));
+ var sun=new THREE.DirectionalLight(0xffe0a0,1.62);sun.position.set(-40,70,45);scene.add(sun);
+ var fillLight=new THREE.DirectionalLight(0x9de9ff,.34);fillLight.position.set(45,30,-35);scene.add(fillLight);
  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;controls.maxPolarAngle=Math.PI*.49;controls.minPolarAngle=.18;
- var ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshBasicMaterial({color:"#65cf43"}));ground.rotation.x=-Math.PI/2;ground.position.y=-.22;scene.add(ground);
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshBasicMaterial({color:"#70d044"}));ground.rotation.x=-Math.PI/2;ground.position.y=-.22;scene.add(ground);
  // Plataforma neutra para que se lean las proporciones y los detalles de cada modelo.
  var pad=new THREE.Mesh(new THREE.CircleGeometry(55,48),new THREE.MeshBasicMaterial({color:"#ffd34d"}));pad.rotation.x=-Math.PI/2;pad.position.y=-.18;scene.add(pad);
  document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){changeCategory(b.dataset.category);});});
@@ -199,7 +202,7 @@ function init(){
  window.addEventListener("resize",function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
  buildList();showSelected();
  document.getElementById("loading").classList.add("hidden");
- window.__MODEL_LIBRARY_STATE={status:"ready",houses:records.houses.length,buildings:records.buildings.length,props:records.props.length,landmarks:records.landmarks.length,plan:records.plan.length,threeVersion:THREE.REVISION};
+ window.__MODEL_LIBRARY_STATE={status:"ready",houses:records.houses.length,buildings:records.buildings.length,props:records.props.length,vehicles:records.vehicles.length,landmarks:records.landmarks.length,plan:records.plan.length,threeVersion:THREE.REVISION};
  (function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);})();
 }
 try{init();}catch(e){document.getElementById("loadingText").textContent="Error al preparar los modelos: "+e.message;window.__MODEL_LIBRARY_STATE={status:"error",message:String(e)};}
