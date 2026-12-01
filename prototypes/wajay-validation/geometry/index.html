@@ -30,7 +30,7 @@ a{color:#bcebd7}
 <section class="panel intro"><h1>Wajay en 3D</h1><div class="chip">Geometría propia</div><div class="chip soft">Calles OSM</div><div class="chip soft">Casas con volumen</div><p>Un pequeño mundo urbano inspirado en Wajay: casas de volumen, azoteas cubanas, aceras, palmeras y alumbrado.</p><p>Las huellas siguen los datos disponibles. Las alturas y la vegetación no documentadas son recursos visuales aproximados, no medidas oficiales.</p></section>
 <div class="footer">Datos © OpenStreetMap · ODbL · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">atribución</a></div>
 <div class="panel controls">
-<button id="bBuildings" class="active">Casas</button><button id="bRoads" class="active">Calles</button><button id="bGreen" class="active">Verde</button><button id="bLabels" class="active">Rótulos</button><button id="bTime">Atardecer</button><button id="bDetail">Acercar</button><button id="bReset">Centrar</button>
+<button id="bBuildings" class="active">Casas</button><button id="bRoads" class="active">Calles</button><button id="bGreen" class="active">Verde</button><button id="bLabels" class="active">Rótulos</button><button id="bTime">Atardecer</button><button id="bDetail">Vista general</button><button id="bReset">Jugador</button>
 </div>
 <div class="panel stats"><span id="statBuildings">Edificios: —</span><br><span id="statRoads">Vías: —</span><br><span id="statTrees">Árboles ilustrativos: —</span><small id="sourceStamp" class="hidden">Preparando datos de Wajay…</small></div>
 <div id="loading" class="loading"><div class="loadbox"><div class="logo" style="margin:0 auto 12px">CV</div><h2>Construyendo Wajay</h2><div class="spinner" id="loadSpinner"></div><p id="loadingText">Preparando conexión con los datos geográficos…</p><div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div><div class="progress-meta"><span id="progressStatus">Iniciando</span><b id="progressPercent">0%</b></div><p class="progress-note" id="progressDetail">El peso de los datos depende de lo que responda el servidor.</p></div></div>
@@ -97,12 +97,12 @@ function facadeMaterial(color){
 }
 function roadSurfaceMaterial(){
  if(roadTextureMaterial)return roadTextureMaterial;
- roadTextureMaterial=new THREE.MeshLambertMaterial({color:"#35434d"});
+ roadTextureMaterial=new THREE.MeshLambertMaterial({color:"#555d60"});
  return roadTextureMaterial;
 }
 function sidewalkSurfaceMaterial(){
  if(sidewalkTextureMaterial)return sidewalkTextureMaterial;
- sidewalkTextureMaterial=new THREE.MeshLambertMaterial({color:"#e7cb85"});
+ sidewalkTextureMaterial=new THREE.MeshLambertMaterial({color:"#c4c2b8"});
  return sidewalkTextureMaterial;
 }
 function polyShape(points){
@@ -188,10 +188,8 @@ function addRoad(points,width,color){
   makeStrip(1.30,.095,"#e7cb85",-(width/2+.74),sidewalkMat);
   makeStrip(1.30,.095,"#e7cb85", width/2+.74,sidewalkMat);
   // Bordillo bajo y estrecho, con la acera pegada a su canto exterior.
-  makeStrip(.22,.151,"#d0a951",-(width/2+.06));
-  makeStrip(.22,.151,"#d0a951", width/2+.06);
-  makeStrip(.045,.158,"#fff0ae",-(width/2+.17));
-  makeStrip(.045,.158,"#fff0ae", width/2+.17);
+  makeStrip(.22,.151,"#8e918b",-(width/2+.06));
+  makeStrip(.22,.151,"#8e918b", width/2+.06);
  }
  // Calzada con grano fino y variación tonal; caminos estrechos conservan su acabado sencillo.
  makeStrip(width,.118,color,0,width>=3.2?roadSurfaceMaterial():null);
@@ -426,7 +424,7 @@ function finalizeLibraryBuildings(){
   modelCount+=matrices.length;
  });
  if(libraryFootprints.length){
-  var geometry=mergeLibraryGeometryList(libraryFootprints),surface=material("#d7b56b");
+  var geometry=mergeLibraryGeometryList(libraryFootprints),surface=material("#89877e");
   surface.depthWrite=true;surface.polygonOffset=true;surface.polygonOffsetFactor=-1;
   var footprintMesh=new THREE.Mesh(geometry,surface);footprintMesh.userData={libraryFootprint:true};buildingGroup.add(footprintMesh);
  }
@@ -450,10 +448,10 @@ function addBuilding(points,tags,id){
  var roofRoll=hash(id+"style")%100;
   var roofStyle=roofRoll<58?0:(roofRoll<84?1:(roofRoll<91&&height>6.5?2:3));
  var taggedRoof=tags["roof:colour"]||tags["roof:color"];
- var flatRoofTones=["#c94c35","#e66b25","#1d78bc","#0eaaa2","#a947c7","#d9b820","#4f913c","#bd3f72","#3155a9"];
+ var flatRoofTones=["#985443","#a75e42","#4d7586","#557f79","#8d7b58","#777b70","#85616b","#466a88"];
  var roofTagged=false;
  if(typeof taggedRoof==="string"&&(/^#[0-9a-fA-F]{6}$/.test(taggedRoof)||/^[a-zA-Z]{3,18}$/.test(taggedRoof))){try{var trc=new THREE.Color(taggedRoof),trh={};trc.getHSL(trh);roofTagged=trh.s>.20&&trh.l>.18&&trh.l<.86;}catch(e){}}
- var roofColor=roofTagged?taggedRoof:(roofStyle===1?"#c94c35":(roofStyle===2?"#ffca32":(roofStyle===3?"#246db2":flatRoofTones[hash(id+"roofTone")%flatRoofTones.length])));
+ var roofColor=roofTagged?taggedRoof:(roofStyle===1?"#a85a43":(roofStyle===2?"#647f7b":(roofStyle===3?"#557a91":flatRoofTones[hash(id+"roofTone")%flatRoofTones.length])));
  var roof=new THREE.Mesh(roofGeo,roofMaterial(roofColor));
  roof.position.y=0.12+height+0.18;buildingGroup.add(roof);
  // Una parte de las viviendas de huella rectangular recibe cubierta inclinada de teja.
@@ -892,40 +890,43 @@ var skins=["#e6bf9a","#c68642","#8d5524","#f1c27d"],shirts=["#d9363e","#2f6fd0",
 function setupScene(){
  // Los grupos se crean después de cargar Three.js; antes window.THREE aún no existe.
  buildingGroup=new THREE.Group();windowGroup=new THREE.Group();roadGroup=new THREE.Group();streetDetailGroup=new THREE.Group();greenGroup=new THREE.Group();treeGroup=new THREE.Group();labelGroup=new THREE.Group();markerGroup=new THREE.Group();streetGroup=new THREE.Group();
- scene=new THREE.Scene();scene.background=new THREE.Color("#45c6ec");scene.fog=new THREE.Fog("#45c6ec",2600,6200);
+ scene=new THREE.Scene();scene.background=new THREE.Color("#79b9d4");scene.fog=new THREE.Fog("#79b9d4",1500,4300);
  var w=window.innerWidth,h=window.innerHeight;
- camera=new THREE.OrthographicCamera(-w/2,w/2,h/2,-h/2,0.1,12000);camera.position.set(820,1120,820);camera.zoom=1;cameraBaseHeight=1400;updateCameraFrustum();
+ camera=new THREE.PerspectiveCamera(58,w/Math.max(1,h),0.1,12000);camera.position.set(38,22,38);camera.lookAt(0,2,0);cameraBaseHeight=0;updateCameraFrustum();
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;renderer.setSize(w,h);
- renderer.setClearColor("#45c6ec");document.getElementById("view").appendChild(renderer.domElement);
- var hemi=new THREE.HemisphereLight(0xffffff,0x4a7540,0.72);scene.add(hemi);
- var sun=new THREE.DirectionalLight(0xfff0cb,1.04);sun.position.set(-520,820,1060);scene.add(sun);
- // El terreno conserva el verde de la referencia sin quedar lavado por la iluminación Lambert.
- var ground=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),new THREE.MeshBasicMaterial({color:"#72c943"}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
+ renderer.setClearColor("#79b9d4");document.getElementById("view").appendChild(renderer.domElement);
+ var hemi=new THREE.HemisphereLight(0xffffff,0x355d3a,0.86);scene.add(hemi);
+ var sun=new THREE.DirectionalLight(0xfff5e8,1.12);sun.position.set(-520,820,1060);scene.add(sun);
+ // Césped de tono medio: saturado y vivo, sin el amarillo lavado de la versión anterior.
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),new THREE.MeshBasicMaterial({color:"#3d8247"}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;scene.add(ground);
  scene.add(greenGroup,roadGroup,streetDetailGroup,buildingGroup,windowGroup,treeGroup,labelGroup,markerGroup,streetGroup);
- controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=100;controls.maxDistance=3600;controls.minZoom=.7;controls.maxZoom=7;controls.maxPolarAngle=1.46;controls.minPolarAngle=.35;
- document.getElementById("bReset").addEventListener("click",resetCamera);
- document.getElementById("bDetail").addEventListener("click",function(){if(detailCameraActive)resetCamera();else showDetailCamera();});
+ controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,2,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=8;controls.maxDistance=3600;controls.maxPolarAngle=1.52;controls.minPolarAngle=.16;
+ document.getElementById("bReset").addEventListener("click",showDetailCamera);
+ document.getElementById("bDetail").addEventListener("click",resetCamera);
  document.getElementById("bLabels").addEventListener("click",function(){labelGroup.visible=!labelGroup.visible;markerGroup.visible=labelGroup.visible;this.classList.toggle("active",labelGroup.visible);this.textContent=labelGroup.visible?"Rótulos":"Rótulos ocultos";});
- document.getElementById("bTime").addEventListener("click",function(){sunsetMode=!sunsetMode;var sky=sunsetMode?"#efa05e":"#45c6ec";scene.background.set(sky);scene.fog.color.set(sky);renderer.setClearColor(sky);this.classList.toggle("active",sunsetMode);this.textContent=sunsetMode?"Día":"Atardecer";});
+ document.getElementById("bTime").addEventListener("click",function(){sunsetMode=!sunsetMode;var sky=sunsetMode?"#e9a06c":"#79b9d4";scene.background.set(sky);scene.fog.color.set(sky);renderer.setClearColor(sky);this.classList.toggle("active",sunsetMode);this.textContent=sunsetMode?"Día":"Atardecer";});
  window.addEventListener("resize",function(){updateCameraFrustum();renderer.setSize(window.innerWidth,window.innerHeight);});
  animate();
 }
-function updateCameraFrustum(){if(!camera||!camera.isOrthographicCamera)return;var aspect=window.innerWidth/Math.max(1,window.innerHeight),hh=cameraBaseHeight;camera.left=-hh*aspect/2;camera.right=hh*aspect/2;camera.top=hh/2;camera.bottom=-hh/2;camera.updateProjectionMatrix();}
-var detailCameraActive=false;
+function updateCameraFrustum(){if(!camera)return;if(camera.isPerspectiveCamera){camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);}camera.updateProjectionMatrix();}
+var detailCameraActive=true;
 function getBuildingFocus(){
  return buildingFocusCount?{x:buildingFocusX/buildingFocusCount,z:buildingFocusZ/buildingFocusCount}:{x:0,z:0};
 }
 function resetCamera(){
- detailCameraActive=false;var focus=getBuildingFocus();camera.zoom=1;camera.updateProjectionMatrix();
- camera.position.set(focus.x+820,1120,focus.z+820);controls.target.set(focus.x,2,focus.z);controls.minDistance=100;controls.update();
- labelGroup.visible=true;var b=document.getElementById("bDetail");if(b)b.textContent="Vista de calle";
+ detailCameraActive=false;var focus=getBuildingFocus();
+ camera.position.set(focus.x+820,1120,focus.z+820);controls.target.set(focus.x,2,focus.z);controls.minDistance=8;controls.maxDistance=3600;controls.update();
+ labelGroup.visible=true;
+ var b=document.getElementById("bDetail");if(b)b.textContent="Vista jugador";
 }
 function showDetailCamera(){
- detailCameraActive=true;labelGroup.visible=false;var focus=getBuildingFocus();camera.zoom=5.0;camera.updateProjectionMatrix();
- // Encuadre de manzanas, con distancia suficiente para que OrbitControls no expulse la cámara.
- controls.target.set(focus.x,2.5,focus.z);camera.position.set(focus.x+280,398,focus.z+280);controls.minDistance=100;controls.update();
- var b=document.getElementById("bDetail");if(b)b.textContent="Volver al mapa";
+ detailCameraActive=true;labelGroup.visible=false;var focus=getBuildingFocus();
+ // Cámara cercana en perspectiva, a altura de calle y detrás del punto de exploración.
+ controls.target.set(focus.x,3.2,focus.z);
+ camera.position.set(focus.x+42,19,focus.z+42);
+ controls.minDistance=8;controls.maxDistance=3600;controls.update();
+ var b=document.getElementById("bDetail");if(b)b.textContent="Vista general";
 }
 function animate(){
  requestAnimationFrame(animate);
@@ -962,7 +963,7 @@ function buildFromOSM(data){
    var roadId=roadKey<roadReverse?roadKey:roadReverse;
    if(seenRoads[roadId])return;
    seenRoads[roadId]=true;
-   var c=(tags.highway==="primary"||tags.highway==="secondary")?"#293b49":(tags.highway==="tertiary"?"#344b56":"#3c515a");
+   var c=(tags.highway==="primary"||tags.highway==="secondary")?"#4b5356":(tags.highway==="tertiary"?"#51595b":"#596163");
    var rw=roadWidth(tags);addRoad(pts,rw,c);addRoadMarkings(pts,rw);collectRoadJunctions(pts,rw,roadJunctions);roadCount++;
    if(["primary","secondary","tertiary","residential","unclassified"].indexOf(tags.highway)>=0)streetlightPaths.push({points:pts,id:el.id,width:rw});
    if(tags.name&&streetNames<34){addStreetLabel(tags.name,pts);streetNames++;}
@@ -972,13 +973,13 @@ function buildFromOSM(data){
   if(tags.building&&closed){addBuilding(pts,tags,el.id);return;}
   if(!closed)return;
   var isGreen=false,color="#a7b98e";
-  if(tags.leisure==="park"||tags.leisure==="garden"){color="#39b94a";isGreen=true;}
-  else if(tags.landuse==="forest"||tags.natural==="wood"){color="#258b45";isGreen=true;}
-  else if(tags.landuse==="grass"||tags.landuse==="meadow"||tags.natural==="grassland"){color="#8add3e";isGreen=true;}
-  else if(tags.landuse==="orchard"){color="#b7d82c";isGreen=true;}
-  else if(tags.landuse==="residential"){color="#c6b95d";}
-  else if(tags.natural==="water"||tags.landuse==="reservoir"){color="#20b9d7";}
-  else if(tags.landuse==="farmland"){color="#d5c43e";}
+  if(tags.leisure==="park"||tags.leisure==="garden"){color="#2f8b49";isGreen=true;}
+  else if(tags.landuse==="forest"||tags.natural==="wood"){color="#24683e";isGreen=true;}
+  else if(tags.landuse==="grass"||tags.landuse==="meadow"||tags.natural==="grassland"){color="#4d9848";isGreen=true;}
+  else if(tags.landuse==="orchard"){color="#688f45";isGreen=true;}
+  else if(tags.landuse==="residential"){color="#879078";}
+  else if(tags.natural==="water"||tags.landuse==="reservoir"){color="#368fa8";isGreen=true;}
+  else if(tags.landuse==="farmland"){color="#8d9b60";isGreen=true;}
   else return;
   addArea(pts,color);
   if(isGreen)greenPolys.push(pts);
@@ -1002,7 +1003,7 @@ function buildFromOSM(data){
  var stamp=data.osm3s&&data.osm3s.timestamp_osm_base?data.osm3s.timestamp_osm_base:"fecha no indicada";
  document.getElementById("sourceStamp").textContent=data.sourceLabel?"Datos consultados: "+data.sourceLabel:"Instantánea consultada: "+stamp;
  setProgress(100,"Escena lista",buildingCount+" edificios · "+roadCount+" vías · "+treeCount+" árboles ilustrativos",false);
- resetCamera();
+ showDetailCamera();
  window.__WAJAY_RENDER_STATE={status:"rendered",message:"Escena construida",buildings:buildingCount,roads:roadCount,trees:treeCount,libraryVersion:window.CubaVirtualModelLibrary?window.CubaVirtualModelLibrary.version:null,libraryModels:libraryStats};
 }
 async function loadOSMStandardApi(){
