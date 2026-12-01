@@ -8,7 +8,7 @@ Esta carpeta contiene una biblioteca independiente del mapa geográfico. Su func
 - 20 edificios: apartamentos, microbrigada, bloques residenciales, comercio, escuela, policlínico, hospital, almacenes, industria, oficinas, hotel, cine, instituciones, iglesia, deporte, terminal y servicios.
 - 11 piezas de entorno: palmera, árbol, farola, banco, papelera, poste eléctrico, parada, reja, automóvil, depósito de agua e hidrante.
 - 24 modelos emblemáticos de La Habana: Capitolio, Cristo, Morro, Cabaña, Catedral, Gran Teatro, Plaza de la Revolución, Hotel Nacional, FOCSA, Bacardí, Universidad, Colón, palacios, hoteles, Coppelia, Tropicana, Estación Central, Plaza Vieja, Prado, Malecón, Estadio Latinoamericano y Quinta de los Molinos.
-- 69 fichas de producción pendientes, agrupadas en transporte, infraestructura, comercio y servicios, espacios públicos/costa, personajes y detalles arquitectónicos.
+- 70 fichas de producción pendientes, agrupadas en transporte, infraestructura, comercio y servicios, espacios públicos/costa, personajes y detalles arquitectónicos.
 - Dos módulos completos de calle: sentido único y doble sentido; también existe una vista comparativa.
 - Paleta caribeña más saturada, con fachadas de alto contraste y una interfaz de estilo videojuego.
 
