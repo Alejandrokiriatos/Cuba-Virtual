@@ -64,7 +64,7 @@ function vividColor(THREE,color){
  var c=new THREE.Color(color),hsl={};c.getHSL(hsl);
  // Tratamiento cartoon: colores saturados, luminosos y legibles incluso en móvil.
  if(hsl.s>.06){hsl.s=Math.min(1,hsl.s*1.65);hsl.l=Math.min(.68,Math.max(.28,hsl.l*1.04));}
- else{hsl.s=.72;hsl.l=Math.min(.76,Math.max(.34,hsl.l));}
+ else{hsl.h=.13;hsl.s=.78;hsl.l=Math.min(.76,Math.max(.34,hsl.l));}
  c.setHSL(hsl.h,hsl.s,hsl.l);return c;
 }
 function mat(THREE,color,extra){
