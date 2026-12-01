@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "prototypes/wajay-validation/prototype/**"
+      - "prototypes/wajay-validation/geometry/**"
       - ".github/workflows/deploy-wajay-pages.yml"
   workflow_dispatch:
 
@@ -32,10 +33,17 @@ jobs:
         with:
           enablement: true
 
-      - name: Upload Wajay prototype
+      - name: Assemble Wajay pages
+        run: |
+          mkdir -p _site/geometry
+          cp -a prototypes/wajay-validation/prototype/. _site/
+          cp -a prototypes/wajay-validation/geometry/. _site/geometry/
+          touch _site/.nojekyll
+
+      - name: Upload Wajay prototype and 3D geometry viewer
         uses: actions/upload-pages-artifact@v4
         with:
-          path: prototypes/wajay-validation/prototype
+          path: _site
 
       - name: Deploy site
         id: deployment
