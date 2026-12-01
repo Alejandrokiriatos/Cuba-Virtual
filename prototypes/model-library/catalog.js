@@ -678,6 +678,31 @@ var ASSET_ROADMAP=[
 ["Monumentos, bustos y tarjas locales","Media","Piezas específicas para parques y esquinas."],
 ["Cúpulas, torres y campanarios modulares","Media","Piezas arquitectónicas intercambiables."],
 ["Interior básico de viviendas y comercios","Baja","Muebles y elementos visibles desde puertas/ventanas."]
+]},
+{group:"Otros hitos patrimoniales de La Habana",items:[
+["Castillo de San Salvador de la Punta","Alta","Fortaleza que cierra el lado occidental de la entrada de la bahía."],
+["Hotel Habana Riviera","Alta","Hotel moderno histórico frente al Malecón, con torre y piscina."],
+["Hotel Iberostar Grand Packard","Alta","Hotel contemporáneo en el frente del Paseo del Prado."],
+["Hotel Inglaterra","Media","Hotel histórico del Parque Central, con balcones y marquesinas."],
+["Hotel Sevilla","Media","Hotel histórico de patio y torre en el entorno de Prado."],
+["Hotel Ambos Mundos","Media","Hotel de esquina en la Plaza de Armas, con torre y terrazas."],
+["Hotel Saratoga","Alta","Edificio hotelero histórico de fachada ecléctica frente al Capitolio."],
+["Edificio López Serrano","Alta","Torre residencial art déco del Vedado."],
+["Palacio Aldama","Media","Palacete monumental neoclásico con patio y fachada simétrica."],
+["Palacio de las Convenciones","Media","Complejo institucional moderno con pabellones y jardines."],
+["Teatro Nacional de Cuba","Alta","Conjunto teatral con cuerpos altos, salas y plaza."],
+["Edificio Seguro Médico","Media","Edificio moderno singular de oficinas y servicios."],
+["Fábrica de Tabacos Partagás","Alta","Fábrica histórica y chimeneas/volúmenes industriales."],
+["Iglesia y Convento de San Francisco de Asís","Alta","Iglesia monumental, claustro y torre campanario."],
+["Iglesia de Paula","Media","Iglesia histórica junto al puerto."],
+["El Templete","Media","Pequeño templo neoclásico con columnas y verja."],
+["Fuente de la India","Media","Fuente monumental con figura central y pedestal."],
+["Monumento a los Ocho Estudiantes de Medicina","Media","Conjunto escultórico y plaza memorial."],
+["Antiguos Almacenes San José","Media","Nave portuaria de estructura industrial y cubierta amplia."],
+["Palacio del Segundo Cabo","Media","Palacio histórico junto a la Plaza de Armas."],
+["Casa Natal de José Martí","Media","Casa histórica estrecha de fachada colonial."],
+["Fábrica de Arte Cubano","Media","Antigua fábrica adaptada como complejo cultural."],
+["Edificio Radiocentro y Cine Yara","Media","Edificio moderno con sala de cine y marquesina urbana."]
 ]}
 ];
 function createRoadmapPreview(THREE,id){
