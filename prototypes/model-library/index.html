@@ -148,7 +148,7 @@ function buildList(){
   var b=document.createElement("button");b.type="button";b.className=index===selectedIndex?"active":"";
   b.innerHTML="";
   var title=document.createElement("span");title.textContent=item.name;b.appendChild(title);
-  if(item.era){var sm=document.createElement("small");sm.textContent=item.era;b.appendChild(sm);}
+  if(item.era||item.type){var sm=document.createElement("small");sm.textContent=item.era||item.type;b.appendChild(sm);}
   b.addEventListener("click",function(){selectedIndex=index;showSelected();});
   items.appendChild(b);
  });
