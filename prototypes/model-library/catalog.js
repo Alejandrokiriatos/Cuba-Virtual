@@ -388,11 +388,301 @@ function createRoadPair(THREE){
  one.position.x=-16;two.position.x=16;g.add(one,two);
  return g;
 }
+
+/* === COLECCIÓN EMBLEMÁTICA DE LA HABANA ===
+ * Modelos de referencia a escala aproximada. Son recreaciones geométricas estilizadas,
+ * no levantamientos arquitectónicos exactos. La colocación final depende de los datos
+ * geográficos y de la validación visual de cada zona.
+ */
+var LANDMARKS=[
+{id:"l01-capitolio",name:"Capitolio Nacional",area:"Habana Vieja / Centro",style:"Neoclásico",description:"Gran cuerpo monumental, escalinata, pórtico de columnas, tambor y cúpula dominante."},
+{id:"l02-cristo",name:"Cristo de La Habana",area:"Casa Blanca",style:"Monumento escultórico",description:"Figura de Cristo con brazos abiertos sobre pedestal elevado, visible desde la bahía."},
+{id:"l03-morro",name:"Castillo de los Tres Reyes del Morro",area:"Entrada de la bahía",style:"Fortaleza colonial",description:"Fortaleza de piedra con baluartes, murallas escalonadas y faro cilíndrico."},
+{id:"l04-cabana",name:"Fortaleza de San Carlos de la Cabaña",area:"Loma de La Cabaña",style:"Fortificación abaluartada",description:"Conjunto defensivo extenso, muros bajos, bastiones, patio y garitas."},
+{id:"l05-catedral",name:"Catedral de La Habana",area:"Plaza de la Catedral",style:"Barroco cubano",description:"Fachada de piedra, dos torres asimétricas, campanarios y plaza frontal."},
+{id:"l06-gran-teatro",name:"Gran Teatro de La Habana Alicia Alonso",area:"Paseo del Prado",style:"Ecléctico monumental",description:"Fachada ornamentada, arcos, balcones, columnas y esculturas superiores."},
+{id:"l07-plaza-revolucion",name:"Plaza de la Revolución y Memorial José Martí",area:"Plaza de la Revolución",style:"Conjunto monumental",description:"Explanada abierta, memorial vertical de estrella y edificios institucionales."},
+{id:"l08-hotel-nacional",name:"Hotel Nacional de Cuba",area:"Vedado / Malecón",style:"Ecléctico art déco",description:"Volumen hotelero histórico, torreones, jardines, terrazas y palmeras."},
+{id:"l09-focsa",name:"Edificio FOCSA",area:"Vedado",style:"Moderno",description:"Gran torre residencial de hormigón, alas escalonadas, balcones y podio."},
+{id:"l10-bacardi",name:"Edificio Bacardí",area:"Habana Vieja",style:"Art déco",description:"Edificio de oficinas con torre escalonada y remate escultórico de murciélago."},
+{id:"l11-universidad",name:"Universidad de La Habana",area:"Vedado",style:"Neoclásico",description:"Escalinata monumental, pórtico de columnas, frontón y cúpula."},
+{id:"l12-cementerio-colon",name:"Necrópolis de Colón",area:"Vedado / Colón",style:"Neoclásico funerario",description:"Entrada monumental con arco, columnas, rejas y mausoleos."},
+{id:"l13-palacio-capitanes",name:"Palacio de los Capitanes Generales",area:"Plaza de Armas",style:"Barroco colonial",description:"Palacio de dos plantas con arcadas, patio interior y balcones."},
+{id:"l14-museo-revolucion",name:"Museo de la Revolución / antiguo Palacio Presidencial",area:"Habana Vieja",style:"Ecléctico",description:"Palacio institucional con cuerpo central, cúpula, escalinata y alas laterales."},
+{id:"l15-real-fuerza",name:"Castillo de la Real Fuerza",area:"Plaza de Armas",style:"Fortaleza renacentista",description:"Fortín cuadrado, garitas en las esquinas y torre de la Giraldilla."},
+{id:"l16-habana-libre",name:"Hotel Habana Libre",area:"La Rampa / Vedado",style:"Modernismo",description:"Torre hotelera alta, bandas de ventanas, marquesina y podio."},
+{id:"l17-tropicana",name:"Cabaret Tropicana",area:"Marianao",style:"Jardín escénico",description:"Escenario al aire libre, pabellón, pista y vegetación tropical."},
+{id:"l18-coppelia",name:"Heladería Coppelia",area:"La Rampa / Vedado",style:"Modernismo orgánico",description:"Pabellón circular abierto con gran cubierta discoidal y columnas."},
+{id:"l19-estacion-central",name:"Estación Central de Ferrocarriles",area:"Avenida del Puerto",style:"Ecléctico ferroviario",description:"Terminal alargada con marquesinas, accesos y torre de reloj."},
+{id:"l20-plaza-vieja",name:"Plaza Vieja",area:"Habana Vieja",style:"Conjunto colonial",description:"Plaza rectangular con pavimento, farolas y edificios de arcadas alrededor."},
+{id:"l21-paseo-prado",name:"Paseo del Prado",area:"Centro / Habana Vieja",style:"Paseo urbano",description:"Tramo de paseo arbolado con bancos, farolas, esculturas y separador central."},
+{id:"l22-malecon",name:"Malecón habanero",area:"Frente marítimo",style:"Paseo costero",description:"Tramo modular de muro rompeolas, acera, avenida, luminarias y mar."},
+{id:"l23-estadio-latino",name:"Estadio Latinoamericano",area:"Cerro",style:"Deportivo",description:"Estadio de béisbol con graderías, campo, marcador y torres de iluminación."},
+{id:"l24-quinta-molinos",name:"Quinta de los Molinos",area:"Centro Habana / Cerro",style:"Quinta histórica y jardín",description:"Casa histórica de dos plantas dentro de un jardín arbolado."}
+];
+function rod(THREE,parent,a,b,r,color){
+ var start=new THREE.Vector3(a[0],a[1],a[2]),end=new THREE.Vector3(b[0],b[1],b[2]),dir=end.clone().sub(start),len=dir.length();
+ var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,8),mat(THREE,color));
+ m.position.copy(start.add(end).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());parent.add(m);return m;
+}
+function landmarkSteps(THREE,g,width,count,depth,color,x,z){
+ for(var i=0;i<count;i++){var w=width*(1-i*.055),h=.30;box(THREE,g,w,h,depth,x,h/2+i*h,z+i*depth*.78,color);}
+}
+function landmarkColumns(THREE,g,count,width,height,z,color,y){
+ for(var i=0;i<count;i++){
+  var x=-width/2+(i+.5)*width/count;
+  cylinder(THREE,g,.40,.52,height,x,y+height/2,z,color,10);
+  cylinder(THREE,g,.62,.62,.22,x,y+.12,z,color,10);
+  cylinder(THREE,g,.58,.58,.20,x,y+height-.12,z,color,10);
+ }
+}
+function landmarkArch(THREE,g,x,y,z,r,color){
+ var arch=new THREE.Mesh(new THREE.TorusGeometry(r,.22,8,24,Math.PI),mat(THREE,color));
+ arch.rotation.z=Math.PI;arch.position.set(x,y,z);g.add(arch);return arch;
+}
+function createLandmark(THREE,id){
+ var g=new THREE.Group(),stone="#d5c3a1",cream="#f0dfbd",white="#f2ead8",roof="#a9563d",green="#398a4c",gold="#e9c34e",blue="#4ab5d9",dark="#39464b";
+ function b(w,h,d,x,y,z,c){return box(THREE,g,w,h,d,x,y,z,c);}
+ function c(rt,rb,h,x,y,z,col,n){return cylinder(THREE,g,rt,rb,h,x,y,z,col,n||10);}
+ function palm(x,z){var prop=createProp(THREE,"palm");prop.position.set(x,0,z);prop.scale.set(.9,.9,.9);g.add(prop);}
+ switch(id){
+ case "l01-capitolio":
+  b(44,3,32,0,1.5,0,"#b9a98c");b(38,12,27,0,9,0,"#e1d1b3");b(34,4,25,0,17,0,cream);b(29,3,22,0,20,0,"#d4c2a4");
+  landmarkColumns(THREE,g,14,30,10,13,white,3);
+  b(34,1.1,4,0,15,14,"#cbb895");b(30,1.2,4,0,20,13,cream);
+  c(8.2,8.2,2.2,0,22,0,cream,24);c(7.2,7.2,1.6,0,23.8,0,"#b8a98b",24);
+  var dome=new THREE.Mesh(new THREE.SphereGeometry(7.1,24,14,0,Math.PI*2,0,Math.PI/2),mat(THREE,"#d8c6a8"));dome.position.set(0,24.6,0);g.add(dome);
+  for(var dc=0;dc<20;dc++){var da=dc*Math.PI*2/20;rod(THREE,g,[Math.cos(da)*7.25,24.7,Math.sin(da)*7.25],[Math.cos(da)*7.25,30.2,Math.sin(da)*7.25],.10,white);}
+  c(2.1,2.8,3,0,32,0,cream,16);c(1.15,1.6,2,0,34.5,0,gold,12);landmarkSteps(THREE,g,26,8,3,stone,0,19);
+  b(6,.7,4,0,37.2,0,gold);break;
+ case "l02-cristo":
+  b(12,2,10,0,1,0,"#9b8d7c");b(9,5,8,0,4,0,stone);b(5,.8,5,0,6.7,0,cream);
+  c(1.45,1.8,6.4,0,11,0,"#eee8d9",12);
+  var robe=new THREE.Mesh(new THREE.ConeGeometry(2.8,5.5,8),mat(THREE,"#f1eee6"));robe.position.set(0,11,0);g.add(robe);
+  new THREE.SphereGeometry(.95,10,8);var head=new THREE.Mesh(new THREE.SphereGeometry(.92,12,10),mat(THREE,"#e6c6a3"));head.position.set(0,15.2,0);g.add(head);
+  rod(THREE,g,[-.4,13.6,0],[-5.4,13.4,0],.45,"#f5f0e7");rod(THREE,g,[.4,13.6,0],[5.4,13.4,0],.45,"#f5f0e7");
+  rod(THREE,g,[-.45,12.2,0],[-1.4,8.7,0],.48,"#f5f0e7");rod(THREE,g,[.45,12.2,0],[1.4,8.7,0],.48,"#f5f0e7");
+  c(.12,.2,1.4,0,16.3,0,gold,8);break;
+ case "l03-morro":
+  b(28,3,24,0,1.5,0,"#9c927d");b(23,5,19,0,5,0,"#b7a88c");b(20,3,16,0,9,0,stone);
+  for(var mx=-1;mx<=1;mx+=2){for(var mz=-1;mz<=1;mz+=2){var bast=new THREE.Mesh(new THREE.CylinderGeometry(4.5,5.2,6,5),mat(THREE,"#c3b28f"));bast.position.set(mx*10,6,mz*8);bast.rotation.y=Math.PI/5;g.add(bast);}}
+  b(9,5,8,0,12,0,cream);c(2.3,2.8,5,0,16,0,white,16);c(2.6,2.6,.4,0,18.6,0,roof,16);c(1.5,1.8,2.2,0,20,0,dark,12);
+  b(2.6,.35,2.6,0,21.2,0,gold);for(var cr=-12;cr<=12;cr+=3)b(1,.8,.9,cr,11,10,"#c8b894");
+  break;
+ case "l04-cabana":
+  b(34,1,28,0,.5,0,"#88a85a");b(31,3,25,0,2,0,stone);
+  for(var side=-1;side<=1;side+=2){b(3,4,25,side*15,4,0,"#bdad8d");b(25,4,3,0,4,side*11,"#c8b894");}
+  for(var q=0;q<4;q++){var bx=(q%2?1:-1)*14,bz=(q<2?1:-1)*10;var bast2=new THREE.Mesh(new THREE.CylinderGeometry(4,4.8,4,5),mat(THREE,"#a99672"));bast2.position.set(bx,4,bz);g.add(bast2);}
+  b(12,.3,10,0,4,0,"#72944c");b(4,3,4,0,5,9,cream);b(4,.4,4,0,6.8,9,roof);
+  for(var gar=-13;gar<=13;gar+=4)b(.8,1,.8,gar,4.5,-11,"#a18b65");break;
+ case "l05-catedral":
+  b(21,2,18,0,1,0,"#9e907a");b(17,12,13,0,8,0,"#d8c7a8");b(19,1,15,0,14,0,cream);
+  for(var tw=-1;tw<=1;tw+=2){b(5,16,6,tw*7,9,6,stone);b(5.5,1,6.5,tw*7,17,6,cream);b(4,4,5,tw*7,19.5,6,"#c7b494");c(1.9,2.2,3,tw*7,23,6,white,12);c(1.35,1.5,2,tw*7,25.5,6,roof,10);}
+  b(13,3,1,0,15,7,cream);landmarkArch(THREE,g,0,10,7.2,3.0,white);
+  for(var ww=-1;ww<=1;ww++)b(1.1,3,.25,ww*4,8,7.2,"#597b87");break;
+ case "l06-gran-teatro":
+  b(30,2,18,0,1,0,"#958a76");b(28,13,15,0,8,0,"#e2d2bb");b(30,1.2,16,0,14.8,0,cream);
+  landmarkColumns(THREE,g,10,24,9,7.9,white,2.7);
+  for(var gx=-12;gx<=12;gx+=4){landmarkArch(THREE,g,gx,11,7.8,1.2,white);b(1.2,3,.3,gx,8,7.8,"#547887");}
+  for(var st=-2;st<=2;st++){var statue=new THREE.Mesh(new THREE.SphereGeometry(.6,7,6),mat(THREE,gold));statue.position.set(st*5,16,5);g.add(statue);rod(THREE,g,[st*5,15.5,5],[st*5,17.4,5],.28,cream);}
+  b(24,1,3,0,16,0,white);break;
+ case "l07-plaza-revolucion":
+  b(56,.3,56,0,.15,0,"#c7c0ad");b(19,2,19,0,1,0,stone);b(13,3,13,0,3.5,0,cream);
+  var ob=new THREE.Mesh(new THREE.CylinderGeometry(2.8,4.2,26,4),mat(THREE,"#d7d4c7"));ob.position.set(0,17,0);ob.rotation.y=Math.PI/4;g.add(ob);
+  var star=new THREE.Mesh(new THREE.ConeGeometry(3.1,4,5),mat(THREE,"#e5c04e"));star.position.set(0,32,0);g.add(star);
+  b(32,8,9,0,4,20,"#d9d1bc");b(28,2,3,0,9,20,white);
+  for(var pm=-13;pm<=13;pm+=4)b(1,5,.7,pm,3,24,"#60777c");break;
+ case "l08-hotel-nacional":
+  b(32,2,24,0,1,0,"#719a56");b(24,22,12,0,12,0,"#d9c7a8");b(31,12,12,0,8,-9,"#e0cfb6");b(31,12,12,0,8,9,"#e0cfb6");
+  for(var hn=-1;hn<=1;hn+=2){b(7,7,7,hn*11,26,0,cream);c(2.8,2.8,2,hn*11,30,0,roof,12);c(2,2,2,hn*11,32,0,gold,12);}
+  for(var row=0;row<5;row++)for(var col=-5;col<=5;col++)b(1.3,1.5,.18,col*2.4,4+row*3,6.1,"#54818e");
+  for(var hp=-4;hp<=4;hp+=2)palm(hp*2,17);break;
+ case "l09-focsa":
+  b(28,3,22,0,1.5,0,"#8e9b94");b(20,54,11,0,30,0,"#b8c3bc");b(15,46,11,-10,26,0,"#aab8b0");b(15,46,11,10,26,0,"#c2c9bd");
+  for(var fl=0;fl<15;fl++){b(20,.20,11,0,5+fl*3.2,5.65,cream);for(var win=-4;win<=4;win++)b(1.1,1.5,.10,win*2,6+fl*3.2,5.8,"#4d7c8b");}
+  b(32,2,20,0,3,0,"#d3c6ac");break;
+ case "l10-bacardi":
+  b(18,3,16,0,1.5,0,"#b09a7a");b(16,24,13,0,14,0,"#e4d1a8");b(12,9,11,0,30,0,"#d4b98b");b(10,3,9,0,36,0,"#9d6a42");
+  for(var bf=0;bf<7;bf++)for(var bc=-3;bc<=3;bc++)b(1,1.8,.18,bc*2,5+bf*3,6.7,"#486d79");
+  var bat=new THREE.Mesh(new THREE.SphereGeometry(1.25,10,7),mat(THREE,"#c69a35"));bat.position.set(0,39,0);g.add(bat);
+  rod(THREE,g,[-.5,39,0],[-2.2,40,0],.22,gold);rod(THREE,g,[.5,39,0],[2.2,40,0],.22,gold);
+  for(var wing=-1;wing<=1;wing+=2){var ear=new THREE.Mesh(new THREE.ConeGeometry(.55,1.8,4),mat(THREE,"#c69a35"));ear.position.set(wing*.8,40,0);g.add(ear);}break;
+ case "l11-universidad":
+  b(36,1,26,0,.5,0,"#9fa184");landmarkSteps(THREE,g,34,12,2.2,"#c5b69a",0,12);
+  b(25,10,17,0,16,0,"#e0d4bd");landmarkColumns(THREE,g,9,21,9,9,white,11);
+  b(27,1,3,0,21,8,cream);var ped=new THREE.Mesh(new THREE.ConeGeometry(13,4,3),mat(THREE,white));ped.rotation.z=Math.PI;ped.position.set(0,24,5);g.add(ped);
+  c(3.5,4.4,2.2,0,22,0,gold,16);var cup=new THREE.Mesh(new THREE.SphereGeometry(3.3,16,8,0,Math.PI*2,0,Math.PI/2),mat(THREE,"#d7c49f"));cup.position.set(0,23,0);g.add(cup);break;
+ case "l12-cementerio-colon":
+  b(32,1,26,0,.5,0,"#9ba37d");b(23,8,3,0,4,-10,stone);b(3,10,3,-10,5,-10,cream);b(3,10,3,10,5,-10,cream);
+  landmarkArch(THREE,g,0,9,-8,5,white);b(3,2,2,0,15,-10,gold);
+  for(var cx=-12;cx<=12;cx+=4){b(2,3,2,cx,2,5,"#d2c3a8");c(1.2,1.2,2,cx,4,5,cream,8);}
+  break;
+ case "l13-palacio-capitanes":
+  b(26,2,22,0,1,0,"#9f927d");b(24,11,20,0,7.5,0,"#d5c3a4");b(26,.8,22,0,13,0,cream);
+  for(var floor=0;floor<2;floor++)for(var pc=-5;pc<=5;pc++){var x=pc*2.1;b(.8,3,.25,x,4+floor*5,10.15,white);b(.7,.7,.3,x,6.1+floor*5,10.3,"#527887");}
+  b(18,.5,14,0,2,0,"#7ca064");b(2,2,2,0,3,0,stone);break;
+ case "l14-museo-revolucion":
+  b(30,2,22,0,1,0,"#9f947f");b(25,13,17,0,8.5,0,"#ded0b8");b(9,17,9,0,16,0,"#d6c4a5");c(4.3,4.3,1.5,0,25,0,cream,20);
+  var md=new THREE.Mesh(new THREE.SphereGeometry(4,16,10,0,Math.PI*2,0,Math.PI/2),mat(THREE,"#d6c4a5"));md.position.set(0,25.5,0);g.add(md);
+  landmarkColumns(THREE,g,9,21,8,8.7,white,2);landmarkSteps(THREE,g,18,7,2,stone,0,13);break;
+ case "l15-real-fuerza":
+  b(24,2,22,0,1,0,"#a59a83");b(21,5,19,0,4,0,"#c0b18f");
+  for(var rf=-1;rf<=1;rf+=2)for(var rz=-1;rz<=1;rz+=2){var ba=new THREE.Mesh(new THREE.CylinderGeometry(3.5,4,6,4),mat(THREE,"#d0bd9b"));ba.position.set(rf*9,4,rz*8);g.add(ba);}
+  b(8,7,7,0,8,0,stone);c(1.8,1.8,3,0,13,0,roof,12);b(1.2,1.2,1.2,0,15,0,gold);break;
+ case "l16-habana-libre":
+  b(28,3,20,0,1.5,0,"#b5a88d");b(22,46,12,0,25,0,"#c3c9c2");b(25,3,17,0,48,0,cream);
+  for(var hf=0;hf<14;hf++)for(var hc=-5;hc<=5;hc++)b(1.35,1.35,.12,hc*1.8,5+hf*3,6.1,"#517f8d");
+  b(30,2,18,0,3,0,"#e1cfac");break;
+ case "l17-tropicana":
+  b(36,1,30,0,.5,0,"#538e47");b(18,.5,13,0,1.2,0,"#d6b65b");b(12,4,2,0,3,5,"#c84945");
+  for(var tp=-1;tp<=1;tp+=2){palm(tp*13,-5);palm(tp*14,7);}
+  for(var tc=-8;tc<=8;tc+=4){c(.35,.35,5,tc,3,0,gold,8);c(.5,.5,.3,tc,5.6,0,"#f8d46b",10);}
+  b(18,.7,8,0,8,-7,"#cf5445");break;
+ case "l18-coppelia":
+  b(24,.8,22,0,.4,0,"#8aaf6a");c(11,11,.8,0,4,0,"#e6e0d1",32);
+  var saucer=new THREE.Mesh(new THREE.CylinderGeometry(13,9,1.4,32),mat(THREE,"#5bb9c9"));saucer.position.set(0,6,0);g.add(saucer);
+  c(8,8,.25,0,6.8,0,"#e6d5b7",32);
+  for(var cp=0;cp<16;cp++){var ca=cp*Math.PI/8;c(.16,.16,4,Math.cos(ca)*8.7,2.5,Math.sin(ca)*8.7,white,8);}
+  c(1.1,1.4,4,0,2,0,"#dbb68c",12);break;
+ case "l19-estacion-central":
+  b(38,2,18,0,1,0,"#9f927e");b(34,12,14,0,8,0,"#d5c4a8");b(38,1.2,17,0,14,0,cream);
+  b(9,17,8,0,15,0,"#c9b896");c(2.8,2.8,1,0,24,0,gold,16);b(2,.8,.3,0,24,4.2,dark);
+  for(var ec=-6;ec<=6;ec+=3){b(1.7,2,.25,ec,6,7.2,"#527b8b");}
+  for(var rail=-1;rail<=1;rail++){b(.22,.2,26,rail*2,.2,-17,"#4d5354");}break;
+ case "l20-plaza-vieja":
+  b(36,.5,36,0,.25,0,"#cbbd9b");b(25,.3,25,0,.6,0,"#aa9d82");
+  for(var px=-1;px<=1;px+=2)for(var pz=-1;pz<=1;pz+=2){b(8,8,7,px*13,4,pz*13,"#d4b28a");b(8,.8,7,px*13,8.4,pz*13,roof);
+   for(var win=-1;win<=1;win++)b(1.5,2,.15,px*13+win*2,3.5,pz*16.6,"#527c8b");}
+  for(var lf=-1;lf<=1;lf+=2)for(var lz=-1;lz<=1;lz+=2){c(.10,.12,4,lf*9,2,lz*9,dark,8);c(.35,.35,.3,lf*9,4.1,lz*9,gold,8);}break;
+ case "l21-paseo-prado":
+  b(28,.25,54,0,.12,0,"#6fa84a");b(18,.15,54,0,.22,0,"#c4b99e");
+  for(var pp=-22;pp<=22;pp+=8){palm(-7,pp);palm(7,pp);c(.1,.12,5,-11,2.5,pp,dark,8);c(.1,.12,5,11,2.5,pp,dark,8);}
+  for(var pb=-20;pb<=20;pb+=10){b(2,.2,.55,-3,.65,pb,"#8f5f3b");b(2,.2,.55,3,.65,pb,"#8f5f3b");}
+  break;
+ case "l22-malecon":
+  b(18,.3,52,0,.15,-1,"#c7c0ad");b(1.7,2.4,52,10,1.2,-1,"#b5a68e");b(6,.2,52,6,1.35,-1,"#454e52");
+  for(var mw=-22;mw<=22;mw+=6){b(1.6,.28,.8,9.2,2.65,mw,"#ded4bf");c(.1,.12,5,5,2.5,mw,dark,8);}
+  b(40,.2,14,-12,.05,-1,"#288cbd");
+  for(var wave=-18;wave<=18;wave+=6)b(2,.12,1,-12,.2,wave,"#66d0e2");break;
+ case "l23-estadio-latino":
+  b(40,1,36,0,.5,0,"#668d4d");
+  var stadium=new THREE.Mesh(new THREE.CylinderGeometry(17,19,7,32,1,true),mat(THREE,"#d1bfa0"));stadium.position.y=4;g.add(stadium);
+  c(13,13,.3,0,1.4,0,"#61a94d",32);b(8,.12,1,0,1.6,0,"#d7c6a6");
+  for(var sl=-1;sl<=1;sl+=2){b(1,16,1,sl*18,11,0,"#4c6064");c(.8,.8,.5,sl*18,19,0,gold,10);}
+  b(12,4,1,0,14,-18,"#32677d");break;
+ case "l24-quinta-molinos":
+  b(38,.3,32,0,.15,0,"#6b9b4d");b(19,2,15,0,1,0,stone);b(16,9,12,0,6.5,0,"#d8c6a8");b(18,1,14,0,11.5,0,cream);
+  b(6,12,6,0,12,-2,"#b8a789");c(2,2,2,0,19,-2,roof,12);
+  for(var qt=-12;qt<=12;qt+=6){palm(qt,12);palm(qt,-12);}
+  b(1,.6,12,-10,.4,0,"#b5a487");b(1,.6,12,10,.4,0,"#b5a487");break;
+ }
+ g.userData={id:id,category:"landmark",name:(LANDMARKS.find(function(x){return x.id===id;})||{}).name||id};
+ return g;
+}
+/* Catálogo de piezas todavía necesarias para dar variedad a toda La Habana.
+ * Estas fichas son una lista de producción, no modelos marcados como terminados.
+ */
+var ASSET_ROADMAP=[
+{group:"Transporte",items:[
+["Almendrón clásico · sedán 1950", "Alta","Carrocería vintage, cromados, ruedas, interior simplificado y variantes de color."],
+["Almendrón familiar · station wagon","Media","Carrocería larga y portaequipajes."],
+["Lada 2101 / 2105 / 2107","Alta","Tres siluetas de Lada para tráfico y aparcamiento."],
+["Moskvich / Polski Fiat","Media","Automóviles compactos históricos."],
+["Taxi moderno amarillo","Alta","Taxi urbano con señal de techo."],
+["Coco-taxi","Alta","Motocarro amarillo de tres ruedas."],
+["Bicitaxi cubano","Alta","Triciclo de pasajeros con toldo."],
+["Motocicleta y motorina","Alta","Motos ligeras, eléctricas y con sidecar."],
+["Bicicleta y bicicleta de carga","Media","Bicicletas de paseo y transporte."],
+["Carretón y coche de caballo","Media","Tracción animal y carreta de carga."],
+["Guagua rígida urbana","Alta","Autobús cubano de línea con puertas y ventanas."],
+["Guagua articulada","Alta","Autobús articulado de gran capacidad."],
+["Microbús / rutero","Alta","Minibús y taxi colectivo."],
+["Tren de pasajeros y vagones","Media","Locomotora, coches y bogies."],
+["Ferry de la bahía y lancha","Media","Embarcación de pasajeros."],
+["Camión de carga y camión cisterna","Media","Vehículos de servicio y distribución."]
+]},
+{group:"Calles e infraestructura",items:[
+["Semáforo vehicular","Alta","Semáforo de poste y semáforo suspendido."],
+["Semáforo peatonal","Alta","Señal peatonal luminosa."],
+["Señales de tránsito cubanas","Alta","Pare, dirección, velocidad, estacionamiento y advertencia."],
+["Rótulos de calles y numeración","Alta","Placas de esquina, números de portal y señalética."],
+["Marquesina de parada de guagua","Alta","Variantes modernas y tradicionales."],
+["Cabina telefónica y teléfono público","Baja","Mobiliario urbano histórico."],
+["Transformador y caja eléctrica","Alta","Postes, transformadores, cajas y cableado."],
+["Antena y torre de telecomunicaciones","Media","Antenas de azotea y torres."],
+["Alcantarilla, registro y drenaje","Alta","Tapas, rejillas, cunetas y sumideros variados."],
+["Contenedor y punto de basura","Alta","Contenedores, depósitos y papeleras grandes."],
+["Quiosco de prensa y dulces","Media","Puestos pequeños de acera."],
+["Carrito de comida y vendedor ambulante","Media","Carritos, sombrillas y vitrinas."],
+["Bomba de gasolina y estación completa","Alta","Surtidores, cubierta, compresor y rótulos."],
+["Puente urbano y pasarela","Media","Puentes de carretera, peatonales y barandas."]
+]},
+{group:"Comercio y servicios",items:[
+["Bodega de barrio","Alta","Mostrador, rejas, estanterías y rótulo."],
+["Panadería y dulcería","Alta","Escaparate, horno y mostrador."],
+["Cafetería con portal","Alta","Mesas, sillas, toldo y barra."],
+["Restaurante y paladar","Alta","Fachada, terraza y mobiliario."],
+["Taller de mecánica","Alta","Portón, elevador, herramientas y piezas."],
+["Barbería y peluquería","Media","Sillones, espejos y rótulo."],
+["Farmacia","Alta","Mostrador, estantes y cruz identificativa."],
+["Banco y cajero automático","Media","Acceso, cajero y señalización."],
+["Correos y oficina de servicios","Media","Mostrador y ventanillas."],
+["Estación de bomberos","Media","Garaje, torre y camión de bomberos."],
+["Estación de policía","Media","Edificio de servicio y señalética."],
+["Mercado agropecuario","Alta","Puestos, cajas, toldos y básculas."],
+["Fábrica de tabaco y almacén","Media","Naves, chimeneas, carga y descarga."]
+]},
+{group:"Espacios públicos, costa y vegetación",items:[
+["Parque de barrio completo","Alta","Caminos, bancos, pérgolas, juegos y jardineras."],
+["Parque infantil y columpios","Media","Tobogán, columpios y balancines."],
+["Cancha de baloncesto y fútbol sala","Media","Pistas, porterías, aros y gradas."],
+["Plaza con fuente ornamental","Alta","Fuentes, esculturas, bancos y pavimentos."],
+["Jardineras, setos y césped","Alta","Variantes para aceras, patios y parques."],
+["Árboles urbanos cubanos","Alta","Almácigo, flamboyán, jagüey, ficus y laurel."],
+["Palmeras reales en variantes","Alta","Palma joven, adulta y grupos."],
+["Playa y acceso al mar","Media","Arena, rocas, sombrillas y escaleras."],
+["Muelle, grúa y almacén portuario","Media","Infraestructura del puerto y carga."],
+["Malecón: curvas, esquinas y escaleras","Alta","Módulos para construir el litoral sin cortes."],
+["Pérgola, glorieta y kiosco de parque","Media","Pabellones abiertos para plazas y jardines."]
+]},
+{group:"Personajes y vida urbana",items:[
+["Peatón adulto · variantes","Alta","Cuerpos low-poly con ropa y colores variados."],
+["Niño y adolescente","Media","Escalas corporales diferenciadas."],
+["Ciclista y pasajero de bicitaxi","Media","Personajes con poses de conducción."],
+["Vendedor y trabajador de servicios","Media","Animaciones y vestuario de oficio."],
+["Músicos y artistas callejeros","Baja","Grupos pequeños para plazas y paseos."],
+["Animales urbanos","Baja","Perros, gatos y aves comunes."]
+]},
+{group:"Detalles arquitectónicos y patrimonio",items:[
+["Casa solar o ciudadela habanera","Alta","Patio común, pasillos, cuarterías y escaleras."],
+["Portal corrido de Centro Habana","Alta","Módulos de columnas, techos y locales."],
+["Rejas, cancelas y portones coloniales","Alta","Variantes de hierro, madera y mampostería."],
+["Balcones de hierro y balcones corridos","Alta","Piezas combinables por fachada."],
+["Aires acondicionados y tendederas","Alta","Detalles habituales de fachadas y patios."],
+["Tanques de agua y casetas de azotea","Alta","Depósitos, bases, tuberías y cuartos técnicos."],
+["Murales, grafitis y carteles","Media","Paneles intercambiables y anuncios urbanos."],
+["Monumentos, bustos y tarjas locales","Media","Piezas específicas para parques y esquinas."],
+["Cúpulas, torres y campanarios modulares","Media","Piezas arquitectónicas intercambiables."],
+["Interior básico de viviendas y comercios","Baja","Muebles y elementos visibles desde puertas/ventanas."]
+]}
+];
+function createRoadmapPreview(THREE,id){
+ var g=new THREE.Group();box(THREE,g,12,.35,10,0,.18,0,"#334b50");
+ var colors=["#f2c14e","#36b5c7","#e86a52","#8dc85b","#a88be0"];
+ for(var i=0;i<5;i++){var h=1.4+(i%3)*1.3;box(THREE,g,1.4,h,1.4,(i-2)*2.1,h/2+.4,0,colors[i]);}
+ box(THREE,g,7,.18,.3,0,5.1,0,"#fff0bd");
+ g.userData={id:id,category:"planned-asset",status:"pending-model"};return g;
+}
+
 function metadata(list){return list.map(function(x){return {id:x.id,name:x.name,era:x.era,description:x.description,dimensions:{width:x.w,depth:x.d,height:x.h},floors:x.floors};});}
 root.CubaVirtualModelLibrary={
- version:"1.0.1",
+ version:"1.1.0",
  houses:metadata(HOUSES),
  buildings:metadata(BUILDINGS),
+ landmarks:LANDMARKS,
+ assetRoadmap:ASSET_ROADMAP.reduce(function(out,group){group.items.forEach(function(item,i){out.push({id:"plan-"+group.group.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+i,name:item[0],group:group.group,priority:item[1],description:item[2]});});return out;},[]),
+ createLandmark:function(THREE,id){return createLandmark(THREE,id);},
+ createRoadmapPreview:function(THREE,id){return createRoadmapPreview(THREE,id);},
  props:[{id:"palm",name:"Palmera tropical"},{id:"tree",name:"Árbol de copa"},{id:"lamp",name:"Farola"},{id:"bench",name:"Banco"},{id:"bin",name:"Papelera"},{id:"pole",name:"Poste eléctrico"},{id:"busstop",name:"Parada de ómnibus"},{id:"fence",name:"Reja de jardín"},{id:"car",name:"Automóvil"},{id:"water-tank",name:"Depósito de agua"},{id:"hydrant",name:"Hidrante"}],
  createHouse:function(THREE,id){return createHouse(THREE,id);},
  createBuilding:function(THREE,id){return createBuilding(THREE,id);},
