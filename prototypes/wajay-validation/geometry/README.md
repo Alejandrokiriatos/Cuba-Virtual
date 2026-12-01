@@ -6,13 +6,13 @@ Representar Wajay como un pequeño mundo urbano de videojuego, con una estética
 
 ## Elementos implementados
 
-- Cámara 3D oblicua con órbita y zoom táctiles.
-- Calles generadas a partir de vías OSM, con aceras claras y marcas discontinuas en las vías más anchas.
+- Cámara en perspectiva cercana a la altura de calle, con una vista general alternativa y controles táctiles.
+- Calles generadas a partir de vías OSM, con calzada gris de asfalto, aceras de hormigón neutro y marcas viales discretas.
 - Viviendas y edificios creados con los modelos de `prototypes/model-library/catalog.js`, seleccionados por tamaño de huella, proporción y número de plantas.
 - Cada modelo se orienta según la arista principal de su huella OSM; una placa de suelo conserva la forma exacta del contorno geográfico.
 - Vehículos, palmeras, árboles de copa, farolas, bancos y papeleras reutilizan los modelos de la misma biblioteca.
 - La geometría de calles y aceras continúa siguiendo las vías OSM reales; no se reemplaza por tramos rectos de demostración de la biblioteca.
-- Las alturas sin datos OSM y la escala de los modelos se ajustan visualmente para que el barrio se lea como maqueta de videojuego.
+- Las alturas sin datos OSM y la escala de los modelos se ajustan visualmente para favorecer una lectura de videojuego sin molduras claras exageradas ni colores fluorescentes.
 - Áreas verdes, agua y vegetación ilustrativa.
 - Etiquetas flotantes para nombres de calles y algunos comercios/servicios con nombre presentes en OSM.
 - Marcadores para Wajay y el apeadero.
