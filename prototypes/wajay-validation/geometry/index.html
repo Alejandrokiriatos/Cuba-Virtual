@@ -43,7 +43,7 @@ var scene,camera,renderer,controls;
 var cameraBaseHeight=1120;
 var buildingGroup,windowGroup,roadGroup,streetDetailGroup,greenGroup,treeGroup,labelGroup,markerGroup,streetGroup;
 var buildingCount=0,roadCount=0,treeCount=0,porchData=[];
-var sunsetMode=false;
+var sunsetMode=false,libraryStats={buildings:0,vehicles:0,props:0};
 var buildingFocusX=0,buildingFocusZ=0,buildingFocusCount=0;
 var sidewalkJointSamples=[],roadDrainSamples=[],roadManholeSamples=[];
 var windowVertices=[],windowIndices=[],doorVertices=[],doorIndices=[],frameVertices=[],frameIndices=[];
@@ -374,7 +374,7 @@ function addLibraryBuilding(points,tags,id){
  model.userData=model.userData||{};
  model.userData.osmId=id;model.userData.libraryModel=true;model.userData.sourceFootprint="OpenStreetMap";
  buildingGroup.add(model);
- buildingCount++;
+ libraryStats.buildings++;buildingCount++;
  return true;
 }
 function addBuilding(points,tags,id){
@@ -676,7 +676,7 @@ function addTrees(osmTrees,greenPolys){
    var prop=modelLibrary.createProp(THREE,propId);
    var scale=propId==="palm"?.82+random01(i+"library-palm")*.30:.78+random01(i+"library-tree")*.34;
    prop.position.set(p.x,0,p.z);prop.rotation.y=random01(i+"library-turn")*Math.PI*2;prop.scale.setScalar(scale);
-   prop.userData=prop.userData||{};prop.userData.libraryModel=true;treeGroup.add(prop);
+   prop.userData=prop.userData||{};prop.userData.libraryModel=true;treeGroup.add(prop);libraryStats.props++;
   });
   treeCount=placements.length;return;
  }
@@ -750,12 +750,12 @@ function addStreetLights(paths){
   samples.forEach(function(p,i){
    var lamp=modelLibrary.createProp(THREE,"lamp");
    lamp.position.set(p.x,0,p.z);lamp.rotation.y=p.angle;lamp.scale.setScalar(.92);
-   lamp.userData=lamp.userData||{};lamp.userData.libraryModel=true;streetGroup.add(lamp);
+   lamp.userData=lamp.userData||{};lamp.userData.libraryModel=true;streetGroup.add(lamp);libraryStats.props++;
    if(i%5===2){
-    var bench=modelLibrary.createProp(THREE,"bench");bench.position.set(p.x+Math.cos(p.angle)*3.1,0,p.z+Math.sin(p.angle)*3.1);bench.rotation.y=p.angle+Math.PI/2;bench.scale.setScalar(.9);streetGroup.add(bench);
+    var bench=modelLibrary.createProp(THREE,"bench");bench.position.set(p.x+Math.cos(p.angle)*3.1,0,p.z+Math.sin(p.angle)*3.1);bench.rotation.y=p.angle+Math.PI/2;bench.scale.setScalar(.9);streetGroup.add(bench);libraryStats.props++;
    }
    if(i%4===1){
-    var bin=modelLibrary.createProp(THREE,"bin");bin.position.set(p.x-Math.cos(p.angle)*2.4,0,p.z-Math.sin(p.angle)*2.4);bin.rotation.y=p.angle;bin.scale.setScalar(.85);streetGroup.add(bin);
+    var bin=modelLibrary.createProp(THREE,"bin");bin.position.set(p.x-Math.cos(p.angle)*2.4,0,p.z-Math.sin(p.angle)*2.4);bin.rotation.y=p.angle;bin.scale.setScalar(.85);streetGroup.add(bin);libraryStats.props++;
    }
   });
   return;
@@ -803,7 +803,7 @@ function addStreetLife(paths){
    vehicle.scale.setScalar(scale);
    // Los modelos de la biblioteca miran a +Z; este giro alinea su frontal con la vía OSM.
    vehicle.position.set(p.x,.10,p.z);vehicle.rotation.y=p.angle+Math.PI/2;
-   vehicle.userData=vehicle.userData||{};vehicle.userData.libraryModel=true;streetGroup.add(vehicle);
+   vehicle.userData=vehicle.userData||{};vehicle.userData.libraryModel=true;streetGroup.add(vehicle);libraryStats.vehicles++;
   }else{
    var fallback=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(4.05,.78,1.82),material(p.color));body.position.y=.68;fallback.add(body);
    var cabin=new THREE.Mesh(new THREE.BoxGeometry(2.05,.72,1.52),material("#22304a"));cabin.position.set(-.12,1.38,0);fallback.add(cabin);
@@ -934,7 +934,7 @@ function buildFromOSM(data){
  document.getElementById("sourceStamp").textContent=data.sourceLabel?"Datos consultados: "+data.sourceLabel:"Instantánea consultada: "+stamp;
  setProgress(100,"Escena lista",buildingCount+" edificios · "+roadCount+" vías · "+treeCount+" árboles ilustrativos",false);
  resetCamera();
- window.__WAJAY_RENDER_STATE={status:"rendered",message:"Escena construida",buildings:buildingCount,roads:roadCount,trees:treeCount};
+ window.__WAJAY_RENDER_STATE={status:"rendered",message:"Escena construida",buildings:buildingCount,roads:roadCount,trees:treeCount,libraryVersion:window.CubaVirtualModelLibrary?window.CubaVirtualModelLibrary.version:null,libraryModels:libraryStats};
 }
 async function loadOSMStandardApi(){
  loadingText.textContent="Los servidores Overpass no respondieron. Probando la API de mapa de OpenStreetMap…";
