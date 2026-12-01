@@ -68,7 +68,7 @@ jobs:
             const report={state,tested,errors};
             require('fs').writeFileSync('model-library-report.json',JSON.stringify(report,null,2));
             await browser.close();
-            if(state.status!=='ready'||state.houses!==20||state.buildings!==20||tested.houses!==20||tested.buildings!==20||tested.streets!==3||tested.props!==11||state.landmarks!==24||state.plan!==69||tested.landmarks!==24||tested.plan!==69||errors.length){
+            if(state.status!=='ready'||state.houses!==20||state.buildings!==20||tested.houses!==20||tested.buildings!==20||tested.streets!==3||tested.props!==11||state.landmarks!==24||state.plan!==70||tested.landmarks!==24||tested.plan!==70||errors.length){
               console.error('La biblioteca no superó la verificación:',JSON.stringify(report,null,2));
               process.exitCode=1;
             }
