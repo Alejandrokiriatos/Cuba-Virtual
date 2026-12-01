@@ -8,11 +8,11 @@ Representar Wajay como un pequeño mundo urbano de videojuego, con una estética
 
 - Cámara 3D oblicua con órbita y zoom táctiles.
 - Calles generadas a partir de vías OSM, con aceras claras y marcas discontinuas en las vías más anchas.
-- Edificios extruidos desde huellas OSM, con alturas aproximadas cuando no hay alturas documentadas.
-- Fachadas de paleta cálida, ventanas, puertas y balcones ilustrativos.
-- Depósitos de agua ilustrativos en algunas azoteas.
-- Palmeras low-poly reutilizadas mediante instancias, limitadas a 220.
-- Alumbrado urbano low-poly instanciado, limitado a 48 postes.
+- Viviendas y edificios creados con los modelos de `prototypes/model-library/catalog.js`, seleccionados por tamaño de huella, proporción y número de plantas.
+- Cada modelo se orienta según la arista principal de su huella OSM; una placa de suelo conserva la forma exacta del contorno geográfico.
+- Vehículos, palmeras, árboles de copa, farolas, bancos y papeleras reutilizan los modelos de la misma biblioteca.
+- La geometría de calles y aceras continúa siguiendo las vías OSM reales; no se reemplaza por tramos rectos de demostración de la biblioteca.
+- Las alturas sin datos OSM y la escala de los modelos se ajustan visualmente para que el barrio se lea como maqueta de videojuego.
 - Áreas verdes, agua y vegetación ilustrativa.
 - Etiquetas flotantes para nombres de calles y algunos comercios/servicios con nombre presentes en OSM.
 - Marcadores para Wajay y el apeadero.
@@ -45,4 +45,4 @@ Representar Wajay como un pequeño mundo urbano de videojuego, con una estética
 
 ## Estado
 
-`visual_prototype_in_progress_not_approved`. Hay mejoras visuales y optimizaciones iniciales, pero falta validar la escena renderizada en Android, revisar la distribución urbana contra referencias locales y preparar un paquete offline.
+`visual_prototype_in_progress_not_approved`. Los modelos de la biblioteca ya están conectados al mapa y la escena se está comprobando en navegador automatizado. Todavía falta revisar el resultado en Android real, validar las formas contra referencias locales, medir FPS/memoria y preparar un paquete offline.
